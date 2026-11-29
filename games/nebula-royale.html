@@ -331,6 +331,9 @@ nav{justify-content:center}nav button{border:0;border-radius:8px;padding:8px 16p
 /* scroll bars in the game style everywhere: thin and purple */
 *{scrollbar-width:thin;scrollbar-color:#b06bff88 transparent}
 *::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-thumb{background:#b06bff88;border-radius:8px}*::-webkit-scrollbar-track{background:transparent}
+#keys .kmore{opacity:.72;font-style:italic}
+#ltoast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,12px);background:#0b0820e6;color:#fff;padding:10px 18px;border-radius:12px;font:600 14px system-ui,sans-serif;box-shadow:0 10px 30px #0008;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+#ltoast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ===== v3 HUD ===== */
 #game{font-family:'Chakra Petch',system-ui,sans-serif}
@@ -566,6 +569,12 @@ nav{justify-content:center}nav button{border:0;border-radius:8px;padding:8px 16p
 .tut .go::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#fff8,transparent);animation:siShine 3.2s ease-in-out infinite}
 @media (max-height:420px){#set>.tut{padding:12px 14px 10px!important;max-width:min(640px,96vw)!important}#set>.tut>b{font-size:19px!important}.tut ol{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px!important;line-height:1.35!important}.tut li{padding:6px 8px 6px 36px}.tut li::before{width:22px;height:22px;font-size:12px;left:7px;top:6px}.tut .go{min-height:40px;font-size:17px;margin-top:2px}}
 
+/* the keys you can use right now: small, above the hotbar, keyboards only */
+#ckeys{position:absolute;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;max-width:min(760px,92vw);padding:5px 12px;border-radius:999px;background:#08051899;backdrop-filter:blur(6px);color:#e9ecff;font:600 12.5px/1.6 system-ui,'Segoe UI',sans-serif;pointer-events:none;text-shadow:0 1px 2px #000}
+#ckeys:empty{display:none}
+#ckeys kbd{display:inline-block;min-width:18px;text-align:center;background:#fff;color:#1a1630;border-radius:5px;padding:0 6px;margin-right:6px;font:800 11.5px/1.55 system-ui,sans-serif;box-shadow:0 2px 0 #9aa0c6}
+@media(pointer:coarse){#ckeys{display:none}}
+
 /* ===== phones and small screens ===== */
 body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 @media (pointer:coarse),(max-width:700px),(max-height:500px){
@@ -706,7 +715,7 @@ body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   <div id="usebar" hidden><b id="useT"></b><div><i></i></div></div>
   <div id="hb"></div>
   <div id="wp"></div>
-  <div id="pr"></div><div id="ft"></div>
+  <div id="pr"></div><div id="ckeys"></div><div id="ft"></div>
   <div id="ps" hidden onclick="gameFull();lockMouse()">Click to lock the mouse and aim<br><small>Esc releases it</small></div>
   <div id="spd" hidden></div>
   <canvas id="bigmap" width="720" height="720" hidden></canvas>
@@ -3047,7 +3056,7 @@ function ico(it) {
 // ---------- play ----------
 views.play = () => {
   const m = MODES[mode], lv = 1 + ((S.xp / 100) | 0);
-  return `<div id=stage><div id=pvbox></div><div id=news>${NEWS.map((n, i) => `<div class='sl ${i == newsI ? "on" : ""}' style='background:${n.g}'><b>${n.t}</b><small>${n.d}</small></div>`).join("")}<div class=dots>${NEWS.map((_, i) => `<i class='${i == newsI ? "on" : ""}'></i>`).join("")}</div></div><div class=nm>${esc(S.name)}${S.car ? `<small class=car>${S.car.w} wins · ${S.car.k} eliminations · ${S.car.m} matches</small>` : ""}</div>${padHtml()}<div id=mp>${m.rk ? rankBadge(S[m.rk], m.n) : rankBadge(S.rp, "Ranked Solo")}<div class=lvl>LVL<b>${lv}</b></div><div id=onl hidden></div>${netPartyHtml()}<h2>${m.n}</h2>${BRM.includes(mode) ? `<button class=rk onclick=setRk()>Ranked: ${rked ? "On" : "Off"}</button><button class=rk onclick=setSq()>Squad: ${sq == "solo" ? "Solo" : sq == "duos" ? "Duos" : "Squads"}</button>` : `<p class=md>${m.d}</p>`}${netMpHtml()}<button class=go onclick=playBtn()>Play</button></div><div id=keys class='${keysOff() ? "off" : ""}'><button class=kx onclick=keysToggle() aria-label='Hide the controls'>Hide</button><span><kbd>WASD</kbd>move</span><span><kbd>Mouse</kbd>aim</span><span><kbd>Click</kbd>fire</span><span><kbd>Right</kbd>aim down sights</span><span><kbd>${kbName("KeyE")}</kbd>open, pick up, get in a rover</span><span><kbd>${kbName("KeyR")}</kbd>reload</span><span><kbd>${kbName("KeyQ")}</kbd><kbd>${kbName("KeyC")}</kbd><kbd>${kbName("KeyV")}</kbd><kbd>${kbName("KeyX")}</kbd>wall, ramp, floor, roof</span><span><kbd>${kbName("KeyF")}</kbd>edit your builds</span><span>Hold <kbd>${kbName("KeyT")}</kbd>emote wheel</span><span><kbd>1</kbd>-<kbd>6</kbd>slots</span><span><kbd>${kbName("KeyG")}</kbd>drop</span><span><kbd>${kbName("KeyM")}</kbd>map</span><span><kbd>Shift</kbd>sprint</span><span><kbd>Ctrl</kbd>slide, or crouch when still</span><span><kbd>Tab</kbd>backpack</span><span><kbd>${kbName("KeyP")}</kbd>mark for your squad</span></div><button id=kshow class='${keysOff() ? "" : "off"}' onclick=keysToggle()>Controls</button></div><div id=dock><div id=rail>${Object.entries(MODES).map(([k, m]) => `<button class='gc ${mode == k ? "on" : ""}' style='background:${ART[k]}' data-k=${k} onclick=pickMode(this.dataset.k)><b>${m.n}</b><span>${m.d}</span>${liveMode(k) ? `<em class=gcl>${liveMode(k)} playing</em>` : ""}</button>`).join("")}</div></div>`;
+  return `<div id=stage><div id=pvbox></div><div id=news>${NEWS.map((n, i) => `<div class='sl ${i == newsI ? "on" : ""}' style='background:${n.g}'><b>${n.t}</b><small>${n.d}</small></div>`).join("")}<div class=dots>${NEWS.map((_, i) => `<i class='${i == newsI ? "on" : ""}'></i>`).join("")}</div></div><div class=nm>${esc(S.name)}${S.car ? `<small class=car>${S.car.w} wins · ${S.car.k} eliminations · ${S.car.m} matches</small>` : ""}</div>${padHtml()}<div id=mp>${m.rk ? rankBadge(S[m.rk], m.n) : rankBadge(S.rp, "Ranked Solo")}<div class=lvl>LVL<b>${lv}</b></div><div id=onl hidden></div>${netPartyHtml()}<h2>${m.n}</h2>${BRM.includes(mode) ? `<button class=rk onclick=setRk()>Ranked: ${rked ? "On" : "Off"}</button><button class=rk onclick=setSq()>Squad: ${sq == "solo" ? "Solo" : sq == "duos" ? "Duos" : "Squads"}</button>` : `<p class=md>${m.d}</p>`}${netMpHtml()}<button class=go onclick=playBtn()>Play</button></div><div id=keys class='${keysOff() ? "off" : ""}'><button class=kx onclick=keysToggle() aria-label='Hide the controls'>Hide</button><span><kbd>Enter</kbd>play</span><span><kbd>T</kbd>do your emote</span><span><kbd>Drag</kbd>spin your character</span><span><kbd>L</kbd>locker</span><span><kbd>I</kbd>item shop</span><span><kbd>B</kbd>battle pass</span><span><kbd>Q</kbd>quests</span><span><kbd>C</kbd>career</span><span class=kmore>In a match, the keys you can use show up as you need them</span></div><button id=kshow class='${keysOff() ? "" : "off"}' onclick=keysToggle()>Controls</button></div><div id=dock><div id=rail>${Object.entries(MODES).map(([k, m]) => `<button class='gc ${mode == k ? "on" : ""}' style='background:${ART[k]}' data-k=${k} onclick=pickMode(this.dataset.k)><b>${m.n}</b><span>${m.d}</span>${liveMode(k) ? `<em class=gcl>${liveMode(k)} playing</em>` : ""}</button>`).join("")}</div></div>`;
 };
 
 // ---------- item shop ----------
@@ -3191,11 +3200,26 @@ function pvFit() {
   const st = $("#stage"); if (!st) return; const sr = st.getBoundingClientRect(), br = b.getBoundingClientRect();
   document.querySelectorAll("#stage [data-pad]").forEach((el) => { const [x, z] = PADS[+el.dataset.pad] || PADS[0], v = new TH.Vector3(x, el.classList.contains("ptag") ? 2.7 : 1.0, z).project(pc); el.style.left = (br.left - sr.left + ((v.x + 1) / 2) * w).toFixed(0) + "px"; el.style.top = (br.top - sr.top + ((1 - v.y) / 2) * h).toFixed(0) + "px"; el.style.bottom = "auto"; });
 }
-let pvLast = performance.now();
+let pvLast = performance.now(), pvSpin = 0, pvDrag = null, lobEmoT = 0;
+// the lobby's own keys: Enter plays, T does your emote, letters open the tabs; drag your character to spin it
+function lobbyEmote() { if (!S.emote) { toast2("Pick an emote in the Locker first"); return; } if (tab != "play") go("play"); lobEmoT = performance.now() + 4200; }
+function toast2(t) { let d = document.getElementById("ltoast"); if (!d) { d = document.createElement("div"); d.id = "ltoast"; document.body.appendChild(d); } d.textContent = t; d.classList.add("on"); clearTimeout(d.tm); d.tm = setTimeout(() => d.classList.remove("on"), 2200); }
+addEventListener("keydown", (e) => {
+  const L = $("#lobby"); if (!L || L.hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "") || document.querySelector("#set, #dly, .sin, #acct, .mpnl:not([hidden])")) return;
+  const k = e.code;
+  if (k == "Enter" || k == "NumpadEnter") { if (tab != "play") { go("play"); return; } const b = document.querySelector("#lobby button.go"); if (b) { e.preventDefault(); b.click(); } return; }
+  if (k == "KeyT") { e.preventDefault(); lobbyEmote(); return; }
+  const T = { KeyL: "locker", KeyI: "shop", KeyB: "pass", KeyQ: "quests", KeyC: "career", KeyP: "play" }[k];
+  if (T && tab != T) { e.preventDefault(); go(T); }
+});
+addEventListener("pointerdown", (e) => { const b = $("#pvbox"); if (!b || $("#lobby").hidden || !b.contains(e.target)) return; pvDrag = { x: e.clientX, s: pvSpin }; });
+addEventListener("pointermove", (e) => { if (pvDrag) pvSpin = pvDrag.s + (e.clientX - pvDrag.x) * 0.012; });
+addEventListener("pointerup", () => { pvDrag = null; });
 function pvLoop() {
   requestAnimationFrame(pvLoop); const now = performance.now(), dt = Math.min(0.05, (now - pvLast) / 1000); pvLast = now;
   if ($("#lobby").hidden || !$("#pvbox") || !pg) return;
-  const R = pg.userData.rig, emo = tab == "locker" && lkTab == "em" ? ps.userData.emote || S.emote : tab == "play" && (now / 1000) % 14 > 10 ? S.emote : (tab == "shop" && ps.userData.emote) || false; pg.rotation.y = Math.sin(now / 1100) * 0.45; animChar(R, { sp: 0, dance: emo, hold: !emo && R.pose == "hold", glide: !emo && R.pose == "glide" }, dt);
+  const R = pg.userData.rig, emo = tab == "locker" && lkTab == "em" ? ps.userData.emote || S.emote : tab == "play" && ((now / 1000) % 14 > 10 || now < lobEmoT) ? S.emote : (tab == "shop" && ps.userData.emote) || false; pvSpin *= Math.pow(0.04, dt * (pvDrag ? 0 : 1)); pg.rotation.y = Math.sin(now / 1100) * 0.45 + pvSpin; animChar(R, { sp: 0, dance: emo, hold: !emo && R.pose == "hold", glide: !emo && R.pose == "glide" }, dt);
   if (R.pose == "glide") pg.position.y = 0.4 + Math.sin(now / 500) * 0.08; else pg.position.y = 0;
   for (const m of ps.userData.mates || []) animChar(m.userData.rig, { sp: 0 }, dt);
   pr.render(ps, pc);
@@ -4812,7 +4836,7 @@ function startShip() {
   G.ship = { x: -dx * L - dz * off, y: 150, z: -dz * L + dx * off, dx, dz, t: 0, T, g };
   const landing = () => { const pt = G.hot && Math.random() < 0.3 ? G.hot : Math.random() < 0.75 ? pick(POIS) : null; return pt ? [pt.x + rnd(-pt.r, pt.r) * 0.8, pt.z + rnd(-pt.r, pt.r) * 0.8] : [rnd(-170, 170), rnd(-170, 170)]; };
   for (const e of G.E) if (!e.isP) { e.jt = e.mate || e.leadPeer ? 1e9 : rnd(0.12, 0.92) * T; [e.tx, e.tz] = landing(); }
-  p.st = "ship"; p.g.visible = false; G.pt = -T * 0.6; G.alive = N; hotSpill();
+  p.st = "ship"; p.g.visible = false; G.pt = -T * 0.6; G.alive = N; G.n0 = G.E.filter((q) => !q.boss).length; hotSpill();
   sc.fog.near = 200; sc.fog.far = 1200; toast("All aboard the Sky Ferry! " + N + " players. " + (coarse ? "Tap Jump to leave." : "Press Space to jump."));
 }
 function shipStep(dt) {
@@ -7286,9 +7310,9 @@ function finish(win) {
   const realN = realL.length ? `<div class=endreal>Played with real players: ${realL.slice(0, 8).join(", ")}${realL.length > 8 ? ` and ${realL.length - 8} more` : ""}</div>` : "";
   setTimeout(() => {
     if (!G || !G.over) return;
-    const line = G.type == "box" ? `Box PvP · ${G.box.score[0]} - ${G.box.score[1]} · ${p.k} elimination${p.k == 1 ? "" : "s"}` : G.type == "rumble" ? `${G.m.n} · ${G.tk[0]} - ${G.tk[1]} · ${p.k} elimination${p.k == 1 ? "" : "s"}` : `Placement #${pl} of ${G.E.length} · ${p.k} elimination${p.k == 1 ? "" : "s"}`;
+    const line = G.type == "box" ? `Box PvP · ${G.box.score[0]} - ${G.box.score[1]} · ${p.k} elimination${p.k == 1 ? "" : "s"}` : G.type == "rumble" ? `${G.m.n} · ${G.tk[0]} - ${G.tk[1]} · ${p.k} elimination${p.k == 1 ? "" : "s"}` : `Placement #${pl} of ${(G.n0 || G.E.filter((q) => !q.boss).length)} · ${p.k} elimination${p.k == 1 ? "" : "s"}`;
     const pill = (b, s) => `<span><b>${b}</b><small>${s}</small></span>`;
-    const pills = (win && G.type == "br" && S.crown > 1 ? pill(S.crown, "wins in a row") : "") + (G.type == "box" ? pill(G.box.score[0] + " - " + G.box.score[1], "rounds") : G.type == "rumble" ? pill(G.tk[0] + " - " + G.tk[1], "team score") : pill("#" + pl, "of " + G.E.length)) + pill(p.k, "elimination" + (p.k == 1 ? "" : "s")) + pill(Math.round((G.stats || {}).d || 0), "damage") + ((G.stats || {}).hs ? pill(G.stats.hs, "headshot" + (G.stats.hs == 1 ? "" : "s")) : "") + pill(((lasted / 60) | 0) + ":" + String((lasted % 60) | 0).padStart(2, "0"), "survived") + (G.medalN ? pill(G.medalN, "medal" + (G.medalN == 1 ? "" : "s")) : "") + pill("+" + st, "stars") + pill("+" + xp, "XP") + (rk ? pill((rp >= 0 ? "+" : "") + rp, "RP") : "");
+    const pills = (win && G.type == "br" && S.crown > 1 ? pill(S.crown, "wins in a row") : "") + (G.type == "box" ? pill(G.box.score[0] + " - " + G.box.score[1], "rounds") : G.type == "rumble" ? pill(G.tk[0] + " - " + G.tk[1], "team score") : pill("#" + pl, "of " + (G.n0 || G.E.filter((q) => !q.boss).length))) + pill(p.k, "elimination" + (p.k == 1 ? "" : "s")) + pill(Math.round((G.stats || {}).d || 0), "damage") + ((G.stats || {}).hs ? pill(G.stats.hs, "headshot" + (G.stats.hs == 1 ? "" : "s")) : "") + pill(((lasted / 60) | 0) + ":" + String((lasted % 60) | 0).padStart(2, "0"), "survived") + (G.medalN ? pill(G.medalN, "medal" + (G.medalN == 1 ? "" : "s")) : "") + pill("+" + st, "stars") + pill("+" + xp, "XP") + (rk ? pill((rp >= 0 ? "+" : "") + rp, "RP") : "");
     const E = $("#end"); E.className = win ? "won" : "lost";
     E.innerHTML = `<div class=endtop>${win ? "<div class=rays></div><div class=troph>★</div>" : ""}<h2>${win ? (G.type == "br" || G.type == "zone" ? "#1 Nebula Champion!" : "Victory!") : G.type == "box" || G.type == "rumble" ? "Defeat" : "Eliminated"}</h2>${rk ? rankBadge(S[rk], G.m.n, 1) : ""}</div><div class=endbot>${!win && G.ko ? recapHtml() : ""}<div class=epills>${pills}</div><div class=endline>${line}</div>${realN}${xpBarHtml(xp0)}<div><button class=go onclick="again()">Play again</button><button class=go style="background:var(--cy)" onclick="toLobby()">Lobby</button>${!win && (G.spec || ((G.type == "br" || G.type == "zone") && specPool().length)) ? `<button class=go style="background:#c9b6ff" onclick="specOn()">Spectate</button>` : ""}</div></div>`;
     E.hidden = false; $("#ps").hidden = true; xpBarRun(xp0, S.xp);
@@ -7947,6 +7971,7 @@ function hud(dt) {
   else if (G.rv && me) pr = "Reviving " + esc(G.rv.q.name) + " <i class=rvb><i style='width:" + Math.round((G.rv.t / 4) * 100) + "%'></i></i>";
   else if (me && (G.m.tm || 1) > 1 && p.st == "play") { const kq = knockedNear(p, 2.6); if (kq) pr = `<span class=k>${useKey()}</span>Hold to revive ${esc(kq.name)}`; }
   if (G.stage != "wait") setT("#pr", pr, 1);
+  setT("#ckeys", ctxKeys(p, it, me), 1);
   // healing or reloading bar
   const u = p.use, rl = p.rl > 0 && it && it.t == "w";
   $("#usebar").hidden = !(u || rl);
@@ -8158,6 +8183,26 @@ function hudZoom() {
   }
 }
 addEventListener("resize", () => { try { if (!$("#game").hidden) hudZoom(); } catch (e) { /* not drawn yet */ } });
+
+// ---------- the keys you can use right now (keyboards only): on the Sky Ferry, falling, holding a weapon, building... ----------
+function ctxKeys(p, it, me) {
+  if (coarse || !me || !p || !p.alive || G.over || G.stage == "wait" || G.mapOpen || G.emw || S.ckeys === 0) return "";
+  { const ps = document.getElementById("ps"); if (ps && !ps.hidden && ps.style.display != "none" && ps.offsetParent) return ""; } // the "click to lock the mouse" note is showing: it says what to do
+  const K = (k, t) => `<span><kbd>${k}</kbd>${t}</span>`, n = (a) => kbName(a);
+  if (p.st == "ship") return K(n("Space"), "jump out") + K(n("KeyM"), "map");
+  if (p.st == "fall") return K(n("KeyW"), "dive faster") + K(n("Space"), "open your wings");
+  if (p.st == "glide") return K(n("KeyW"), "dive") + K(n("KeyA") + "</kbd><kbd>" + n("KeyD"), "steer");
+  if (p.st != "play" || p.car || p.board || p.zip || p.turret || p.kn || G.editing || G.fishing) return "";
+  if (G.bmode) return K("Click", "place") + K("Right click", "material") + K(n("KeyF"), "edit") + K("1-6", "back to your items");
+  const out = [];
+  if (!it) out.push(K("Click", "harvest wood, stone and metal"));
+  else if (it.t == "w") { out.push(K("Click", "fire"), K("Right click", W[it.id].scope ? "scope in" : "aim")); if (it.m < W[it.id].mag && (p.ammo[W[it.id].am] || 0) > 0) out.push(K(n("KeyR"), "reload")); }
+  else if (it.t == "c") out.push(K("Click", "use"));
+  else return "";
+  if (Math.hypot(p.x - G.sx, p.z - G.sz) > G.sr && !G.noStorm) out.push(K(n("KeyM"), "map: get out of the storm"));
+  else out.push(K("Hold " + n("KeyT"), "emotes"));
+  return out.join("");
+}
 
 /* ===== input.js ===== */
 // Controls: keyboard and mouse (the mouse locks to aim; if the page can't lock it, drag to look), and touch.
