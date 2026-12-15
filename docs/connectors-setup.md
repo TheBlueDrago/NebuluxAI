@@ -27,7 +27,7 @@ The secrets go only in Cloudflare. Never put them in the code or send them to an
 | Pinterest | `PINTEREST_` | developers.pinterest.com/apps | user_accounts:read, boards:read, pins:read | Starts with Trial access. |
 | TikTok | `TIKTOK_` (the client **key** goes in `TIKTOK_CLIENT_ID`) | developers.tiktok.com → Manage apps | Login Kit; user.info.basic, video.list | TikTok reviews the app before other people can use it. |
 | Instagram | `INSTAGRAM_` | developers.facebook.com → Create app → Instagram → **API setup with Instagram login** | instagram_business_basic | Works only with business and creator accounts. Meta reviews it before the public can use it. |
-| Dropbox | `DROPBOX_` | dropbox.com/developers/apps | account_info.read, files.metadata.read | |
+| Dropbox | `DROPBOX_` | dropbox.com/developers/apps | account_info.read, files.metadata.read | Leave the multi-workspace setting off until it's been tested with Nebulux. Accounts are told apart by `account_id`, never by email (several can share one). |
 | Outlook, OneDrive, Microsoft To Do | `MICROSOFT_` (one app covers all three) | portal.azure.com → App registrations → New, "Accounts in any organizational directory and personal Microsoft accounts", platform **Web** | Delegated: User.Read, Mail.Read, Calendars.Read, Files.Read, Tasks.Read, offline_access | Make a client secret under Certificates & secrets. |
 | Todoist | `TODOIST_` | developer.todoist.com/appconsole.html | data:read_write | |
 | Asana | `ASANA_` | app.asana.com/0/my-apps | Default (full) permissions | |

@@ -214,6 +214,9 @@ export const APPS = {
   dropbox: {
     n: "Dropbox", cat: "Productivity", about: "See your files and folders",
     env: "DROPBOX", auth: "https://www.dropbox.com/oauth2/authorize", token: "https://api.dropboxapi.com/oauth2/token", extra: { token_access_type: "offline" },
+    // Which Dropbox account this is: its account_id, kept sealed with the permission. Several Dropbox accounts can
+    // share one email, so the email below is only the "Connected as" label. Never look an account up by it.
+    keep: (t) => (t && t.account_id ? { accountId: String(t.account_id) } : {}),
     account: async (tok) => { const d = (await j("https://api.dropboxapi.com/2/users/get_current_account", { method: "POST", ...bearer(tok, { "Content-Type": "application/json" }), body: "null" })).data || {}; return d.email || (d.name && d.name.display_name) || ""; },
     // q: the chat question. "find my tax files in Dropbox" searches for "tax"; otherwise the top folder.
     read: async (tok, x, env, q) => {

@@ -290,6 +290,42 @@ assert(ctx.read.join() === "Dropbox" && ctx.text.includes("/Money/tax-2025.pdf")
 ctx = await CC.appContext({ ...env, DB: db }, "u1", "what's in my dropbox about unicorns");
 assert(ctx.text.includes("essay.docx") && ctx.text.includes("Your Dropbox"), "Dropbox: when nothing matches it shows the top folder");
 
+// ---- Dropbox: accounts are told apart by account_id; two of them can share one email ----
+{
+  const plain = globalThis.fetch, dbx = fakeDb();
+  const auth = (i) => String((i.headers && i.headers.Authorization) || "");
+  // three Dropbox accounts (A, B, C), all with the same email; each permission only opens its own files
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url), body = String(init.body || "");
+    if (u === "https://api.dropboxapi.com/oauth2/token") {
+      const q = new URLSearchParams(body), who = (q.get("code") || q.get("refresh_token") || "").slice(-1);
+      return q.get("grant_type") === "refresh_token" ? reply({ access_token: "renewed-" + who, expires_in: 14400 }) : reply({ access_token: "tok-" + who, refresh_token: "ref-" + who, expires_in: 14400, account_id: "dbid:" + who });
+    }
+    if (/get_current_account/.test(u)) return reply({ account_id: "dbid:" + auth(init).slice(-1), email: "shared@example.com" });
+    if (/files\/list_folder/.test(u)) return reply({ entries: [{ ".tag": "file", name: "file-of-" + auth(init).slice(-1) + ".txt" }] });
+    return plain(url, init);
+  };
+  const kept = async (uid) => JSON.parse(await unseal(env, dbx.conns.get(uid + "|dropbox").refresh, uid + "|dropbox"));
+  const files = async (uid) => readText(await readApp(env, dbx, uid, "dropbox"));
+  await finish(env, dbx, "dropbox", "p1", "code-A", "-");
+  await finish(env, dbx, "dropbox", "p2", "code-B", "-");
+  assert((await kept("p1")).x.accountId === "dbid:A" && (await kept("p2")).x.accountId === "dbid:B", "Dropbox: each connection keeps its own account_id");
+  assert(dbx.conns.get("p1|dropbox").email === dbx.conns.get("p2|dropbox").email && dbx.conns.size === 2, "Dropbox: two people whose Dropbox accounts share an email stay two connections");
+  const one = await files("p1"), two = await files("p2");
+  assert(/file-of-A/.test(one) && !/file-of-B/.test(one) && /file-of-B/.test(two) && !/file-of-A/.test(two), "Dropbox: each person only sees their own account's files, even with the same email");
+  // the permission runs out: the renewed one still belongs to the same account
+  const b = await kept("p1"), { seal } = await import(new URL("../cloudflare-lib/seal.js", import.meta.url).href);
+  dbx.conns.get("p1|dropbox").refresh = await seal(env, JSON.stringify({ ...b, e: 1 }), "p1|dropbox");
+  const again = await files("p1"), after = await kept("p1");
+  assert(/file-of-A/.test(again) && after.a === "renewed-A" && after.x.accountId === "dbid:A", "Dropbox: renewing the permission keeps the same account_id");
+  // the same person switches to another account with the same email
+  await finish(env, dbx, "dropbox", "p1", "code-C", "-");
+  assert((await kept("p1")).x.accountId === "dbid:C" && /file-of-C/.test(await files("p1")) && /file-of-B/.test(await files("p2")), "Dropbox: switching to another account with the same email replaces the account_id, and nobody else's connection changes");
+  const list = JSON.stringify(await readApp(env, dbx, "p2", "dropbox"));
+  assert(!/dbid:/.test(list) && !/dbid:/.test(String(dbx.conns.get("p2|dropbox").email)), "Dropbox: the account_id stays sealed; it isn't sent to the page or the AI");
+  globalThis.fetch = plain;
+}
+
 // ---- Connectors' "Try asking" examples really reach their app ----
 {
   const fs = await import("node:fs");
