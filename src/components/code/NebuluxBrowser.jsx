@@ -2,6 +2,8 @@ import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } f
 import { ArrowLeft, ArrowRight, RotateCw, Home, Plus, X, Search, Loader2, Lock, ExternalLink } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import BlackholeIcon from "@/components/BlackholeIcon";
+import { askConfirm } from "@/lib/dialogs";
+import pageScript from "../../../nebulux-in-chrome/page.js?raw";
 
 // Nebulux Browser: Nebulux Code's own browser. Tabs, back/forward, reload, an address bar that
 // searches or opens an address, and a start page. Pages come through the server
@@ -12,6 +14,11 @@ const LINK_SCRIPT = `<script>(function(){
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var raw=a.getAttribute("href")||"";if(raw.charAt(0)==="#")return;e.preventDefault();parent.postMessage({nxb:"go",url:a.href},"*")},true);
 document.addEventListener("submit",function(e){var f=e.target;e.preventDefault();if((f.getAttribute("method")||"get").toLowerCase()!=="get")return;try{var u=new URL(f.getAttribute("action")||document.baseURI,document.baseURI);new FormData(f).forEach(function(v,k){if(typeof v==="string")u.searchParams.set(k,v)});parent.postMessage({nxb:"go",url:u.href},"*")}catch(_){}},true);
 })();<\/script>`;
+// Only in Nebulux Code (the `control` prop; Pro and above): lets the AI look at and use the page in the frame. It's the
+// same script Nebulux in Chrome uses in real web pages (nebulux-in-chrome/page.js).
+const CONTROL_SCRIPT = `<script>${pageScript}
+addEventListener("message",function(e){var d=e.data;if(e.source!==parent||!d||d.nxb!=="do")return;var r;try{r=d.look?__nebuluxPage.look(d.look):__nebuluxPage.act(d.act,d.sure)}catch(x){r={error:"The page didn't answer."}}parent.postMessage({nxb:"did",id:d.id,r:r},"*")});<\/script>`;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let nextId = 1;
 const newTab = () => ({ id: nextId++, history: [{ type: "home" }], idx: 0 });
@@ -19,7 +26,7 @@ const looksLikeUrl = (v) => /^https?:\/\//i.test(v) || /^[\w-]+(\.[\w-]+)+(:\d+)
 const titleOf = (e) => (e.type === "home" ? "New tab" : e.type === "search" ? e.q : e.title || e.url);
 const addressOf = (e) => (e.type === "home" ? "" : e.type === "search" ? e.q : e.url);
 
-const NebuluxBrowser = forwardRef(function NebuluxBrowser(_, ref) {
+const NebuluxBrowser = forwardRef(function NebuluxBrowser({ control = false }, ref) {
   const [tabs, setTabs] = useState(() => [newTab()]);
   const [active, setActive] = useState(() => tabs[0]?.id);
   const [address, setAddress] = useState("");
@@ -28,6 +35,12 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser(_, ref) {
   const frameRef = useRef(null);
   const tab = tabs.find((t) => t.id === active) || tabs[0];
   const entry = tab.history[tab.idx];
+  // what's on screen and whether it's still loading, for the AI's steps (they run between renders)
+  const entryRef = useRef(entry);
+  entryRef.current = entry;
+  const busyRef = useRef(false);
+  const errRef = useRef("");
+  const answers = useRef(new Map());
 
   useEffect(() => setAddress(addressOf(entry)), [active, tab.idx, entry]);
 
@@ -36,7 +49,9 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser(_, ref) {
 
   const load = async (kind, value) => {
     setBusy(true);
+    busyRef.current = true;
     setErr("");
+    errRef.current = "";
     try {
       if (kind === "search") {
         const r = await base44.functions.invoke("web-browse", { action: "search", q: value });
@@ -46,10 +61,12 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser(_, ref) {
       const r = await base44.functions.invoke("web-browse", { action: "open", url: value, view: true });
       return { type: "page", url: r.data?.url || value, title: r.data?.title || "", text: r.data?.text || "", html: r.data?.html || "" };
     } catch (ex) {
-      setErr(ex?.response?.data?.error || "That page couldn't be opened.");
+      errRef.current = ex?.response?.data?.error || "That page couldn't be opened.";
+      setErr(errRef.current);
       return null;
     } finally {
       setBusy(false);
+      busyRef.current = false;
     }
   };
   const go = async (raw) => {
@@ -68,12 +85,66 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser(_, ref) {
   // links and forms inside the page
   useEffect(() => {
     const on = (ev) => {
-      if (!frameRef.current || ev.source !== frameRef.current.contentWindow || ev.data?.nxb !== "go") return;
-      go(String(ev.data.url || ""));
+      if (!frameRef.current || ev.source !== frameRef.current.contentWindow) return;
+      if (ev.data?.nxb === "go") go(String(ev.data.url || ""));
+      else if (ev.data?.nxb === "did") answers.current.get(ev.data.id)?.(ev.data.r || null);
     };
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
   });
+
+  // ---- the AI using the page (Nebulux Code, src/lib/browserAgent.js) ----
+  const inFrame = (ask, ms) =>
+    new Promise((done) => {
+      const id = crypto.randomUUID();
+      const end = (r) => { answers.current.delete(id); clearTimeout(timer); done(r); };
+      const timer = setTimeout(() => end(null), ms);
+      answers.current.set(id, end);
+      frameRef.current?.contentWindow?.postMessage({ nxb: "do", id, ...ask }, "*");
+    });
+  const lookNow = async (o = {}) => {
+    for (let i = 0; i < 80 && busyRef.current; i++) await sleep(250);
+    await sleep(60); // let what just arrived show
+    const e = entryRef.current;
+    if (e.type === "home") return { closed: true };
+    if (e.type === "search") {
+      const text = e.results.map((r, i) => `${i + 1}. ${r.title}\n${r.url}\n${r.snippet || ""}`).join("\n");
+      return { url: "Search results", title: `Results for "${e.q}"`, text, textAt: 0, textOf: text.length, items: e.results.map((r, i) => ({ ref: i + 1, kind: "link", label: r.title })), scroll: { at: 0, of: 0 } };
+    }
+    if (!e.html) return { url: e.url, title: e.title, text: (e.text || "").slice(o.from || 0, (o.from || 0) + 6000), textAt: o.from || 0, textOf: (e.text || "").length, items: [], scroll: { at: 0, of: 0 } };
+    for (let i = 0; i < 8; i++) {
+      const r = await inFrame({ look: o }, 900);
+      if (r) return { ...r, url: e.url, title: e.title || r.title, ...(e.own ? { own: true } : {}) };
+    }
+    return { url: e.url, title: e.title, error: "This page can't be read right now." };
+  };
+  const stepNow = async (s) => {
+    const e = entryRef.current;
+    const opened = (r, note) => (r ? { ok: true, note } : { error: errRef.current || "That page couldn't be opened." });
+    if (s.do === "open") return opened(await go(String(s.url || "")), `Opened ${String(s.url || "").replace(/^https?:\/\//i, "").slice(0, 80)}`);
+    if (s.do === "search") { const r = await load("search", String(s.q || "").slice(0, 300)); if (r) push(r); return opened(r, `Searched for "${String(s.q || "").slice(0, 80)}"`); }
+    if (s.do === "wait") { await sleep(Math.min(8, Math.max(1, +s.seconds || 2)) * 1000); return { ok: true, note: "Waited" }; }
+    if (s.do === "back") { if (tab.idx === 0) return { error: "There's no page to go back to." }; updateTab((t) => ({ ...t, idx: Math.max(0, t.idx - 1) })); return { ok: true, note: "Went back" }; }
+    if (s.do === "close") { push({ type: "home" }); return { ok: true, note: "Closed the page" }; }
+    if (e.type === "home") return { error: "No page is open. Open one first." };
+    if (e.type === "search") {
+      const r = s.do === "click" && e.results[+s.ref - 1];
+      return r ? opened(await go(r.url), `Opened "${r.title}"`) : { error: "On the results you can only click a result." };
+    }
+    if (!e.html) return { error: "This page is text only." };
+    const look = await lookNow();
+    if (look.error) return look;
+    let r = await inFrame({ act: s, sure: !!e.own }, 4000);
+    if (r?.confirm) {
+      const site = (() => { try { return new URL(e.url).hostname; } catch { return "this page"; } })();
+      if (!(await askConfirm(`The AI wants to: ${r.confirm}\n\nOn ${site}, in the Nebulux Browser.`, { confirmLabel: "Yes, do it", cancelLabel: "Don't" }))) return { error: `The person said no to this: ${r.confirm}.`, refused: true };
+      r = await inFrame({ act: s, sure: true }, 4000);
+    }
+    await sleep(350);
+    for (let i = 0; i < 80 && busyRef.current; i++) await sleep(250);
+    if (errRef.current && entryRef.current === e) return { error: errRef.current };
+    return r || { error: "The page didn't answer." };
+  };
 
   // The AI uses this: look something up (shown in the current tab), and what's on screen now.
   useImperativeHandle(ref, () => ({
@@ -90,6 +161,8 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser(_, ref) {
       return e?.results || [];
     },
     current: () => entry,
+    look: lookNow,
+    step: stepNow,
   }));
 
   const secure = entry.type === "page" && (entry.own || /^https:/i.test(entry.url));
@@ -201,7 +274,7 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser(_, ref) {
                 <input aria-label="Search the web" name="q" autoFocus placeholder="Search the web" className="w-full rounded-full bg-[var(--cl-card)] border border-[var(--cl-border)] focus:border-[var(--cl-focus)] pl-10 pr-4 py-2.5 text-[14px] text-[var(--cl-text)] outline-none placeholder:text-[var(--cl-faint)] shadow-lg" />
               </div>
             </form>
-            <p className="mt-4 max-w-sm text-[12px] text-[var(--cl-faint)]">While the browser is open, the AI can read the page you have open here. It can't click, type or change anything on any site.</p>
+            <p className="mt-4 max-w-sm text-[12px] text-[var(--cl-faint)]">{control ? "Ask for something on a website and the AI can open it here, click and type. This browser isn't signed in to any of your accounts." : "While the browser is open, the AI can read the page you have open here. It can't click, type or change anything on any site."}</p>
           </div>
         )}
         {entry.type === "search" && (
@@ -219,7 +292,7 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser(_, ref) {
         )}
         {entry.type === "page" &&
           (entry.html ? (
-            <iframe ref={frameRef} key={entry.own ? tab.id + ":" + tab.idx : entry.url} title={entry.title || entry.url} srcDoc={entry.own ? entry.html : entry.html + LINK_SCRIPT} sandbox="allow-scripts" referrerPolicy="no-referrer" className="w-full h-full bg-white border-0" />
+            <iframe ref={frameRef} key={entry.own ? tab.id + ":" + tab.idx : entry.url} title={entry.title || entry.url} srcDoc={(entry.own ? entry.html : entry.html + LINK_SCRIPT) + (control ? CONTROL_SCRIPT : "")} sandbox="allow-scripts allow-forms" referrerPolicy="no-referrer" style={{ background: "#fff", colorScheme: "light" }} className="w-full h-full border-0" />
           ) : (
             <div className="h-full overflow-y-auto px-4 py-3 whitespace-pre-wrap [overflow-wrap:anywhere] text-[13.5px] text-[var(--cl-muted)]">{entry.text}</div>
           ))}

@@ -17,7 +17,7 @@ export const PUBLIC_PLANS = [
     price: "$0",
     period: "",
     blurb: "Try everything and publish your first site and game.",
-    features: [FREE_USAGE.charAt(0).toUpperCase() + FREE_USAGE.slice(1), "3 published websites", "Unlimited games", "ZIP download, two-way GitHub sync and custom domains", "Free web address"],
+    features: [FREE_USAGE.charAt(0).toUpperCase() + FREE_USAGE.slice(1), "3 published websites", "Unlimited games", "ZIP download, two-way GitHub sync and custom domains", "The Nebulux Browser beside your chats", "Free web address"],
   },
   {
     id: "pro",
@@ -30,6 +30,7 @@ export const PUBLIC_PLANS = [
       "Higher usage limits than Free, shared by every AI",
       "10 published websites",
       "Unlimited games",
+      "Nebulux Code, where the AI can use your browser for you (Nebulux in Chrome)",
       "Download a ZIP, two-way GitHub sync allowed",
     ],
     highlight: true,
@@ -44,6 +45,7 @@ export const PUBLIC_PLANS = [
     features: [
       "Up to 3 people",
       "Higher usage limits than Pro, shared by every AI",
+      "Nebulux Code and Nebulux in Chrome for everyone",
       "10 published websites, unlimited games",
       "Download a ZIP, two-way GitHub sync allowed",
     ],
@@ -57,6 +59,7 @@ export const PUBLIC_PLANS = [
     features: [
       "As many seats as you need",
       "Usage limits for every seat, shared by every AI",
+      "Nebulux Code and Nebulux in Chrome for everyone",
       "Add and remove people yourself",
       "10 published websites, unlimited games",
       "Price based on your number of seats",

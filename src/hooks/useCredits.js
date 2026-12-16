@@ -106,6 +106,8 @@ export function useCredits() {
     galaxy5Exhausted: limitBlocked,
     space5Exhausted: limitBlocked,
     plan: status?.plan || "free",
+    // false until the first answer: "free" above is only a stand-in then, not a reason to turn anyone away
+    planKnown: !!status,
     // Where the plan comes from ("free", "paid", "trial", "grant", "member", "admin"), when it
     // ends, the new-account offer, and (Enterprise) the seats in the shared pool.
     planSource: status?.planSource || "free",

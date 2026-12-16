@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Search, Settings as Gear, UserCircle, ShieldCheck, CreditCard, Gauge, Briefcase, Brain, Code, Plug, KeyRound, Monitor, Sun, Moon, Github, Globe, Check, ChevronRight, ArrowUpRight } from "lucide-react";
+import { X, Search, Settings as Gear, UserCircle, ShieldCheck, CreditCard, Gauge, Briefcase, Brain, Code, Plug, KeyRound, Monitor, Sun, Moon, Github, Globe, Chrome, Check, ChevronRight, ArrowUpRight } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAppShell } from "@/components/AppShellContext";
 import { readAboutMe, saveAboutMe, ABOUT_MAX } from "@/lib/aboutMe";
@@ -292,9 +292,17 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
             <Globe className="w-6 h-6 text-[var(--cl-text)]" />
             <div className="flex-1 min-w-0">
               <p className="text-[15px] text-[var(--cl-text)]">Nebulux Browser</p>
-              <p className="text-[13px] text-[var(--cl-muted)]">Web search and pages in Nebulux Code.</p>
+              <p className="text-[13px] text-[var(--cl-muted)]">Web search and pages beside your chats, on every plan. In Nebulux Code (Pro and up) the AI can also use it for you.</p>
             </div>
             <span className="flex items-center gap-1 text-[13px] text-emerald-400"><Check className="w-4 h-4" /> On</span>
+          </div>
+          <div className="flex items-center gap-3 p-4">
+            <Chrome className="w-6 h-6 text-[var(--cl-text)]" />
+            <div className="flex-1 min-w-0">
+              <p className="text-[15px] text-[var(--cl-text)]">Nebulux in Chrome</p>
+              <p className="text-[13px] text-[var(--cl-muted)]">Only in Nebulux Code (Pro and up), on computers: the AI opens websites in your own browser, clicks and types. It asks you about each website.</p>
+            </div>
+            <Btn onClick={() => { try { sessionStorage.setItem("nx-get-chrome", "1"); } catch { /* fine */ } go(shell.goCode)(); }}>Set up</Btn>
           </div>
         </div>
       </ConnectorsPane>

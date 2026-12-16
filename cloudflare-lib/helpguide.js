@@ -34,6 +34,8 @@ GAMES
 NEBULUX CODE
 - For Pro and higher. Connect GitHub (Sign in with GitHub), choose a repo, and ask the AI to change code. It always asks before changing or pushing anything.
 - Cloud sessions keep working on Nebulux's servers if you close the tab; local sessions stay in your browser.
+- The AI can use a browser for you, only in Nebulux Code (Pro and higher, on computers): ask for something on a website and it opens pages, clicks and types. The Browser button by the message box picks where: Nebulux in Chrome (an extension for your own Chrome or Edge; press Add there, or Settings, Connectors, Set up, for the steps), the Nebulux Browser beside the chat (not signed in anywhere), or Off. It asks before it uses a website in Chrome and before it sends, buys, posts or deletes; it never types passwords or card numbers. Stop ends it.
+- The Nebulux Browser itself is on every plan: the Browser button in a normal chat opens it, and the AI can read the page you have open there but not click or type.
 
 CONNECTORS
 - Settings, Connectors connects your other apps: Gmail, Google Calendar, Drive, Tasks, Contacts, YouTube, GitHub, Notion, Slack, Spotify, Discord, X, Reddit, Pinterest, TikTok, Instagram, Dropbox, Outlook, OneDrive, Microsoft To Do, Todoist, Asana, Linear, Zoom, Twitch and WhatsApp. Search or pick a category, then Connect and allow it on that app's own page.

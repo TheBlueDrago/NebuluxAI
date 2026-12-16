@@ -7,6 +7,13 @@ import PublicLayout, { START_FREE } from "@/components/PublicLayout";
 // would notice goes live; keep safety changes in Trust & safety's list too.
 const UPDATES = [
   {
+    date: "December 2026",
+    items: [
+      { icon: Globe, text: "The AI can use the browser for you in Nebulux Code (Pro and above, on computers): ask for something on a website and it opens pages, clicks and types, in the Nebulux Browser or in your own browser with Nebulux in Chrome. It asks before it uses a website in Chrome and before it sends, buys, posts or deletes anything, and it never types passwords or card numbers." },
+      { icon: Globe, text: "Forms and search boxes on websites now work inside the Nebulux Browser, on every plan, and so do forms in the pages and apps the AI makes for you." },
+    ],
+  },
+  {
     date: "November 2026",
     items: [
       { icon: Gamepad2, text: "Nebula Royale and Nebula Brawl have new sign-in and player agreement screens, and you sign in the same way everywhere: a player name and a password, with a recovery code and a Change password option (on claude.ai too, where the account is kept in your browser). Every button in both games was checked and works, and the daily rewards can no longer get stuck over the lobby. Continue with Google now works from www.nebuluxai.com too." },

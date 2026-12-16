@@ -34,6 +34,7 @@ import { json } from "../../../../../cloudflare-lib/published.js";
 import { termsAccepted, TERMS_MESSAGE } from "../../../../../cloudflare-lib/terms.js";
 import { currentUser, entitlement, creditStatus, charge, TIER_OF_MODEL } from "../../../../../cloudflare-lib/credits.js";
 import { allow } from "../../../../../cloudflare-lib/ratelimit.js";
+import { mayBrowse, BROWSER_RULES, BROWSER_PLAN_MESSAGE } from "../../../../../cloudflare-lib/browsercontrol.js";
 import { countAi } from "../../../../../cloudflare-lib/aihealth.js";
 import { ageStatus } from "../../../../../cloudflare-lib/agegate.js";
 import { openPool, chargePool, tokensUsed, maxCharsFor, limitsFor, limitMessage, sessionExempt, AI_MULT } from "../../../../../cloudflare-lib/creditSession.js";
@@ -545,11 +546,16 @@ export async function onRequestPost(context) {
     const effort = internal ? "low" : EFFORT[body.effort] ? body.effort : DEFAULT_EFFORT;
     const images = Array.isArray(body.images) ? body.images.length : 0;
 
+    // Nebulux Code letting the AI use the browser (Nebulux in Chrome, or the Nebulux Browser): Pro and above.
+    // Each turn (a few steps, then a look at the page) is a message of its own, so they have their own pace.
+    const browser = !internal && !apiBill && body.browser === true;
+    if (browser && !mayBrowse(ent.plan)) return json({ error: BROWSER_PLAN_MESSAGE, needsPlan: "pro" }, 403);
+
     if (!internal && !apiBill) {
       // Replies started at the same moment all see the same balance and their charges can
       // overwrite each other, so a script firing many at once could get free use. Nobody types
       // faster than this; it caps what that could ever gain.
-      if (!(await allow(`chat:${user.id}`, 15, 60))) {
+      if (!(await allow(browser ? `browse:${user.id}` : `chat:${user.id}`, browser ? 24 : 15, 60))) {
         return json({ error: "You're sending messages very fast. Wait a moment and try again." }, 429);
       }
     }
@@ -576,7 +582,7 @@ export async function onRequestPost(context) {
     // ("what's on my calendar", "what was I listening to on Spotify") gets that app's latest first.
     const apps = !internal && !apiBill && body.noApps !== true ? await appContext(env, user.id, body.question) : { text: "", read: [] };
     const readNote = apps.read.length ? { read: apps.read } : {};
-    const input = internal ? prompt : promptParts(idNote + apps.text + prompt, body.images);
+    const input = internal ? prompt : promptParts(idNote + apps.text + (browser ? `${BROWSER_RULES}\n\n` : "") + prompt, body.images);
     if (input && input.error) return json({ error: input.error }, 400);
 
     // fast (Nebulux Orbit, through the API): one try at the asked-for model and no waiting. Orbit has its own backup.

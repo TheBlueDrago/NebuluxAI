@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Nebulux in Chrome",
+  "short_name": "Nebulux",
+  "version": "1.0.0",
+  "description": "Lets the AI in your Nebulux Code chats use a browser window of its own: open pages, read them, click and type. You say yes to each website.",
+  "homepage_url": "https://nebuluxai.com/",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "action": { "default_title": "Nebulux in Chrome", "default_popup": "popup.html", "default_icon": { "16": "icon16.png", "48": "icon48.png" } },
+  "background": { "service_worker": "sw.js" },
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [{ "matches": ["https://nebuluxai.com/*"], "js": ["bridge.js"], "run_at": "document_start", "all_frames": false }]
+}

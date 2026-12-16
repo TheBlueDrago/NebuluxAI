@@ -5,7 +5,7 @@ import usePageTitle from "@/hooks/usePageTitle";
 
 // Public /terms and /privacy pages, linked from sign-up, log-in, billing and the
 // report page. Plain language on purpose; keep them in step with what the app does.
-const UPDATED = "November 8, 2026";
+const UPDATED = "December 15, 2026";
 // Optional: a support address to show instead of the contact form (/contact).
 const CONTACT_EMAIL = "";
 
@@ -92,6 +92,12 @@ export function Terms() {
         inside the Nebulux Browser, the AI may be able to use that account the way you could. Only open pages and sign in
         to accounts there if you are OK with the AI using them, and never enter bank, card or other sensitive details in it.
         You are responsible for what happens on websites and accounts you use through it.
+      </p>
+      <p>
+        <strong>Nebulux in Chrome</strong> (Pro and above) is an extension that lets the AI in your Nebulux Code chats use a
+        window of your own browser, including sites you are signed in to. It asks you before it uses each website, and again
+        before it sends, buys, posts or deletes something. The AI can make mistakes or be misled by what a page says, so
+        watch what it does and press Stop if it goes wrong. You are responsible for what you allow it to do.
       </p>
 
       <h2>Cloud sessions in Nebulux Code</h2>
@@ -239,6 +245,7 @@ export function Privacy() {
         <li><strong>GitHub</strong> — only if you connect your GitHub account in Nebulux Code. Your GitHub token stays in your browser and is only sent to GitHub; the files you add to a chat are sent to the AI with your question.</li>
         <li><strong>The apps you connect</strong> — only the ones you connect in Settings → Connectors. We use the permission you gave to read what you ask about, or to send something you confirmed, and nothing else. Each app's own privacy policy covers what it does with your data.</li>
         <li><strong>DuckDuckGo and the websites you open</strong> — when you use the Nebulux Browser in Nebulux Code, your searches go to DuckDuckGo and the pages you open are fetched by our server. The AI can see, read and act on whatever you open there, including pages you are signed in to.</li>
+        <li><strong>Nebulux in Chrome</strong> — only if you add it and allow a website: the text, buttons and sometimes a picture of the page in the AI's own window go to the AI with your question, so it can do what you asked. It doesn't read your other tabs or your history, and the list of websites you allowed stays in your browser.</li>
         <li><strong>Cloudflare</strong> — hosting and our database: accounts, sign-in, published pages, credits, drafts and game progress. Cloudflare Turnstile runs the robot check on sign-up and password reset. Cloud sessions in Nebulux Code run there and their replies are deleted after about a day.</li>
         <li><strong>API keys and API billing</strong> — we keep your API keys only in scrambled form (we can't read them back), plus each key's name and when and how often it's used, your API balances, and a history of what was added and what each request cost.</li>
         <li><strong>Google sign-in on published websites</strong> — when you sign in to a website someone made with Nebulux AI, Google gives us your name, email address and profile picture. We keep them so <strong>that website's owner can see who signed in</strong> (and how often), and we sign you in to that site. The owner can remove you from their list, and you can ask us to delete it. If the owner uses their own Google sign-in app, Google's screen shows their app instead of ours.</li>

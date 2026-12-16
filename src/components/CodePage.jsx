@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { shareChat } from "@/lib/shareChat";
 import { askConfirm, askText, showNotice } from "@/lib/dialogs";
 import { showShortcuts } from "@/lib/shortcuts";
@@ -54,11 +54,14 @@ const CODE_STARTERS = [
 import { GitBranch, Bug as BugIcon, Calculator as CalcIcon, BookOpenText as ReadIcon, SquareTerminal as PyIcon } from "lucide-react";
 import { isErrNote } from "@/lib/errNote";
 import NebuluxBrowser from "@/components/code/NebuluxBrowser";
+import { BrowserPicker, BrowserSteps, GetChrome } from "@/components/code/BrowserControl";
+import { MAX_TURNS, mightBrowse, browserBlock, withoutBlock, turnNote, doSteps, chromeStatus, chromeHands, savedPlace, savePlace } from "@/lib/browserAgent";
 import { savedToken, forgetToken, savedRepo, rememberRepo, connect, listRepos, listFiles, readFile, pushFile } from "@/lib/githubClient";
 
 // Nebulux Code, laid out like the Claude-style chat. Two side panels:
-// - Browser: search the web and open pages (functions/.../web-browse.js). While it's open, each
-//   question is looked up first and the AI gets the results (or the page you opened) to work from.
+// - Browser: search the web and open pages (functions/.../web-browse.js). While it's open, the AI gets
+//   the page you opened to work from. The AI can also use it, or your own browser through Nebulux in
+//   Chrome, when you ask for something on a website (src/lib/browserAgent.js; Pro and above, like Code).
 // - GitHub (only here, not in the designers): connect your account with a token, pick a repo, add
 //   files to the chat, and save the AI's code back to the repo.
 const MODELS = { ai: "automatic", code: "claude_sonnet_4_6", opus5: "claude_opus_4_8", fable: "claude-sonnet-5" };
@@ -294,6 +297,39 @@ export default function CodePage({ userInitial }) {
     }
   });
   const [wide, setWide] = useState(false);
+  // Which browser the AI may use: the one picked, or Nebulux in Chrome when it's added here.
+  const [place, setPlace] = useState(savedPlace);
+  const [chrome, setChrome] = useState(null);
+  const [getChrome, setGetChrome] = useState(false);
+  const closeGetChrome = useCallback(() => setGetChrome(false), []);
+  // "Set up" in Settings, Connectors opens the how-to here
+  useEffect(() => {
+    try { if (sessionStorage.getItem("nx-get-chrome")) { sessionStorage.removeItem("nx-get-chrome"); if (!isPhone()) setGetChrome(true); } } catch { /* fine */ }
+  }, []);
+  useEffect(() => {
+    if (isPhone()) return;
+    let on = true;
+    const check = () => chromeStatus().then((s) => on && setChrome(s));
+    check();
+    window.addEventListener("nx-chrome", check);
+    window.addEventListener("focus", check);
+    return () => { on = false; window.removeEventListener("nx-chrome", check); window.removeEventListener("focus", check); };
+  }, []);
+  const where = isPhone() || place === "off" ? "off" : place !== "panel" && chrome ? "chrome" : "panel";
+  const pickPlace = (v) => { setPlace(v); savePlace(v); };
+  const panelHands = {
+    name: "panel",
+    look: async (o) => (browserRef.current ? browserRef.current.look(o) : { closed: true }),
+    step: async (s) => {
+      setPanel("browser");
+      for (let i = 0; i < 40 && !browserRef.current; i++) await new Promise((r) => setTimeout(r, 50));
+      return browserRef.current ? browserRef.current.step(s) : { error: "The Nebulux Browser didn't open." };
+    },
+  };
+  // What the AI has done in the browser for the message it's answering: { did, kept, note }
+  const workRef = useRef(null);
+  const [work, setWorkState] = useState(null);
+  const setWork = (w) => { workRef.current = w; setWorkState(w); };
   const [browsing, setBrowsing] = useState(false);
 
   // ---- github ----
@@ -412,9 +448,20 @@ export default function CodePage({ userInitial }) {
     // they reset only once it has stopped and you ask again (owner, 2026-10-12).
     if (!runRef.current.active) runRef.current = { active: true, start: Date.now(), tokens: 0 };
     const t0 = runRef.current.start;
+    const stopped = () => reqIdRef.current !== myId;
+    // The AI gets a browser to use only when the message could need one (or it was just using one).
+    const lastAi = [...messages.slice(0, before)].reverse().find((m) => m.role === "ai");
+    const wasBrowsing = !!lastAi?.did?.length;
+    let hands = null;
+    if (where !== "off" && (wasBrowsing || mightBrowse(text))) {
+      // "Try it out": the page it made runs in the Nebulux Browser, so that's where it's tried
+      const ownOpen = !!browserRef.current?.current?.()?.own && /\b(test|try|check|play|click|press|use it|work)\b/i.test(text);
+      hands = where === "chrome" && !ownOpen ? (chrome?.off ? null : chromeHands) : panelHands;
+    }
+    setWork(null);
     // Only when the person (or the AI, for a preview) has the browser open: use what's on it.
     // It never opens by itself for a question (owner, 2026-10-12).
-    if (browserRef.current) {
+    if (browserRef.current && hands?.name !== "panel") {
       const cur = browserRef.current.current();
       if (cur?.type === "page" && cur.text) context += `The person has this web page open in the Nebulux Browser (${cur.url}):\n${cur.text.slice(0, 8000)}\n\n`;
       // An open browser never means "search the web for this" (owner, 2026-10-12): only the page already open is shared.
@@ -431,7 +478,38 @@ export default function CodePage({ userInitial }) {
       const repoNote = ghToken && repos.length ? `\nThe person's GitHub repositories: ${repos.slice(0, 100).map((r) => r.full_name).join(", ")}. This chat is working on: ${repo || "none"}. If they ask to switch, open or work on a different one of these repositories, don't pretend you switched: reply with one short sentence and ONE block exactly like this (the app asks them to confirm, then loads it):\n\`\`\`switch-repo\n{"repo": "owner/name"}\n\`\`\`\n` : "";
       const req = { prompt: `${modeNote}\n${ASK_NOTE}${repoNote}\n\n${context}${text}`, question: text, model: MODELS[whichAi] || MODELS.code, effort: eff };
       let res;
-      if (session === "cloud") {
+      if (hands) {
+        // With the browser: the AI answers, or ends with a few steps to do. They're done, it sees the page, and goes on.
+        let did = [], kept = [], page = wasBrowsing || hands.name === "panel" ? await hands.look({ picture: false }) : { closed: true };
+        for (let turn = 0; ; turn++) {
+          if (stopped()) return;
+          const wrote = kept.length ? `\n\n[What you've written for this message so far]\n${kept.join("\n\n")}` : "";
+          // a page with hardly any words on it (a picture, a game, a map) is sent as a small picture too
+          const pic = page?.picture && String(page.text || "").length < 400 ? { images: [{ mimeType: "image/jpeg", data: page.picture }] } : {};
+          res = await streamChat({ ...req, prompt: req.prompt + wrote + turnNote(did, page), browser: true, noWeb: true, ...(turn ? { noApps: true } : {}), ...pic }, (soFar) => {
+            if (!stopped()) setLive(withoutBlock(soFar));
+          }, { signal: abort.signal, activity: { key: "code:live", where: "code", label: "Nebulux Code", question: text, ai: whichAi } });
+          if (stopped()) return;
+          const block = browserBlock(res.content);
+          const said = withoutBlock(res.content);
+          if (!block || res.cut) { res = { ...res, content: [...kept, said].join("\n\n") }; break; }
+          if (turn >= MAX_TURNS - 1) { res = { ...res, content: [...kept, said, `I've done a lot of steps for one message, so I stopped here. Say "keep going" and I'll carry on.`].join("\n\n") }; break; }
+          spend(res.credits);
+          if (Number.isFinite(res.used)) runRef.current.tokens = (runRef.current.tokens || 0) + res.used;
+          setLive("");
+          // A page it just wrote: run it in the Nebulux Browser, and use that one from here on.
+          const made = htmlOf(said);
+          if (made) { kept = [...kept, said]; openPreview(made, text.slice(0, 40)); hands = panelHands; await new Promise((r) => setTimeout(r, 900)); }
+          setWork({ did, kept, note: made ? "Trying it out" : said.replace(/\s+/g, " ").slice(0, 160) });
+          if (block.error) { did = [...did, { ok: false, text: block.error }]; continue; }
+          const soFar = did;
+          const r = await doSteps(hands, block.steps, { stopped, onDid: (d) => !stopped() && setWork({ ...workRef.current, did: [...soFar, ...d] }) });
+          if (stopped()) return;
+          did = [...soFar, ...r.did];
+          page = r.page;
+          setWork({ ...workRef.current, did });
+        }
+      } else if (session === "cloud") {
         const id = (crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^a-zA-Z0-9-]/g, "");
         // the live time under the answer (cloud answers arrive all at once, so it counts time)
         startActivity("code:live", { where: "code", label: "Nebulux Code", question: text, ai: whichAi });
@@ -450,20 +528,24 @@ export default function CodePage({ userInitial }) {
       setLive("");
       spend(res.credits);
       const content = res.content ?? "";
+      const did = workRef.current?.did?.length ? { did: workRef.current.did.slice(-60) } : {};
+      setWork(null);
       recordMessage(userId, whichAi, text.length + content.length);
       notifyDone(content);
       if (Number.isFinite(res.used)) runRef.current.tokens = (runRef.current.tokens || 0) + res.used;
       const used = { ms: Date.now() - t0, ...(Number.isFinite(res.used) ? { tokens: runRef.current.tokens } : {}) };
-      setMessages((m) => [...m, { role: "ai", content: res.cut ? `${content.trimEnd()}…\n\n${cutNote(res)}` : content, used, ...(res.more ? { more: true } : {}) }]);
+      setMessages((m) => [...m, { role: "ai", content: res.cut ? `${content.trimEnd()}…\n\n${cutNote(res)}` : content, used, ...did, ...(res.more ? { more: true } : {}) }]);
       // Built a page: run it in the Nebulux Browser right away.
       const page = htmlOf(content);
-      if (page) openPreview(page, text.slice(0, 40));
+      if (page && !(did.did && browserRef.current?.current?.()?.own)) openPreview(page, text.slice(0, 40));
     } catch (e) {
       if (reqIdRef.current !== myId) return;
       setLive("");
       const data = e?.response?.data;
       if (data?.credits) spend(data.credits);
-      setMessages((m) => [...m, { role: "ai", err: true, content: data?.error ? String(data.error) : isNetworkError(e) ? OFFLINE_NOTE : "Sorry, something went wrong. Please try again." }]);
+      const did = workRef.current?.did?.length ? { did: workRef.current.did.slice(-60) } : {};
+      setWork(null);
+      setMessages((m) => [...m, { role: "ai", err: true, ...did, content: data?.error ? String(data.error) : isNetworkError(e) ? OFFLINE_NOTE : "Sorry, something went wrong. Please try again." }]);
     } finally {
       if (reqIdRef.current === myId) {
         setLoading(false);
@@ -499,10 +581,12 @@ export default function CodePage({ userInitial }) {
     setTimeout(() => spend(), 2500);
     setLoading(false);
     setInput("");
-    if (live.trim()) {
-      setMessages((m) => [...m, { role: "ai", content: `${live.trimEnd()}\n\n_(${steer ? "interrupted" : "stopped"})_` }]);
+    const w = workRef.current;
+    if (live.trim() || w?.did?.length) {
+      setMessages((m) => [...m, { role: "ai", content: `${[...(w?.kept || []), live.trimEnd()].filter(Boolean).join("\n\n")}\n\n_(${steer ? "interrupted" : "stopped"})_`.trim(), ...(w?.did?.length ? { did: w.did.slice(-60) } : {}) }]);
       setLive("");
     }
+    setWork(null);
   };
 
   // ---- publishing what Code built: opens it in the Website Designer or the Nebulux Games designer,
@@ -656,6 +740,7 @@ export default function CodePage({ userInitial }) {
                     m.content
                   ) : (
                     <>
+                      <BrowserSteps did={m.did} />
                       {(() => {
                         const sw = switchOf(m.content);
                         if (sw) return (
@@ -732,6 +817,7 @@ export default function CodePage({ userInitial }) {
                 </div>
               </div>
             ))}
+            {loading && work && <BrowserSteps did={work.did} working note={work.note} />}
             {loading && live && (
               <div className="w-full min-w-0 text-[var(--cl-text)] text-[15.5px] leading-[1.7] font-serif">
                 <Markdown text={live.replace(/```(ask|switch-repo)[\s\S]*$/i, "")} />
@@ -842,6 +928,7 @@ export default function CodePage({ userInitial }) {
                 <VoiceInput onText={(t) => setInput((cur) => (cur.trim() ? `${cur.trimEnd()} ${t}` : t))} />
                 <AboutMeButton userId={userId} />
                 <span className="flex-1" />
+                {!isPhone() && <BrowserPicker where={where} chrome={chrome} onPick={pickPlace} onGet={() => setGetChrome(true)} />}
                 <AiChooser value={ai} onChange={setAi} plan={plan} allowFable={true} />
                 <EffortPicker value={effort} onChange={setEffort} />
               </div>
@@ -850,6 +937,8 @@ export default function CodePage({ userInitial }) {
           </div>
         </div>
       </div>
+
+      {getChrome && <GetChrome found={!!chrome} onClose={closeGetChrome} />}
 
       {/* side panel */}
       {panel && (
@@ -866,7 +955,7 @@ export default function CodePage({ userInitial }) {
           </div>
 
           {panel === "browser" && !isPhone() ? (
-            <NebuluxBrowser ref={browserRef} />
+            <NebuluxBrowser ref={browserRef} control />
           ) : (
             <div className="flex-1 min-h-0 flex flex-col p-3 gap-3">
               {!ghToken ? (
