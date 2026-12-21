@@ -12,7 +12,7 @@ const EnterpriseApply = lazy(() => import("@/pages/Enterprise"));
 import { useNavigate, Link } from "react-router-dom";
 import { savedDiscount, promoPctFor } from "@/lib/promoDiscount";
 import { discountedPrice } from "../../cloudflare-lib/discounts.js";
-import { openBuyUsage } from "@/lib/usageCredits";
+import { openBuyUsage, USAGE_CREDITS_ON_SALE } from "@/lib/usageCredits";
 
 function FreeCard({ onFree }) {
   const features = ["100,000 tokens every 5 hours", "1,000,000 tokens a week, shared by every AI", "3 websites and unlimited games", "ZIP, two-way GitHub sync and custom domains"];
@@ -313,7 +313,7 @@ export default function Subscriptions({ onFree, offer }) {
         <SectionTitle title="Usage credits" sub="Keep going when you hit your 5-hour limit" />
         <div className="mt-4 rounded-3xl bg-slate-900/80 border border-slate-700/60 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
           <p className="flex-1 text-sm text-slate-300">Add money, from $5 to $500 ($100 is recommended). When your 5-hour limit runs out, usage credits keep every AI going until it resets. They don't extend the weekly limit, and what they pay for still counts toward it. You can set how much they spend a day in Settings, Usage.</p>
-          <button onClick={openBuyUsage} className="shrink-0 px-5 py-2.5 rounded-xl bg-white text-slate-900 font-semibold hover:bg-slate-200">Buy usage credits</button>
+          <button onClick={openBuyUsage} disabled={!USAGE_CREDITS_ON_SALE} title={USAGE_CREDITS_ON_SALE ? undefined : "Payments are turned off until they're set up."} className="shrink-0 px-5 py-2.5 rounded-xl bg-white text-slate-900 font-semibold hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white">{USAGE_CREDITS_ON_SALE ? "Buy usage credits" : "Coming soon"}</button>
         </div>
       </div>
 

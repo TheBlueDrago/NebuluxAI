@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import BlackholeIcon from "@/components/BlackholeIcon";
 import PublicLayout from "@/components/PublicLayout";
 import { askConfirm, askText } from "@/lib/dialogs";
+import { PAYMENTS_ON, PAYMENTS_OFF } from "../../cloudflare-lib/payments.js";
 
 // The Nebulux Platform (nebuluxai.com/api): make API keys and use Nebulux AI from your own code.
 // Keys: functions/.../api-keys.js; the API itself: functions/v1/chat.js (paid from prepaid per-AI balances, Billing).
@@ -116,6 +117,7 @@ export default function ApiPlatform() {
   };
   // Stripe's checkout; the money is added when Stripe confirms the payment (cloudflare-lib/stripe.js).
   const addFunds = async () => {
+    if (!PAYMENTS_ON) { setErr(PAYMENTS_OFF); return; }
     if (!bill?.agreed) { setErr("Agree to API billing below first."); return; }
     setBusy("topup"); setErr("");
     try {
@@ -461,7 +463,8 @@ export default function ApiPlatform() {
           <label className="mt-3 flex items-center gap-2 text-[13px] text-[var(--cl-muted)]">Other amount: $
             <input aria-label="Amount in dollars" type="number" min={minOf(fundModel)} max="500" step="1" value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="w-24 rounded-lg border border-[var(--cl-border)] bg-transparent px-2 py-1 text-[14px] text-[var(--cl-text)]" />
           </label>
-          <button onClick={addFunds} disabled={busy === "topup"} className="mt-3 w-full sm:w-auto rounded-lg bg-[var(--cl-text)] text-[var(--cl-bg)] px-5 py-2 text-[14px] font-medium disabled:opacity-50">{busy === "topup" ? "Opening checkout…" : `Add $${amount}`}</button>
+          <button onClick={addFunds} disabled={!PAYMENTS_ON || busy === "topup"} title={PAYMENTS_ON ? undefined : PAYMENTS_OFF} className="mt-3 w-full sm:w-auto rounded-lg bg-[var(--cl-text)] text-[var(--cl-bg)] px-5 py-2 text-[14px] font-medium disabled:opacity-50">{!PAYMENTS_ON ? "Coming soon" : busy === "topup" ? "Opening checkout…" : `Add $${amount}`}</button>
+          {!PAYMENTS_ON && <p className="text-[12.5px] text-[var(--cl-muted)] mt-2">Payments are turned off until they're set up, so nothing can be charged.</p>}
           <p className="text-[11.5px] text-[var(--cl-faint)] mt-2">Smallest amount: Nebulux AI ${minOf("nebulux-ai")}, Galaxy ${minOf("galaxy")}, Space ${minOf("space")}, Nebula ${minOf("nebula")}, Nebulux Orbit ${minOf("orbit")}. Up to $500 at a time, in whole dollars. You pay on Stripe's secure page.</p>
         </div>
 

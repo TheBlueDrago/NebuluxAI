@@ -2,10 +2,12 @@
 // after you hit your 5-hour or weekly limit (cloudflare-lib/creditSession.js). You pick a dollar amount
 // (no packs, no per-AI credits): at least $5, at most $500, $100 recommended, paid through Stripe.
 import { USAGE_MIN, USAGE_MAX } from "../../cloudflare-lib/planPrices.js";
+import { PAYMENTS_ON } from "../../cloudflare-lib/payments.js";
 export { USAGE_MIN, USAGE_MAX };
 export const USAGE_RECOMMENDED = 100;
 export const USAGE_PRESETS = [10, 25, 50, 100, 250];
-export const USAGE_CREDITS_ON_SALE = true;
+// Off while every payment is turned off (cloudflare-lib/payments.js).
+export const USAGE_CREDITS_ON_SALE = PAYMENTS_ON;
 
 // A typed amount -> whole dollars, or null when it isn't between the minimum and maximum.
 export function usageAmount(v) {

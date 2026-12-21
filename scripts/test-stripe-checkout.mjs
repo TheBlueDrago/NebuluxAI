@@ -82,6 +82,49 @@ const call = async (body, env = ENV, auth = "Bearer t") => {
   return [r.status, await r.json().catch(() => ({})), sent[0] && sent[0].form];
 };
 
+// ---- payments are OFF (cloudflare-lib/payments.js, owner 2026-12-21): even with the Stripe keys in
+// Cloudflare, nothing starts a checkout and nothing is sent to Stripe ----
+{
+  const PAY = await load("cloudflare-lib/payments.js");
+  assert(PAY.PAYMENTS_ON === false, "payments are turned off");
+  assert(S.stripeReady(ENV) === false, "with the Stripe keys added, Stripe still counts as not ready");
+  const stripeCalls = () => sent.length;
+  for (const body of [{ productId: "pro", billing: "monthly" }, { productId: "team", billing: "yearly" }, { productId: "usage-credits", amount: 100 }]) {
+    const [s, b] = await call(body);
+    assert(s === 403 && b.error === PAY.PAYMENTS_OFF && !stripeCalls(), "payments off: buying " + body.productId + " is refused and nothing goes to Stripe");
+  }
+  const { onRequestPost: billing0 } = await load(FN + "api-billing.js");
+  AGREED.add("u1");
+  sent = [];
+  const rb = await billing0({ request: new Request("https://nebuluxai.com/x", { method: "POST", headers: { authorization: "Bearer t", "content-type": "application/json" }, body: JSON.stringify({ action: "topup", model: "galaxy", dollars: 10 }) }), env: ENV });
+  const bb = await rb.json();
+  assert(rb.status === 503 && bb.error === PAY.PAYMENTS_OFF && !stripeCalls(), "payments off: adding API funds is refused");
+  AGREED.delete("u1");
+  const { onRequestGet: pay0 } = await load("functions/v1/pay.js");
+  HAND.set("e".repeat(48), { user_id: "u1", model: "orbit", amount: 25, exp: Date.now() + 60000 });
+  sent = [];
+  const rp = await pay0({ request: new Request("https://nebuluxai.com/v1/pay?code=" + "e".repeat(48)), env: ENV });
+  const tp = await rp.text();
+  assert(rp.status === 503 && tp.includes("Payments are turned off") && !stripeCalls() && HAND.has("e".repeat(48)), "payments off: Nebulux Orbit's checkout handoff opens no checkout");
+  HAND.delete("e".repeat(48));
+  for (const [file, what] of [["billing-portal.js", "the billing page"], ["checkout-status.js", "a checkout's status"]]) {
+    const { onRequestPost: fn } = await load(FN + file);
+    sent = [];
+    const r = await fn({ request: new Request("https://nebuluxai.com/x", { method: "POST", headers: { authorization: "Bearer t", "content-type": "application/json" }, body: JSON.stringify({ sessionId: "cs_test_1", from: "/chat" }) }), env: ENV });
+    assert(r.status === 503 && !stripeCalls(), "payments off: " + what + " doesn't reach Stripe");
+  }
+  const sales = await load("src/lib/salesOpen.js");
+  assert(sales.PLANS_OPEN === false && sales.SALES_OPEN === false, "payments off: the plan buttons say Coming soon");
+  // Only this test may flip the switch: no app or server code turns payments on by itself.
+  const { readdirSync, statSync } = await import("node:fs");
+  const walk = (d) => readdirSync(d).flatMap((n) => { const p = d + "/" + n; return statSync(p).isDirectory() ? (n === "node_modules" ? [] : walk(p)) : /\.(js|jsx|mjs)$/.test(n) ? [p] : []; });
+  const flips = [...walk(R + "functions"), ...walk(R + "src"), ...walk(R + "cloudflare-lib")].filter((p) => !p.endsWith("payments.js") && /setPaymentsForTests|PAYMENTS_ON\s*=[^=]/.test(readFileSync(p, "utf8")));
+  assert(!flips.length, "payments off: nothing but this test turns payments on (" + flips.join(", ") + ")");
+  // From here on the checkout code is tested as it will work once the owner turns payments on.
+  PAY.setPaymentsForTests(true);
+  cache.clear();
+}
+
 // ---- every plan ----
 for (const [plan, billing, cents, name, interval] of [["pro", "monthly", "1500", "Pro Plan Monthly", "month"], ["pro", "yearly", "14400", "Pro Plan Yearly", "year"], ["team", "monthly", "2000", "Team Plan Monthly", "month"], ["team", "yearly", "19200", "Team Plan Yearly", "year"]]) {
   const [s, b, f] = await call({ productId: plan, billing, from: "/chat/designer", back: "/chat/shop" });

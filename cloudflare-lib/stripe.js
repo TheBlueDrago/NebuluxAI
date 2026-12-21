@@ -10,8 +10,10 @@ import { isPlan, planDollars, planLabel, usageDollars, USAGE_ID, apiDollars, API
 import { addUsageCredits } from "./usageCredits.js";
 import { addFunds, toMc } from "./apibilling.js";
 import { discountedPrice } from "./discounts.js";
+import { PAYMENTS_ON } from "./payments.js";
 
-export const stripeReady = (env) => !!(env && env.STRIPE_SECRET_KEY);
+// Off while payments are turned off (payments.js), even if the keys are in Cloudflare.
+export const stripeReady = (env) => PAYMENTS_ON && !!(env && env.STRIPE_SECRET_KEY);
 const API = "https://api.stripe.com/v1/";
 const headers = (env) => ({ Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, "Stripe-Version": "2026-10-28.endive" });
 

@@ -3,6 +3,7 @@ import { Check, X } from "lucide-react";
 import { PUBLIC_PLANS, YEARLY_OFF } from "@/lib/publicPlans";
 import { startCheckout } from "@/lib/startCheckout";
 import { paymentError } from "@/lib/paymentError";
+import { PLANS_OPEN } from "@/lib/salesOpen";
 
 // "Upgrade plan" (account menu, and every Upgrade button): the four plans in a popup.
 // No promo codes here: those only go on the Billing page. Pro and Team go straight to Stripe's
@@ -37,7 +38,7 @@ export default function PlansDialog({ open, onClose, plan, onEnterprise }) {
       <div role="dialog" aria-modal="true" aria-labelledby="plans-title" className="relative my-auto w-full max-w-5xl rounded-2xl border border-[var(--cl-border)] bg-[var(--cl-bg)] p-5 sm:p-7 text-[var(--cl-text)] shadow-2xl">
         <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 rounded-lg p-2 text-[var(--cl-muted)] hover:bg-[var(--cl-hover)]"><X className="h-5 w-5" /></button>
         <h2 id="plans-title" className="text-center font-serif text-3xl">Plans</h2>
-        <p className="mt-1 text-center text-[14px] text-[var(--cl-muted)]">The plans are here! You're on {CODE_NAMES[current]}. Pick what fits you.</p>
+        <p className="mt-1 text-center text-[14px] text-[var(--cl-muted)]">{PLANS_OPEN ? "The plans are here! " : ""}You're on {CODE_NAMES[current]}.{PLANS_OPEN ? " Pick what fits you." : " Payments are turned off until they're set up, so paid plans can't be bought yet."}</p>
         <div className="mt-4 flex justify-center">
           <div className="inline-flex rounded-full border border-[var(--cl-border)] bg-[var(--cl-card)] p-1" role="group" aria-label="Billing">
             {[[false, "Monthly"], [true, `Yearly · ${YEARLY_OFF}% off`]].map(([v, label]) => (
@@ -72,7 +73,7 @@ export default function PlansDialog({ open, onClose, plan, onEnterprise }) {
                 ) : p.id === "free" ? (
                   <span className="mt-4 rounded-lg border border-[var(--cl-border)] py-2 text-center text-[14px] text-[var(--cl-muted)]">Included</span>
                 ) : (
-                  <button onClick={() => buy(p.id)} disabled={!!buying} className="mt-4 rounded-lg bg-[var(--cl-text)] py-2 text-[14px] font-medium text-[var(--cl-bg)] hover:opacity-90 disabled:opacity-60">{buying === p.id ? "One moment..." : `Choose ${p.name}${y ? " yearly" : ""}`}</button>
+                  <button onClick={() => buy(p.id)} disabled={!PLANS_OPEN || !!buying} className="mt-4 rounded-lg bg-[var(--cl-text)] py-2 text-[14px] font-medium text-[var(--cl-bg)] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">{!PLANS_OPEN ? "Coming soon" : buying === p.id ? "One moment..." : `Choose ${p.name}${y ? " yearly" : ""}`}</button>
                 )}
               </div>
             );

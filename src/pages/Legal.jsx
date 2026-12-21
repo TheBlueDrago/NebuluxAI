@@ -56,6 +56,13 @@ export function Terms() {
         <li>One account per person. Creating extra accounts to collect free credits, free trials or discounts isn't allowed.</li>
       </ul>
 
+      <h2>Payments are turned off for now</h2>
+      <ul>
+        <li>Right now nothing can be bought anywhere on Nebulux AI, Nebulux Orbit or the sites people publish with them: no plans, usage credits, API funds or purchases on a site. Every buy button is switched off and no checkout opens, so nothing can be charged.</li>
+        <li>We will never ask you to pay by email, chat, phone or a link that isn't on our own sites. If anyone asks you to pay for Nebulux, it's a scam: don't pay, and tell us.</li>
+        <li>Before payments open we'll update these Terms. The parts below about paid plans, usage credits, API balances and selling on your site only apply once payments are open.</li>
+      </ul>
+
       <h2>Plans and credits</h2>
       <ul>
         <li>Using the AIs counts toward usage limits that every AI shares: one that resets 5 hours after your first message and a weekly one that resets every Thursday at 8:00 AM Central time. Promo codes give a percentage off at checkout.</li>
@@ -71,8 +78,7 @@ export function Terms() {
         <li>New accounts get a free week of Pro. No card is needed and nothing is charged.</li>
         <li>When the week ends, the account goes back to the Free plan, unless you choose to buy Pro.</li>
         <li>One free week per person. Each email address can get it only once, even if the account is deleted and made again.</li>
-        <li>The free week doesn't include ZIP downloads, connecting a GitHub repo or custom domains; those come with a paid plan.</li>
-        <li>Paid plans and usage credits are coming soon and can't be bought yet.</li>
+        <li>Payments are turned off for now, so paid plans and usage credits can't be bought yet.</li>
       </ul>
 
       <h2>Plan changes by our team</h2>
@@ -222,7 +228,7 @@ export function Privacy() {
         <li><strong>Connected apps:</strong> if you connect an app in Settings → Connectors (for example Zoom, Slack, Notion, Gmail or Google Calendar), you sign in on that company's own page and choose to allow it. We keep the permission the app gives us, encrypted, and the name of the account you connected (usually its email address or username). Nebulux AI and Nebulux Orbit share these connections, so you only connect once. We read an app only when you ask about it in a chat or open it in Connectors. For most apps that's what its page in Connectors shows under "What Nebulux sees" (for Zoom: your upcoming meetings' topic, start time and length). When you ask Notion or Dropbox about a topic, we search for it there: for Dropbox, the names of the matching files; for Notion, the matching pages and the text of the two best ones. What it reads is sent with your question to Google to write the answer; we don't keep a separate copy, and it stays only in the chat where you asked until you delete that chat. Nothing is sent, posted or added to an app unless you press Send or confirm it first.</li>
         <li><strong>WhatsApp:</strong> if you link your WhatsApp by sending a code to Nebulux's WhatsApp number, we keep your number (encrypted) and your last few messages with Nebulux AI there (up to six), so it can follow the conversation. What you send there goes to Google to write the answers, like any chat. Nebulux only messages your own number, only after you write to it or ask it to in a chat, and it can't see your other WhatsApp chats. Send STOP there, or press Disconnect in Connectors, to unlink: that deletes your number and those messages. Meta, which runs WhatsApp, handles the messages under WhatsApp's own privacy policy.</li>
         <li><strong>Usage:</strong> how many credits you use on each AI, your plan, and any promo code you use for a discount at checkout.</li>
-        <li><strong>Payments:</strong> what you bought, when, and whether it renewed. Your card is entered on our payment provider's checkout page and saved by them, not by us. That page also asks for your name and full billing address, which the payment provider keeps to process your payment. If your plan renews every month or every year, they charge the saved card and only tell us that it was paid. We never see or store your card number, and we don't keep your billing address.</li>
+        <li><strong>Payments:</strong> payments are turned off right now, so we collect no payment details. Once they open: what you bought, when, and whether it renewed. Your card is entered on our payment provider's checkout page and saved by them, not by us. That page also asks for your name and full billing address, which the payment provider keeps to process your payment. If your plan renews every month or every year, they charge the saved card and only tell us that it was paid. We never see or store your card number, and we don't keep your billing address.</li>
         <li><strong>Sign-in:</strong> your email address, and your password stored scrambled (hashed with a random salt) so it can't be read back, not even by us. We also keep which devices are signed in (as a scrambled token that expires after 60 days), and short-lived codes we email you to confirm your address or reset your password (they expire within an hour). To warn you if someone else signs in, we remember which kinds of devices you use (the browser, system and country, scrambled) and email you when a new one signs in. For two-step verification we keep the secret key for your authenticator app and the devices you chose to remember.</li>
         <li><strong>Messages:</strong> what you send through the contact form, with your email address so we can reply. If you report an AI reply, that reply and the question you asked just before it are sent to us too.</li>
         <li><strong>Voice:</strong> if you use the microphone button, your browser turns what you say into text (Chrome and Edge do this on Google's or Microsoft's servers). We only receive the text you then send.</li>
@@ -259,7 +265,7 @@ export function Privacy() {
 
       <h2>Who helps us run it</h2>
       <ul>
-        <li><strong>Payment providers</strong> — run the checkout and handle your card when paid plans open. We never see or store your card number.</li>
+        <li><strong>Payment providers</strong> — run the checkout and handle your card once payments open (they're turned off right now). We never see or store your card number.</li>
         <li><strong>Resend</strong> — sends our emails (sign-up codes, a welcome email, password resets, two-step codes, low API balance alerts, support replies).</li>
         <li><strong>GitHub</strong> — only if you connect your GitHub account in Nebulux Code. Your GitHub token stays in your browser and is only sent to GitHub; the files you add to a chat are sent to the AI with your question.</li>
         <li><strong>The apps you connect</strong> — only the ones you connect in Settings → Connectors. We use the permission you gave to read what you ask about, or to send something you confirmed, and nothing else. Each app's own privacy policy covers what it does with your data.</li>

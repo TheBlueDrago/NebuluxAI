@@ -3,6 +3,7 @@
 // here; this turns it into Stripe's checkout, and the usual signed webhook adds the money. Who it's for
 // and how much come from the saved row, never from the address. Open during maintenance (_middleware.js).
 import { getRow } from "../../cloudflare-lib/db.js";
+import { PAYMENTS_ON, PAYMENTS_OFF } from "../../cloudflare-lib/payments.js";
 import { stripeReady, stripePost, apiFields, orbitPlanFields, activeOrbitRow } from "../../cloudflare-lib/stripe.js";
 import { apiDollars, ORBIT_PLANS, isOrbitPlan } from "../../cloudflare-lib/planPrices.js";
 import { account } from "../../cloudflare-lib/apibilling.js";
@@ -21,7 +22,7 @@ export async function onRequestGet({ request, env }) {
   const code = new URL(request.url).searchParams.get("code") || "";
   if (!/^[a-f0-9]{48}$/.test(code)) return page(EXPIRED, 400);
   if (!env.DB) return page("Checkout isn't available right now. Nothing was charged.", 503);
-  if (!stripeReady(env)) return page("Checkout isn't connected yet. Nothing was charged.", 503);
+  if (!stripeReady(env)) return page(PAYMENTS_ON ? "Checkout isn't connected yet. Nothing was charged." : PAYMENTS_OFF, 503);
   // One use only, even if the page is opened twice.
   const row = await env.DB.prepare("DELETE FROM checkout_handoff WHERE code = ? RETURNING user_id, model, amount, exp").bind(code).first().catch(() => null);
   if (!row || row.exp < Date.now()) return page(EXPIRED, 410);

@@ -122,6 +122,16 @@ me = { id: "x", role: "user" };
 g = await grant({ plan: "team" });
 assert(g.status === 403, "only admins can change plans");
 
+// ZIP downloads, GitHub and custom domains are open to every plan (lib/exportAccess.js), so nothing
+// tells people the free week leaves them out.
+{
+  const src = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+  const openToAll = /allowed: true/.test(src("src/lib/exportAccess.js"));
+  const legal = src("src/pages/Legal.jsx"), week = legal.slice(legal.indexOf("<h2>Free week of Pro</h2>"), legal.indexOf("</ul>", legal.indexOf("<h2>Free week of Pro</h2>")));
+  const note = src("src/components/chat/PlanNotice.jsx");
+  assert(!openToAll || (!/ZIP|GitHub|custom domain/i.test(week) && !/part of the free week/i.test(note)), "the Terms and the chat note don't claim the free week leaves out features every plan has");
+}
+
 if (failed) {
   console.error(failed + " failed");
   process.exit(1);

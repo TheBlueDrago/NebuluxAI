@@ -44,7 +44,11 @@ export default function StripeSales({ data, users }) {
         </p>
         {stripe.ready && !stripe.live && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/40">Test payments, no real money</span>}
       </div>
-      {!stripe.ready && <p className="mt-2 text-sm text-slate-400">Stripe isn't connected, so nothing can be bought yet.</p>}
+      {stripe.paymentsOn === false ? (
+        <p className="mt-2 text-sm text-slate-400">Payments are turned off everywhere until you say they're set up, so nothing can be bought{stripe.ready ? ", even with Stripe connected" : ""}.</p>
+      ) : (
+        !stripe.ready && <p className="mt-2 text-sm text-slate-400">Stripe isn't connected, so nothing can be bought yet.</p>
+      )}
       <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
         {stats.map(([label, value]) => (
           <div key={label} className="rounded-xl bg-slate-800/60 border border-slate-700/50 px-3 py-2">

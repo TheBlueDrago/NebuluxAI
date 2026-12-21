@@ -4,8 +4,8 @@ import { Globe, Loader2, X, RefreshCw, Copy, Check, Zap } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAppShell } from "@/components/AppShellContext";
 
-// Connect your own domain (www.mybakery.com) to your published website: Pro and up, not the
-// free trial week. The server side is functions/.../custom-domain.js.
+// Connect your own domain (www.mybakery.com) to your published website: every plan, Free
+// included (owner, 2026-09-27). The server side is functions/.../custom-domain.js.
 // No button of its own: it opens from the Publish box (openKey).
 export default function CustomDomain({ siteName, onUpgrade, openKey = 0, initialHost = "" }) {
   const shell = useAppShell();

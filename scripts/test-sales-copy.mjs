@@ -25,11 +25,12 @@ assert(!/to="\/pricing#/.test(all) || /id="packs"/.test(pricing), "no link to a 
 console.log(open ? "(sales are open now)" : "(sales are closed now)");
 // What search engines and link previews show for /pricing says the same.
 const { PAGES } = await import("../cloudflare-lib/pagemeta.js");
-assert(/Pro is \$15 a month/.test(PAGES.pricing.description) && !/packs start at/.test(PAGES.pricing.description), "the pricing page's search description follows SALES_OPEN too");
+assert(/Pro (is|at) \$15 a month/.test(PAGES.pricing.description) && !/packs start at/.test(PAGES.pricing.description), "the pricing page's search description follows SALES_OPEN too");
 
 // The Upgrade popup is the main way to buy: it has real buttons and says the plans are here.
 {
   const d = read("components/PlansDialog.jsx");
-  assert(/The plans are here!/.test(d) && !/aren't open yet/.test(d) && /startCheckout\(id, yearly\)/.test(d), "the Upgrade popup sells Pro and Team");
+  assert(/The plans are here!/.test(d) && !/aren't open yet/.test(d) && /startCheckout\(id, yearly\)/.test(d), "the Upgrade popup sells Pro and Team once payments are on");
+  assert(/disabled=\{!PLANS_OPEN \|\| !!buying\}/.test(d) && /Payments are turned off until they're set up/.test(d), "while payments are off, the Upgrade popup's Choose buttons say Coming soon and can't be pressed");
   assert(!/Paid plans[^"]*coming soon/.test(landing.split("\n").filter((l) => !l.includes("SALES_OPEN")).join("\n")), "the home page doesn't say paid plans are coming soon");
 }

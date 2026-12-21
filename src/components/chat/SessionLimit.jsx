@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Clock } from "lucide-react";
 import { useAppShell } from "@/components/AppShellContext";
 import { limitsState, resetsText } from "@/lib/creditRefresh";
-import { openBuyUsage } from "@/lib/usageCredits";
+import { openBuyUsage, USAGE_CREDITS_ON_SALE } from "@/lib/usageCredits";
 
 // A small popup sitting on top of the message box once a usage limit is used up, like Claude's: which
 // limit and when it resets (cloudflare-lib/creditSession.js), with what you can do about it.
@@ -42,7 +42,7 @@ export default function SessionLimit() {
           <button type="button" onClick={() => window.open("/api", "_blank", "noopener")} className={`${btn} border border-[var(--cl-border,#33333b)] text-[var(--cl-text,#f4f4f5)] hover:bg-[var(--cl-hover)]`}>
             Use the API
           </button>
-        ) : (
+        ) : USAGE_CREDITS_ON_SALE && (
           <button type="button" onClick={openBuyUsage} className={`${btn} border border-[var(--cl-border,#33333b)] text-[var(--cl-text,#f4f4f5)] hover:bg-[var(--cl-hover)]`}>
             Buy usage credits
           </button>

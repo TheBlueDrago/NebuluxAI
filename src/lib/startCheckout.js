@@ -1,4 +1,5 @@
 import { base44 } from "@/api/base44Client";
+import { PAYMENTS_ON, PAYMENTS_OFF } from "../../cloudflare-lib/payments.js";
 
 // Sends someone to Stripe's checkout for Pro or Team. Prices are set on the server; this only says
 // which plan. After paying they come back to the page they were on before the Shop (see ThankYou).
@@ -24,6 +25,7 @@ function pageBefore(here) {
 }
 
 export async function startUsageCheckout(amount) {
+  if (!PAYMENTS_ON) throw new Error(PAYMENTS_OFF);
   const here = window.location.pathname + window.location.search;
   const res = await base44.functions.invoke("create-checkout", { productId: "usage-credits", amount, from: pageBefore(here), back: here });
   const url = res.data?.redirectUrl;
@@ -32,6 +34,7 @@ export async function startUsageCheckout(amount) {
 }
 
 export async function startCheckout(plan, yearly, promoCode) {
+  if (!PAYMENTS_ON) throw new Error(PAYMENTS_OFF);
   const here = window.location.pathname + window.location.search;
   const res = await base44.functions.invoke("create-checkout", { productId: plan, billing: yearly ? "yearly" : "monthly", from: pageBefore(here), back: here, ...(promoCode ? { promoCode } : {}) });
   const url = res.data?.redirectUrl;

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useAppShell } from "@/components/AppShellContext";
 import { limitsState, resetsText } from "@/lib/creditRefresh";
-import { openBuyUsage } from "@/lib/usageCredits";
+import { openBuyUsage, USAGE_CREDITS_ON_SALE } from "@/lib/usageCredits";
 
 const money = (n) => `$${(Number(n) || 0).toFixed(2)}`;
 
@@ -76,7 +76,7 @@ function ExtraUsage({ credits, text, muted, cl }) {
           <p className={`text-[13px] ${muted}`}>Usage credits</p>
           <p className={`text-[20px] font-semibold ${text}`}>{money(uc.balance)}</p>
         </div>
-        <button type="button" onClick={openBuyUsage} className={btn}>Buy usage credits</button>
+        <button type="button" onClick={openBuyUsage} disabled={!USAGE_CREDITS_ON_SALE} title={USAGE_CREDITS_ON_SALE ? undefined : "Payments are turned off until they're set up."} className={`${btn} disabled:opacity-50 disabled:cursor-not-allowed`}>{USAGE_CREDITS_ON_SALE ? "Buy usage credits" : "Coming soon"}</button>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">

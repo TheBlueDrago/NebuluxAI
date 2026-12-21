@@ -45,7 +45,7 @@ export default function PlanNotice() {
       : {
           key: `bh-note-trial-start:${planEndsAt}`,
           icon: Sparkles,
-          text: `${TRIAL_WORDS} No card needed. It lasts ${left(planEndsAt)}, then you're back on the Free plan unless you choose to buy Pro. ZIP downloads and connecting a GitHub repo aren't part of the free week.`,
+          text: `${TRIAL_WORDS} No card needed. It lasts ${left(planEndsAt)}, then you're back on the Free plan unless you choose to buy Pro.`,
         };
   } else if (offer.discountAvailable) {
     note = {

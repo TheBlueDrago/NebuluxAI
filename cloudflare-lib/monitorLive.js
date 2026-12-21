@@ -1,6 +1,7 @@
 // What Monitor shows about purchases. A Stripe purchase is a Base44Purchase row (stripe.js); it never
 // touches the plan field on the User row, so Monitor has to read the rows to know who bought what.
 import { all } from "./db.js";
+import { PAYMENTS_ON } from "./payments.js";
 import { RANK } from "./credits.js";
 import { USAGE_ID, API_ID } from "./planPrices.js";
 
@@ -36,6 +37,6 @@ export function purchaseSummary(rows) {
 
 export const liveSummary = async (db, env) => ({
   ...purchaseSummary(await all(db, "Base44Purchase")),
-  stripe: { ready: !!(env && env.STRIPE_SECRET_KEY), live: stripeIsLive(env) },
+  stripe: { ready: !!(env && env.STRIPE_SECRET_KEY), live: stripeIsLive(env), paymentsOn: PAYMENTS_ON },
   at: new Date().toISOString(),
 });

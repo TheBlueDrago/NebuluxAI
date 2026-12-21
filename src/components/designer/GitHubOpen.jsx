@@ -11,7 +11,7 @@ const NEW_TOKEN_URL = "https://github.com/settings/personal-access-tokens/new";
 
 // Website Designer, on a computer: open a page from the person's own GitHub repository so the AI
 // can edit it, then push it back with the GitHub button (it remembers the repo and file).
-// Same plans as Push to GitHub (Pro and up, not the trial). lib/githubClient.js does the calls.
+// Same plans as Push to GitHub (every plan, Free included: lib/exportAccess.js). lib/githubClient.js does the calls.
 export default function GitHubOpen({ siteName, plan, onUpgrade, hasPage, onOpen }) {
   const access = useExportAccess(plan);
   const [open, setOpen] = useState(false);

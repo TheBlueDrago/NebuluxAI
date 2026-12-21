@@ -11,6 +11,7 @@ import { all } from "../../../../../cloudflare-lib/db.js";
 import { account, setUseApi, agree, addFunds, ledger, PRICES, MIN_TOPUP, dollars, toMc } from "../../../../../cloudflare-lib/apibilling.js";
 import { logAdmin } from "../../../../../cloudflare-lib/audit.js";
 import { apiDollars, API_MAX } from "../../../../../cloudflare-lib/planPrices.js";
+import { PAYMENTS_ON, PAYMENTS_OFF } from "../../../../../cloudflare-lib/payments.js";
 import { stripeReady, stripePost, safePath, apiFields } from "../../../../../cloudflare-lib/stripe.js";
 import { accountBlocked, BLOCKED_MESSAGE } from "../../../../../cloudflare-lib/bans.js";
 import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";
@@ -55,7 +56,7 @@ export async function onRequestPost(context) {
     const amount = apiDollars(model, body.dollars);
     if (amount === null) return json({ error: `Choose a whole-dollar amount from $${MIN_TOPUP[model]} to $${API_MAX}.` }, 400);
     if (!(await account(db, user.id)).agreedAt) return json({ error: "Agree to API billing first." }, 400);
-    if (!stripeReady(env)) return json({ error: "Checkout isn't connected yet. Nothing was charged.", soon: true }, 503);
+    if (!stripeReady(env)) return json({ error: PAYMENTS_ON ? "Checkout isn't connected yet. Nothing was charged." : PAYMENTS_OFF, soon: true }, 503);
     const kv = env.PUBLISHED_HTML;
     if (await accountBlocked(kv, user)) return json({ error: BLOCKED_MESSAGE }, 403);
     if (!(await allow(`create-checkout:${user.id}`, 20, 3600))) return json({ error: TOO_MANY }, 429);

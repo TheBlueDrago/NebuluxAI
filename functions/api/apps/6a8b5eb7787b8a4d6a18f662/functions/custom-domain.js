@@ -1,4 +1,4 @@
-// Custom domains for published websites (Pro and up, not the free trial week): someone points
+// Custom domains for published websites (every plan, Free included: owner, 2026-09-27): someone points
 // their own domain (say www.mybakery.com) at Nebulux and their site shows there, with HTTPS.
 // It uses Cloudflare for SaaS "custom hostnames" on the nebuluxai.com zone (the first 100 are
 // free); the site router Worker (workers/nebulux-site-router) serves them.

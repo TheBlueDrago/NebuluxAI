@@ -2,6 +2,7 @@
 // adds STRIPE_SECRET_KEY in Cloudflare (docs/stripe-setup.md) it says checkout isn't connected, and the
 // owner is emailed who wanted to buy what (cloudflare-lib/ownerAlerts.js).
 import { json } from "../../../../../cloudflare-lib/published.js";
+import { PAYMENTS_ON, PAYMENTS_OFF } from "../../../../../cloudflare-lib/payments.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { alertOwner, placeOf } from "../../../../../cloudflare-lib/ownerAlerts.js";
 import { accountBlocked, BLOCKED_MESSAGE } from "../../../../../cloudflare-lib/bans.js";
@@ -12,7 +13,8 @@ import { isPlan, usageDollars, USAGE_ID, USAGE_MIN, USAGE_MAX } from "../../../.
 import { stripeReady, stripePost, safePath, checkoutFields, usageFields, activeStripeRow } from "../../../../../cloudflare-lib/stripe.js";
 
 export const PLANS_SOON = "These plans will be coming soon in later updates. Nothing was charged.";
-const NOT_CONNECTED = "Checkout isn't connected yet. Nothing was charged.";
+// Payments off (cloudflare-lib/payments.js) says so; once on, a missing Stripe key says checkout isn't connected.
+const notConnected = () => (PAYMENTS_ON ? "Checkout isn't connected yet. Nothing was charged." : PAYMENTS_OFF);
 
 export async function onRequestPost({ request, env, waitUntil }) {
   const user = await currentUser(request);
@@ -31,7 +33,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     });
     if (waitUntil) waitUntil(send);
     else await send;
-    return json({ error: isPlan(plan) || usage ? NOT_CONNECTED : PLANS_SOON, soon: true }, 403);
+    return json({ error: isPlan(plan) || usage ? notConnected() : PLANS_SOON, soon: true }, 403);
   }
 
   const kv = env.PUBLISHED_HTML;
