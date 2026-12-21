@@ -50,7 +50,7 @@ export default function OrbitMonitor({ users }) {
   const found = data.people.filter((p) => !needle || p.name.toLowerCase().includes(needle) || emailOf(p.id).toLowerCase().includes(needle));
   const shown = showAll || needle ? found : found.slice(0, 8);
   const aiBad = data.nebula && data.nebula.v !== "ok";
-  const apps = Object.entries(data.apps);
+  const apps = Object.entries(data.apps || {});
   return (
     <div className="w-full max-w-3xl mt-6 bg-slate-900/70 border border-slate-700/50 rounded-2xl p-4">
       <div className="flex items-center justify-between gap-3">
