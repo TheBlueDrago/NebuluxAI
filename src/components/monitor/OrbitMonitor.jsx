@@ -34,8 +34,10 @@ export default function OrbitMonitor({ users }) {
       .catch(() => setFailed(true));
   }, [live]);
   const feedbackDone = (id) => base44.functions.invoke("monitor-orbit", { action: "feedback_done", id }).then((r) => setData(r.data)).catch(() => {});
-  if (failed && !data) return <p className="w-full max-w-3xl mt-6 text-sm text-slate-400">Couldn't load Nebulux Orbit.</p>;
-  if (!data) return null;
+  // A reply without the totals (a proxy page, an old server) counts as not loaded, so one card can't break Monitor.
+  const ok = data && data.totals && Array.isArray(data.people);
+  if (!ok && (failed || data)) return <p className="w-full max-w-3xl mt-6 text-sm text-slate-400">Couldn't load Nebulux Orbit.</p>;
+  if (!ok) return null;
   const t = data.totals;
   const stats = [
     ["People", t.people],
