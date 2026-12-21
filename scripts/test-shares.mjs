@@ -49,3 +49,13 @@ assert(r.share && !r.rewarded && paid.length === 0, "someone already on Pro open
 r = await viewShare(db, { id: "sharer" }, "free", code, give, 0);
 assert(r.share && r.own, "the sharer can always open their own chat");
 assert((await viewShare(db, { id: "f1" }, "pro", "nope", give)).missing, "a wrong link says it doesn't exist");
+
+// The page (src/pages/SharedChat.jsx) only shows a share that has a list of messages; anything else
+// says "Couldn't open this chat" instead of a blank page. Every opened share must have that list.
+{
+  const { readFileSync } = await import("node:fs");
+  const page = readFileSync(new URL("../src/pages/SharedChat.jsx", import.meta.url), "utf8");
+  assert(/!r\?\.data\?\.share \|\| !Array\.isArray\(r\.data\.share\.messages\)/.test(page) && /Couldn't open this chat/.test(page), "an empty or odd reply shows an error on the shared-chat page, not a blank page");
+  const opened = await viewShare(db, { id: "sharer" }, "free", chat, give, 0);
+  assert(Array.isArray(opened.share.messages), "an opened share always has a list of messages");
+}
