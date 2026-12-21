@@ -40,7 +40,10 @@ export default function TermsGate({ user, onDone }) {
       .invoke("accept-terms", { action: "get" })
       .then((r) => {
         if (!alive) return;
-        const { accepted, version, returning, deadline } = r.data || {};
+        const { accepted, returning, deadline } = r.data || {};
+        // A reply without a version (an empty or odd answer) asks for the usual agreement,
+        // instead of leaving the app covered by a spinner that never goes away.
+        const version = (r.data && r.data.version) || FALLBACK_VERSION;
         setMeta({ returning, deadline });
         let seen = false;
         try {
