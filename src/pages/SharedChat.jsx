@@ -47,6 +47,8 @@ export default function SharedChat() {
     try {
       const r = await base44.functions.invoke("chat-share", { action: "view", id });
       try { localStorage.removeItem(PENDING_SHARE); } catch { /* fine */ }
+      // An empty or odd reply says so instead of leaving a blank page with no message.
+      if (!r?.data?.share || !Array.isArray(r.data.share.messages)) { setState({ error: "Couldn't open this chat. Check your connection and try again." }); return; }
       setState({ share: r.data.share, own: r.data.own });
     } catch (e) {
       const d = e?.response?.data || {};
