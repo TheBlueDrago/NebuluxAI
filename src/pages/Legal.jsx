@@ -5,7 +5,7 @@ import usePageTitle from "@/hooks/usePageTitle";
 
 // Public /terms and /privacy pages, linked from sign-up, log-in, billing and the
 // report page. Plain language on purpose; keep them in step with what the app does.
-const UPDATED = "December 15, 2026";
+const UPDATED = "December 21, 2026";
 // Optional: a support address to show instead of the contact form (/contact).
 const CONTACT_EMAIL = "";
 
@@ -61,14 +61,25 @@ export function Terms() {
         <li>Using the AIs counts toward usage limits that every AI shares: one that resets 5 hours after your first message and a weekly one that resets every Thursday at 8:00 AM Central time. Promo codes give a percentage off at checkout.</li>
         <li>Credits have no cash value, can't be sold or transferred, and may expire as described in the app.</li>
         <li>Paid plans are charged through our payment providers at the price shown before you pay. They save your card and charge it each month, or each year on a yearly plan, while your plan renews; we never see or store your card number. Your password is stored by us, scrambled (hashed) so it can't be read, not even by us; keep it secret, and you're responsible for what's done with your account.</li>
-        <li>Usage credits are bought as an amount of money, from $5 to $500. They're used only when your 5-hour limit runs out, until it resets. They never extend the weekly limit, and what they pay for still counts toward it. You can set how much of them may be spent a day. The new-member discount doesn't apply to usage credits.</li>
-        <li>Some promo codes give a discount instead of credits. Each person can use a discount code once, it only works on what it says it's for, and it may have an end date or a limited number of uses. It doesn't combine with the new-member discount: the bigger of the two is used.</li>
+        <li>Usage credits are bought as an amount of money, from $5 to $500. They're used only when your 5-hour limit runs out, until it resets. They never extend the weekly limit, and what they pay for still counts toward it. You can set how much of them may be spent a day.</li>
+        <li>Some promo codes give a discount instead of credits. Each person can use a discount code once, it only works on what it says it's for, and it may have an end date or a limited number of uses.</li>
         <li>Credits or rewards gained by cheating — fake sign-ups, exploiting bugs — can be removed, and the account can be suspended.</li>
       </ul>
 
-      <h2>New-member offer</h2>
+      <h2>Free week of Pro</h2>
       <ul>
-        <li>Paid plans and usage credits are coming soon and can't be bought yet. There is no free trial.</li>
+        <li>New accounts get a free week of Pro. No card is needed and nothing is charged.</li>
+        <li>When the week ends, the account goes back to the Free plan, unless you choose to buy Pro.</li>
+        <li>One free week per person. Each email address can get it only once, even if the account is deleted and made again.</li>
+        <li>The free week doesn't include ZIP downloads, connecting a GitHub repo or custom domains; those come with a paid plan.</li>
+        <li>Paid plans and usage credits are coming soon and can't be bought yet.</li>
+      </ul>
+
+      <h2>Plan changes by our team</h2>
+      <ul>
+        <li>The Nebulux AI team can change a plan you didn't buy, at any time. That includes the Free plan, the free week of Pro, or a plan we gave you. Changing it can end a free week early.</li>
+        <li>A plan you bought is never changed from our admin tools. It changes only when you change or cancel it, or when its payment fails or is refunded.</li>
+        <li>Breaking these terms can still lead to a suspended or removed account, as described below.</li>
       </ul>
 
       <h2>Enterprise</h2>
@@ -192,7 +203,7 @@ export function Privacy() {
         <ul>
           <li>We never sell your information: not your birthday, your password or other sign-in details, your chats, or anything else about you. We don't show ads or use tracking cookies.</li>
           <li>If you're signed in, your chats are saved with your account so they show on all your devices. The website and game you are working on (even before you publish), published websites and games, and game progress are kept on our servers with your account.</li>
-          <li>What you ask the AI goes to Google to get an answer; we keep only the start of your five latest questions, to keep the service safe.</li>
+          <li>What you ask the AI goes to Google to get an answer. Our team can't see your chats or what you send the AI: our admin tools show only how much you use it.</li>
           <li>You can download a copy of your data or delete your account at any time.</li>
           <li>If you connect other apps (like Zoom, Slack or Gmail), Nebulux reads them only when you ask, never sells what it reads, and you can disconnect them at any time.</li>
           <li>We store your password, but only scrambled (hashed), so no one can read it, not even us. We never store your card: our payment providers keep it and charge it for renewals.</li>
@@ -205,8 +216,9 @@ export function Privacy() {
         <li><strong>Birthday:</strong> the date you enter once after signing in, used only to check your account can use Nebulux AI and Nebulux Orbit. It's never shown to anyone, never sold and never shared.</li>
         <li><strong>Forms on sites people make:</strong> if you fill in a form on a site made with Nebulux AI (a booking, an RSVP, a sign-up), what you type is kept for that site's owner to read, up to their latest 200 messages. Password and card-number fields are never sent, and the owner can delete messages at any time.</li>
         <li><strong>What you make:</strong> the sites and games you publish, and the website and game you are working on.</li>
-        <li><strong>Your chats:</strong> if you're signed in, your chats (the messages you send and the AI's answers) are saved with your account so they appear on every device you sign in on. They're private to your account: we don't read them, except when needed to look into a report, keep someone safe or follow the law. Pictures you attach aren't kept with your account. Deleting a chat deletes it from your account too. If you're not signed in, chats stay only in your browser.</li>
-        <li><strong>Prompts:</strong> what you send the AI, including any images you attach in the chat, passes through our servers to Google to get an answer. We count the credits it uses, and keep the start (up to 300 characters) of your five most recent questions each month so our team can spot misuse and help if something goes wrong. Apart from the chats saved with your account (above), we don't keep the rest of the text, or any images.</li>
+        <li><strong>Your chats:</strong> if you're signed in, your chats (the messages you send and the AI's answers) are saved with your account so they appear on every device you sign in on. They're private to your account. Our admin tools never show anyone's chats or messages, and we don't read them unless the law requires it. A reply you choose to report is the exception: you send that one to us yourself (see "Messages" below). Pictures you attach aren't kept with your account. Deleting a chat deletes it from your account too. If you're not signed in, chats stay only in your browser.</li>
+        <li><strong>Prompts:</strong> what you send the AI, including any images you attach in the chat, passes through our servers to Google to get an answer. We count how many messages you send, which AI answered and the usage it took. We don't keep the words: apart from the chats saved with your account (above), we don't keep what you send, or any images. Since December 21, 2026, we no longer keep the start of your latest questions. Copies kept before then are hidden from our team.</li>
+        <li><strong>Free week of Pro:</strong> so each person gets the free week once, we keep a scrambled fingerprint of your email address (not the address itself). It stays even if you delete your account.</li>
         <li><strong>Connected apps:</strong> if you connect an app in Settings → Connectors (for example Zoom, Slack, Notion, Gmail or Google Calendar), you sign in on that company's own page and choose to allow it. We keep the permission the app gives us, encrypted, and the name of the account you connected (usually its email address or username). Nebulux AI and Nebulux Orbit share these connections, so you only connect once. We read an app only when you ask about it in a chat or open it in Connectors. For most apps that's what its page in Connectors shows under "What Nebulux sees" (for Zoom: your upcoming meetings' topic, start time and length). When you ask Notion or Dropbox about a topic, we search for it there: for Dropbox, the names of the matching files; for Notion, the matching pages and the text of the two best ones. What it reads is sent with your question to Google to write the answer; we don't keep a separate copy, and it stays only in the chat where you asked until you delete that chat. Nothing is sent, posted or added to an app unless you press Send or confirm it first.</li>
         <li><strong>WhatsApp:</strong> if you link your WhatsApp by sending a code to Nebulux's WhatsApp number, we keep your number (encrypted) and your last few messages with Nebulux AI there (up to six), so it can follow the conversation. What you send there goes to Google to write the answers, like any chat. Nebulux only messages your own number, only after you write to it or ask it to in a chat, and it can't see your other WhatsApp chats. Send STOP there, or press Disconnect in Connectors, to unlink: that deletes your number and those messages. Meta, which runs WhatsApp, handles the messages under WhatsApp's own privacy policy.</li>
         <li><strong>Usage:</strong> how many credits you use on each AI, your plan, and any promo code you use for a discount at checkout.</li>
@@ -237,6 +249,13 @@ export function Privacy() {
         <li>To check Enterprise applications.</li>
       </ul>
       <p>We never sell your personal information, including your birthday, your password and other sign-in details (credentials), your connected apps' data, your chats or what you make. We don't rent or trade it either, and we don't show you ads.</p>
+
+      <h2>What our team can see</h2>
+      <ul>
+        <li>Our admin tools show your account (email, name, plan, when you joined), how much you use each AI (counts and times, never the words), and the websites and games you publish, so we can keep them safe and remove ones that break the rules.</li>
+        <li>They never show your chats, the messages you send the AI or its answers. People's messages stay private, even from us.</li>
+        <li>Our team can change a plan you didn't buy, like the Free plan, the free week or a plan we gave you. A plan you paid for can't be changed from our admin tools.</li>
+      </ul>
 
       <h2>Who helps us run it</h2>
       <ul>

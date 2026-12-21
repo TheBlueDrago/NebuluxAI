@@ -10,6 +10,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import { googleLogin } from "@/lib/googleLogin";
+import { TRIAL_WORDS, TRIAL_ON } from "../../cloudflare-lib/offers.js";
 import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { passwordProblem } from "@/lib/passwordCheck";
@@ -183,7 +184,7 @@ export default function Register() {
     <AuthLayout
       icon={UserPlus}
       title="Create your account"
-      subtitle="Free: all 4 AIs, 3 websites and unlimited games · No credit card needed"
+      subtitle={TRIAL_ON ? `${TRIAL_WORDS} No credit card needed.` : "Free: all 4 AIs, 3 websites and unlimited games · No credit card needed"}
       footer={
         <>
           Already have an account?{" "}

@@ -1,5 +1,6 @@
 // Replaces Base44's userActivity (Monitor → user detail). Admin only.
-// { userId } -> { totalPrompts, sessions, minutesOnAi, firstSeen, lastSeen, recent }
+// { userId } -> { totalPrompts, sessions, minutesOnAi, firstSeen, lastSeen }
+// Counts and times only: what people write to the AI is never sent to Monitor (owner 2026-12-21: their messages stay private).
 // This month's activity comes from the KV usage record (credits.js charge()); older
 // history from Base44's AiActivity table, which admins can still read directly.
 import { json, base44 } from "../../../../../cloudflare-lib/published.js";
@@ -23,12 +24,6 @@ export async function onRequestPost(context) {
     } catch {
       old = [];
     }
-    const recent = [
-      ...((kvAct && kvAct.recent) || []).map((r, i) => ({ id: `kv${i}`, prompt: r.prompt, bucket: r.bucket, at: r.at })),
-      ...old.map((a) => ({ id: a.id, prompt: a.prompt, bucket: a.bucket, at: a.created_date })),
-    ]
-      .sort((a, b) => String(b.at).localeCompare(String(a.at)))
-      .slice(0, 5);
     const oldTimes = old.map((a) => a.created_date).filter(Boolean).sort();
     const firstSeen = [oldTimes[0], kvAct && kvAct.first].filter(Boolean).sort()[0] || null;
     const lastSeen = [oldTimes[oldTimes.length - 1], kvAct && kvAct.last].filter(Boolean).sort().pop() || null;
@@ -38,7 +33,6 @@ export async function onRequestPost(context) {
       minutesOnAi: Math.round((kvAct && kvAct.minutes) || 0),
       firstSeen,
       lastSeen,
-      recent,
     });
   } catch (err) {
     return json({ error: (err && err.message) || "Could not load activity." }, 500);

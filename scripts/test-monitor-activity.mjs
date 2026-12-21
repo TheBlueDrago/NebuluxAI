@@ -29,7 +29,7 @@ const call = async () => {
 const r = await call();
 assert(r.status === 200 && r.data.days[today] === 5, "messages are added up across accounts per day");
 assert(!r.data.days["2020-01-05"], "old months are left out");
-assert(r.data.recent.length === 2 && r.data.recent.some((x) => x.userId === "u2" && x.prompt === "homework help"), "the latest questions come with the account that asked");
+assert(!("recent" in r.data) && !JSON.stringify(r.data).includes("homework help"), "Monitor gets only the counts, never what anyone asked");
 me = { id: "u1", role: "user" };
 assert((await call()).status === 403, "only admins can see it");
 

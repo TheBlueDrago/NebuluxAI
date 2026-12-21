@@ -11,6 +11,7 @@
 // Accounts moved over from Base44 keep their id and everything linked to it, but not their
 // password (Base44 never gave it out): their first sign-in emails them a link to set one.
 import { create, getRow, all } from "./db.js";
+import { claimTrial } from "./trials.js";
 import { passwordProblem } from "../src/lib/passwordCheck.js";
 import { turnstileOk, TURNSTILE_FAILED } from "./turnstile.js";
 import { alertOwner, placeOf, rudeText } from "./ownerAlerts.js";
@@ -204,6 +205,8 @@ async function register(db, env, body) {
     userId = existing
       ? existing.id
       : (await create(db, "User", { system: true }, { email, full_name: email.split("@")[0], role: "user", status: "active" })).id;
+    // A new account: its free Pro week, once per email address (trials.js)
+    if (!existing) await claimTrial(db, email, userId).catch(() => {});
   }
   await db
     .prepare("INSERT OR REPLACE INTO logins (email, user_id, pw_hash, pw_salt, verified) VALUES (?, ?, ?, ?, 0)")
@@ -412,6 +415,7 @@ export async function googleCallback(db, env, request) {
     userId = existing
       ? existing.id
       : (await create(db, "User", { system: true }, { email, full_name: String(info.name || email.split("@")[0]).slice(0, 80), role: "user", status: "active" })).id;
+    if (!existing) await claimTrial(db, email, userId).catch(() => {});
   }
   // Google has confirmed the email, so the login counts as verified (the password stays as it was).
   if (row) await db.prepare("UPDATE logins SET verified = 1 WHERE email = ?").bind(email).run();

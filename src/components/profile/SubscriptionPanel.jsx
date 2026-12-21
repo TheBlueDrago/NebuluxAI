@@ -3,6 +3,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, CreditCard, Sparkles, Users, Clock, ArrowRight } from "lucide-react";
 import { useAppShell } from "@/components/AppShellContext";
+import { TRIAL_WORDS } from "../../../cloudflare-lib/offers.js";
 import PurchaseHistory from "@/components/profile/PurchaseHistory";
 import UsageLimits from "@/components/chat/UsageLimits";
 
@@ -43,7 +44,7 @@ export default function SubscriptionPanel({ onBack, onManagePeople }) {
   };
 
   let status;
-  if (source === "trial") status = `Free trial of Pro until ${fmtDate(endsAt)} (${timeLeft(endsAt)}). After that you're back on Free unless you choose a plan.`;
+  if (source === "trial") status = `${TRIAL_WORDS} Your free week of Pro lasts until ${fmtDate(endsAt)} (${timeLeft(endsAt)}). After that you're back on Free unless you choose to buy Pro. No card needed.`;
   else if (source === "paid") status = "Paid. You can change your card or cancel any time.";
   else if (source === "grant") status = endsAt ? `Given to you by Nebulux AI until ${fmtDate(endsAt)}.` : "Given to you by Nebulux AI, with no end date.";
   else if (source === "member") status = credits.plan === "enterprise" ? "Through your organization's Enterprise plan." : "Through your team's plan.";
@@ -84,10 +85,10 @@ export default function SubscriptionPanel({ onBack, onManagePeople }) {
       {offer?.discountAvailable && (
         <div className="mt-3 rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-500/15 to-fuchsia-500/10 p-4">
           <p className="flex items-center gap-1.5 text-amber-100 font-semibold">
-            <Sparkles className="w-4 h-4" /> New-member offer: {offer.discountPct}% off any plan
+            <Sparkles className="w-4 h-4" /> New-member offer: {offer.discountPct}% off a monthly plan
           </p>
           <p className="mt-1 text-sm text-slate-300">
-            {timeLeft(offer.discountEndsAt)}. Keep the lower price for as long as you stay subscribed. One purchase only.
+            {timeLeft(offer.discountEndsAt)}. Not for yearly plans or usage credits. One purchase only.
           </p>
         </div>
       )}

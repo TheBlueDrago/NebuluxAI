@@ -217,7 +217,8 @@ export default function Subscriptions({ onFree, offer }) {
   const [enterpriseOpen, setEnterpriseOpen] = useState(false);
   // A discount code entered on Billing: prices below show it too.
   const [discount] = useState(savedDiscount);
-  const planPct = (id) => Math.max(pct, promoPctFor(discount, id));
+  // The new-member discount is for monthly plans only, never yearly (offers.js DISCOUNT_BILLING).
+  const planPct = (id) => Math.max(yearly ? 0 : pct, promoPctFor(discount, id));
   // Monthly or yearly, chosen at the top (the pricing page's switch carries over).
   const [yearly, setYearly] = useState(() => new URLSearchParams(window.location.search).get("billing") === "yearly");
   const [buying, setBuying] = useState("");
@@ -272,7 +273,7 @@ export default function Subscriptions({ onFree, offer }) {
       )}
       {pct > 0 && (
         <p className="mt-4 px-4 py-2 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-100 text-sm text-center">
-          New-member offer: {pct}% off any plan, and you keep that price as long as you stay subscribed.
+          New-member offer: {pct}% off a monthly plan. Not for yearly plans or usage credits.
         </p>
       )}
 

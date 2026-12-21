@@ -36,3 +36,6 @@ CREATE TABLE IF NOT EXISTS codes (
 -- Busy key/value records kept here instead of KV (cloudflare-lib/hybridkv.js): credits used,
 -- bonus credits, game saves and leaderboards. Also created on first use.
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, at INTEGER);
+
+-- One free Pro week per email address (cloudflare-lib/trials.js): a SHA-256 fingerprint of the address, never the address.
+CREATE TABLE IF NOT EXISTS trial_used (email_key TEXT PRIMARY KEY, user_id TEXT NOT NULL, at TEXT NOT NULL);

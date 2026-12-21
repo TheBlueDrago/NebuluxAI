@@ -6,7 +6,6 @@ import CreditControls from "./CreditControls";
 import useEscape from "@/hooks/useEscape";
 import useDialogFocus from "@/hooks/useDialogFocus";
 
-const LABELS = { ai: "Nebulux AI", aiCode: "Galaxy", galaxy5: "Space", space5: "Nebula" };
 
 function fmtTime(min) {
   if (!min) return "under a minute";
@@ -75,21 +74,7 @@ export default function UserDetail({ user, onClose }) {
               </div>
             </div>
 
-            <p className="text-slate-300 text-sm font-medium mt-5 mb-2">Latest 5 questions</p>
-            {data.recent?.length ? (
-              <div className="space-y-2">
-                {data.recent.map((r) => (
-                  <div key={r.id} className="bg-slate-800/60 border border-slate-700/50 rounded-xl px-3 py-2">
-                    <p className="text-slate-100 text-sm break-words">{r.prompt || "—"}</p>
-                    <p className="text-[11px] text-slate-500 mt-1">
-                      {LABELS[r.bucket] || "AI"} · {new Date(r.at).toLocaleString()}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-slate-500 text-sm">No questions recorded yet.</p>
-            )}
+            <p className="text-[11px] text-slate-500 mt-4">What people write to the AI is private, so Monitor shows only how much they use it.</p>
           </>
         )}
       </motion.div>

@@ -74,7 +74,7 @@ export function outOfCreditsOptions(tier, credits, now = Date.now(), salesOpen =
   const next = UPGRADES.find((u) => RANK[u.id] > RANK[plan] && PLAN_TOTALS[u.id][tier] > has);
   if (next) {
     const pct = credits?.offer?.discountAvailable ? credits.offer.discountPct : 0;
-    upgrade = { ...next, salePrice: pct ? discounted(next.price) : null, extra: PLAN_TOTALS[next.id][tier] - has };
+    upgrade = { ...next, salePrice: pct ? discounted(next.price, pct) : null, extra: PLAN_TOTALS[next.id][tier] - has };
   }
 
   // What comes back on the 1st: this plan's allowance, unless the plan (free week, admin

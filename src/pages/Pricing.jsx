@@ -6,6 +6,7 @@ import PricingCards from "@/components/landing/PricingCards";
 import { PLANS_OPEN } from "@/lib/salesOpen";
 
 const QUESTIONS = [
+  ["Is there a free trial?", "Yes. Every new account gets a free week of Pro, with no credit card needed. When the week ends you're back on the Free plan, unless you choose to buy Pro. One free week per person."],
   ["What are the usage limits?", "Like Claude, every AI and chat shares two limits, counted in tokens (about 4 letters each): one that resets 5 hours after your first message, and a weekly one that resets every Thursday at 8:00 AM Central time. Upgrading resets both straight away. Free gives you 100,000 tokens every 5 hours and 1,000,000 a week. Your message, the reply and the AI's thinking count; your earlier chat history doesn't. Longer replies, more thinking and stronger AIs use more" + (PLANS_OPEN ? ", and paid plans get higher limits." : ". Paid plans with higher limits are coming soon.")],
   ["What are Galaxy, Space and Nebula?", "Extra AI models on Pro and Team: Galaxy for programming, and Space and Nebula for more detailed websites and writing. They share the same usage limits as Nebulux AI but use more of them: Galaxy 1.5 times as much, Space twice and Nebula three times."],
   ["Is paying safe?", "Yes. You pay on our payment provider's secure checkout page, so we never see or store your card number, and prices are set on our server, not in your browser. Plans are monthly or yearly."],

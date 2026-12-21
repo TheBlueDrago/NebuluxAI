@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Sparkles, Clock, X } from "lucide-react";
 import { useAppShell } from "@/components/AppShellContext";
+import { TRIAL_WORDS } from "../../../cloudflare-lib/offers.js";
 
 const HOUR = 3600000;
 const seen = (key) => {
@@ -22,8 +23,9 @@ function left(iso) {
   return h >= 48 ? `${Math.round(h / 24)} days` : h >= 1 ? `${h} hour${h === 1 ? "" : "s"}` : "less than an hour";
 }
 
-// A short note above the chat about the new-member offer: the free Pro week starting, its last
-// day, and the 48 hours of 30% off after it. Each can be closed and stays closed.
+// A short note above the chat about the new-member offer: the free Pro week starting and its last day
+// (the words are the owner's, cloudflare-lib/offers.js TRIAL_WORDS). The discount note after the week only
+// shows once payments are set up (offers.js DISCOUNT_ON). Each can be closed and stays closed.
 export default function PlanNotice() {
   const { credits, goPlans } = useAppShell();
   const [, rerender] = useState(0);
@@ -37,19 +39,19 @@ export default function PlanNotice() {
       ? {
           key: `bh-note-trial-ending:${planEndsAt}`,
           icon: Clock,
-          text: `Your free week of Pro ends in ${left(planEndsAt)}. Your new-member discount, ${offer.discountPct}% off any plan, lasts until 48 hours after that.`,
-          action: "Keep Pro",
+          text: `Your free week of Pro ends in ${left(planEndsAt)}. After that you're back on the Free plan, unless you choose to buy Pro.`,
+          action: "See plans",
         }
       : {
           key: `bh-note-trial-start:${planEndsAt}`,
           icon: Sparkles,
-          text: `Your free week of Pro has started: all 4 AIs, for ${left(planEndsAt)}. ZIP downloads and connecting a GitHub repo aren't included in the free week; they come with a paid plan. As a new member you also get ${offer.discountPct}% off any plan, once.`,
+          text: `${TRIAL_WORDS} No card needed. It lasts ${left(planEndsAt)}, then you're back on the Free plan unless you choose to buy Pro. ZIP downloads and connecting a GitHub repo aren't part of the free week.`,
         };
   } else if (offer.discountAvailable) {
     note = {
       key: `bh-note-offer:${offer.discountEndsAt}`,
       icon: Sparkles,
-      text: `New-member offer: ${offer.discountPct}% off any plan (kept as long as you stay subscribed), for ${left(offer.discountEndsAt)}. One purchase only.`,
+      text: `New-member offer: ${offer.discountPct}% off a monthly plan, for ${left(offer.discountEndsAt)}. Not for yearly plans or usage credits.`,
       action: "See plans",
     };
   }

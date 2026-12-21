@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { TrendingUp } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useMonitorTick } from "@/lib/monitorTick";
-import { OFFER_START, TRIAL_DAYS, DISCOUNT_HOURS } from "../../../cloudflare-lib/offers.js";
+import { OFFER_START, TRIAL_DAYS, DISCOUNT_HOURS, DISCOUNT_ON } from "../../../cloudflare-lib/offers.js";
 
 const DAY = 86400000;
 // Base44 dates can lack a time zone; they're UTC.
@@ -13,8 +13,8 @@ const when = (d) => Date.parse(/Z|[+-]\d\d:?\d\d$/.test(String(d || "")) ? d : `
 // there are more).
 export default function GrowthCard({ users, complete }) {
   const now = Date.now();
-  // AI messages across all accounts (functions/monitor-activity.js): per-day counts, and the
-  // start of each account's latest questions.
+  // AI messages across all accounts (functions/monitor-activity.js): per-day counts only. What
+  // people write stays private (owner 2026-12-21).
   const [activity, setActivity] = useState(null);
   const [openDay, setOpenDay] = useState(null);
   const { slow } = useMonitorTick();
@@ -24,7 +24,6 @@ export default function GrowthCard({ users, complete }) {
       .then((r) => setActivity(r.data || null))
       .catch(() => setActivity((a) => a));
   }, [slow]);
-  const emailOf = (id) => users.find((u) => u.id === id)?.email || "an account";
   const msgsOn = (from) => (activity?.days || {})[new Date(from + DAY / 2).toISOString().slice(0, 10)] || 0;
   const times = users.map((u) => when(u.created_date)).filter(Number.isFinite);
   const since = (days) => times.filter((t) => now - t < days * DAY).length;
@@ -36,11 +35,7 @@ export default function GrowthCard({ users, complete }) {
       const t = when(u.created_date);
       return t >= from && t < from + DAY;
     });
-    const said = (activity?.recent || []).filter((r) => {
-      const t = Date.parse(r.at);
-      return t >= from && t < from + DAY;
-    });
-    return { from, count: joined.length, joined, msgs: msgsOn(from), said };
+    return { from, count: joined.length, joined, msgs: msgsOn(from) };
   });
   const max = Math.max(1, ...days.map((d) => d.count));
   const maxMsgs = Math.max(1, ...days.map((d) => d.msgs));
@@ -72,7 +67,13 @@ export default function GrowthCard({ users, complete }) {
         ))}
       </div>
       <p className="mt-2 text-xs text-slate-400">
-        On their free Pro week: <b className="text-white">{onTrial}</b> · With the new-member discount: <b className="text-white">{inWindow}</b>
+        On their free Pro week: <b className="text-white">{onTrial}</b>
+        {DISCOUNT_ON && (
+          <>
+            {" "}
+            · With the new-member discount: <b className="text-white">{inWindow}</b>
+          </>
+        )}
       </p>
       <p className="mt-2 text-xs text-slate-400">
         AI messages today: <b className="text-white">{activity ? msgsToday : "…"}</b> · Last 7 days: <b className="text-white">{activity ? msgsWeek : "…"}</b>
@@ -112,18 +113,7 @@ export default function GrowthCard({ users, complete }) {
               <p className="text-[11px] text-slate-500">None</p>
             )}
             <p className="mt-2 text-[11px] text-sky-300">AI messages ({days[openDay].msgs})</p>
-            {days[openDay].said.length ? (
-              days[openDay].said.slice(0, 30).map((r, k) => (
-                <p key={k} className="text-[11px] text-slate-300 mt-1 break-words">
-                  <span className="text-slate-500">{emailOf(r.userId)}:</span> {r.prompt || "(picture or empty)"}
-                </p>
-              ))
-            ) : (
-              <p className="text-[11px] text-slate-500">{days[openDay].msgs ? "Only each account's 5 latest questions are kept." : "None"}</p>
-            )}
-            {days[openDay].said.length > 0 && days[openDay].msgs > days[openDay].said.length && (
-              <p className="mt-1 text-[10px] text-slate-500">Showing the latest questions kept for each account (up to 5 each).</p>
-            )}
+            <p className="text-[10px] text-slate-500">Only the number: what people write is private.</p>
           </div>
         )}
       </div>

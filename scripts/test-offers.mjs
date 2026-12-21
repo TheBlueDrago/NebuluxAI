@@ -9,9 +9,14 @@ const assert = (c, m) => {
   } else console.log("ok", m);
 };
 const DAY = 86400000;
-// Switched off for now (no free week, no new-member discount): nobody gets it.
-if (!OFFERS_ON) {
-  assert(offerFor({ created_date: new Date().toISOString() }) === null, "the free week and discount are off: new accounts get nothing extra");
+// Owner 2026-12-21: the free week is on; the discount after it waits for payments (DISCOUNT_ON).
+const { DISCOUNT_ON } = await import(R + "cloudflare-lib/offers.js");
+if (!DISCOUNT_ON) {
+  const st = Date.parse(OFFER_START);
+  const o = offerFor({ created_date: new Date(st + DAY).toISOString() }, st + 2 * DAY);
+  assert(OFFERS_ON && o && o.trialActive, "new accounts get the free week of Pro");
+  assert(!o.discountActive && offerFor({ created_date: new Date(st + DAY).toISOString() }, st + 9 * DAY).discountActive === false, "no discount after the week until payments are set up");
+  assert(offerFor({ created_date: new Date(st - DAY).toISOString() }) === null, "accounts from before the free week started don't get it");
   process.exit(process.exitCode || 0);
 }
 const start = Date.parse(OFFER_START);

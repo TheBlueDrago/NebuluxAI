@@ -98,6 +98,20 @@ async function paidPlan(request, user, purchases) {
   }
 }
 
+// The plan someone bought, for Monitor: "free" when they bought none, null when it can't be checked
+// right now (then Monitor must not change their plan either).
+export async function boughtPlanOf(request, userId) {
+  try {
+    const rows = await purchasesOf(request, { id: userId });
+    if (!rows) return null;
+    let best = "free";
+    for (const p of rows) if (p.status === "paid" && RANK[p.productId] > RANK[best]) best = p.productId;
+    return best;
+  } catch {
+    return null;
+  }
+}
+
 // An admin looking at someone else: my-team only answers for the caller, so read the
 // (admin-readable) Team rows directly.
 
@@ -159,11 +173,16 @@ export async function basePlanOf(kv, request, user, grant, details, purchases) {
     }
   };
   // Admins get their real plan (free until they redeem a code or buy one), owner 2026-10-06.
-  if (grant && grant.plan && !(grant.planExpiresAt && new Date(grant.planExpiresAt) < new Date())) consider(grant.plan, "grant", grant.planExpiresAt || null);
+  // A plan set in Monitor (a grant) is the owner's choice, so it replaces the free week (owner 2026-12-21:
+  // Monitor can change free, trial and granted plans; a bought plan can't be changed there, admin-grant.js).
+  const granted = !!(grant && grant.plan && !(grant.planExpiresAt && new Date(grant.planExpiresAt) < new Date()));
+  if (granted) {
+    consider(grant.plan, "grant", grant.planExpiresAt || null);
+  }
   const paid = await paidPlan(request, user, purchases);
   consider(paid.plan, "paid");
   const offer = offerFor(user);
-  if (offer && offer.trialActive) consider("pro", "trial", offer.trialEndsAt);
+  if (offer && offer.trialActive && !granted) consider("pro", "trial", offer.trialEndsAt);
   // The discount can be used once.
   if (offer) offer.discountAvailable = offer.discountActive && !paid.discountUsed;
   if (details) Object.assign(details, { source, endsAt, offer });
@@ -275,7 +294,10 @@ function noteActivity(usage, tier, prompt) {
   a.prompts += 1;
   a.first = a.first || new Date(now).toISOString();
   a.last = new Date(now).toISOString();
-  a.recent = [{ prompt: String(prompt || "").slice(0, 300), bucket: tier, at: a.last }, ...(a.recent || [])].slice(0, 5);
+  // People's messages are private, from the owner too (owner 2026-12-21): only which AI and when, never the words.
+  // Old records that still hold words lose them the next time they're written.
+  void prompt;
+  a.recent = [{ bucket: tier, at: a.last }, ...(a.recent || []).map((r) => ({ bucket: r.bucket, at: r.at }))].slice(0, 5);
   // Messages per day (UTC), for Monitor's Growth chart.
   const day = a.last.slice(0, 10);
   a.days = { ...(a.days || {}), [day]: ((a.days && a.days[day]) || 0) + 1 };

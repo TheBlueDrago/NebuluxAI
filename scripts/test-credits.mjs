@@ -133,7 +133,7 @@ ent = await C.entitlement(kv, req, { id: "u7" });
 await C.charge(kv, ent, "ai", 1, "build me a bakery site");
 await C.charge(kv, ent, "ai", 1, "make it blue");
 const act = await C.activityOf(kv, "u7");
-assert(act.prompts === 2 && act.sessions === 1 && act.recent[0].prompt === "make it blue", "activity: prompts, sessions and latest question recorded");
+assert(act.prompts === 2 && act.sessions === 1 && act.recent[0].bucket && !("prompt" in act.recent[0]) && !JSON.stringify(act).includes("make it blue"), "activity: prompts and sessions counted, but what people wrote is never kept");
 
 // Credit cost
 assert(C.creditsFor("x".repeat(10000), "low") === 1 && C.creditsFor("x".repeat(10001), "low") === 2 && C.creditsFor("hi", "ultracode") === 4, "cost: 1 per started 10,000 chars, times effort");

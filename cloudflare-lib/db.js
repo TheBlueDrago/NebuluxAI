@@ -34,7 +34,7 @@ const RULES = {
 
 // Fields only an admin (or the server itself) may set on a user; a person can't give
 // themselves a plan, credits, admin rights or lift their own ban.
-const PROTECTED_USER_FIELDS = ["role", "plan", "planExpiresAt", "banned", "blockedUntil", "blockReason", "bonus", "email", "removed", "status"];
+const PROTECTED_USER_FIELDS = ["role", "plan", "planExpiresAt", "banned", "blockedUntil", "blockReason", "bonus", "email", "removed", "status", "noTrial"];
 const SYSTEM_FIELDS = ["id", "created_date", "updated_date", "created_by_id", "created_by", "entity"];
 
 export class DbError extends Error {
@@ -141,6 +141,17 @@ export async function getRow(db, entity, id) {
 const isSystem = (user) => !!(user && user.system);
 const asUser = (user) => (isSystem(user) ? { id: "system", role: "admin" } : user);
 
+// What people wrote to the AI is private, from admins too (owner 2026-12-21): the old AiActivity rows keep their
+// counts and times for Monitor, but only the person who wrote one sees its words.
+const PRIVATE_FIELDS = { AiActivity: ["prompt", "response", "text", "message"] };
+function hidePrivate(entity, rec, u) {
+  const F = PRIVATE_FIELDS[entity];
+  if (!F || !rec || (u && rec.userId === u.id && !isSystem(u))) return rec;
+  const out = { ...rec };
+  for (const k of F) delete out[k];
+  return out;
+}
+
 export async function query(db, entity, user, { q, sort, limit, skip } = {}) {
   known(entity);
   const u = asUser(user);
@@ -148,14 +159,14 @@ export async function query(db, entity, user, { q, sort, limit, skip } = {}) {
   list = sortBy(list, sort || "-created_date");
   const s = Math.max(0, Number(skip) || 0);
   const n = Math.min(5000, Number(limit) || 5000);
-  return list.slice(s, s + n);
+  return list.slice(s, s + n).map((rec) => hidePrivate(entity, rec, user));
 }
 
 export async function readOne(db, entity, user, id) {
   known(entity);
   const rec = await getRow(db, entity, id);
   if (!rec || !allowed(RULES[entity].read, rec, asUser(user))) throw new DbError(404, "Not found");
-  return rec;
+  return hidePrivate(entity, rec, user);
 }
 
 function clean(data) {

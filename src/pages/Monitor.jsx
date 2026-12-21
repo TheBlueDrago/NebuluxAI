@@ -168,7 +168,7 @@ export default function Monitor({ onBack }) {
     let failed = 0;
     for (const u of paid) await apply(u.id, { plan: "free", planExpiresAt: null }).catch(() => failed++);
     setFreeing(false);
-    showNotice(failed ? `Done, but ${failed} couldn't be changed. Try again.` : "Everyone is on the Free plan now.");
+    showNotice(failed ? `Done, but ${failed} couldn't be changed. A plan someone bought can't be changed from Monitor.` : "Everyone is on the Free plan now.");
   };
   const removedIds = new Set(removed.map((r) => r.userId));
   const heldIds = new Set(held.map((r) => r.userId));
