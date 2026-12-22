@@ -7,5 +7,5 @@
 // "node scripts/test-terms.mjs --hash" and paste the hash it prints into LEGAL_HASH.
 // (No owner emails or other private details here: the app's browser code imports this file.)
 export const LEGAL_UPDATED = "2026-12-22";
-export const LEGAL_HASH = "b04dd390b7184cb9";
+export const LEGAL_HASH = "2ffe758ea9f9b30d";
 export const LEGAL_UPDATED_TEXT = new Date(LEGAL_UPDATED + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });

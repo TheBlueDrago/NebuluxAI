@@ -154,6 +154,8 @@ export function Terms() {
       <h2>What you publish</h2>
       <ul>
         <li>You keep ownership of what you create. By publishing a site or game you let us host, show and copy it as needed to run Nebulux AI.</li>
+        <li>You're responsible for what you publish. Only publish things you made or have permission to use.</li>
+        <li>If someone makes a claim against Nebulux LLC because of something you published or did that breaks these terms or the law, you agree to cover the reasonable costs of that claim, including lawyers' fees.</li>
         <li>Published sites and games are public: anyone with the address can see them.</li>
         <li>If you sell things on your site, you are the seller and are responsible for delivering what you sell, for refunds to your buyers and for following the law. Nebulux AI keeps a platform fee from each sale, as shown when you set up selling.</li>
         <li>Payouts for your sales are sent after a waiting period, so that card disputes can come in first, and a payout can be held while we check a sale that looks like fraud (for example, buying from your own site). A sale that turns out to be fraudulent or is charged back isn't paid out.</li>
@@ -225,6 +227,8 @@ export function Terms() {
         Nebulux AI is provided "as is". We work to keep it running, but it may change, have errors or be
         unavailable, and features, plans and prices can change. To the fullest extent the law allows, we are not
         liable for any damages or losses of any kind that come from using (or not being able to use) Nebulux AI.
+        If we're found liable anyway, our total liability for all claims is limited to what you paid us in the 12
+        months before the claim. Nothing here limits rights you have by law that can't be limited.
       </p>
 
       <h2>Ending</h2>
