@@ -13,7 +13,7 @@ import SiteSignIns from "@/components/designer/SiteSignIns";
 import SiteAI from "@/components/designer/SiteAI";
 import SiteVariables from "@/components/designer/SiteVariables";
 import ShareLink from "@/components/designer/ShareLink";
-import { QrButton } from "@/components/designer/QrDialog";
+import QrDialog, { QrButton } from "@/components/designer/QrDialog";
 
 // The site's dashboard in the Website Designer, laid out like Base44's app dashboard: a menu of
 // sections on the left (Overview, People, Data, Domains, Integrations, Security, Code,
@@ -63,6 +63,7 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
   const [site, setSite] = useState(undefined); // the published record, null when not published
   const [inbox, setInbox] = useState(null);
   const [showInbox, setShowInbox] = useState(false);
+  const [qrUrl, setQrUrl] = useState(""); // the QR code is made on the device, never by an outside service
   const [newName, setNewName] = useState(siteName);
   const url = site && !site.hidden ? siteUrl(siteName) : "";
 
@@ -103,7 +104,7 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
           <Card><p className="text-[12px] text-slate-400">Form messages</p><p className="text-[16px] font-semibold mt-1 text-slate-100">{inbox ?? "—"}</p></Card>
           <Card><p className="text-[12px] text-slate-400">Page size</p><p className="text-[16px] font-semibold mt-1 text-slate-100">{html ? `${kb} KB` : "—"}</p></Card>
         </div>
-        <Card title="Your address" sub={url ? "Anyone with the link can visit." : "Publish to put it online."} right={url ? <div className="flex gap-1"><ShareLink url={url} title={siteName} className="bg-slate-800 hover:bg-slate-700 text-slate-200" /><QrButton onClick={() => window.open(`https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(url)}`, "_blank", "noopener")} className="bg-slate-800 hover:bg-slate-700" /></div> : null}>
+        <Card title="Your address" sub={url ? "Anyone with the link can visit." : "Publish to put it online."} right={url ? <div className="flex gap-1"><ShareLink url={url} title={siteName} className="bg-slate-800 hover:bg-slate-700 text-slate-200" /><QrButton onClick={() => setQrUrl(url)} className="bg-slate-800 hover:bg-slate-700" /></div> : null}>
           <div className="flex flex-wrap items-center gap-2">
             <code className="flex-1 min-w-0 truncate rounded-lg bg-slate-950 border border-slate-700/60 px-3 py-2 text-[13px] text-indigo-200">{siteName}.nebuluxai.com</code>
             {url && <Btn onClick={() => window.open(url, "_blank", "noopener")}><ExternalLink className="w-4 h-4" /> Open</Btn>}
@@ -227,6 +228,7 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
       </nav>
       <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">{body}</div>
       {showInbox && <SiteMessages site={siteName} onClose={() => setShowInbox(false)} />}
+      <QrDialog url={qrUrl} title="Open my website" onClose={() => setQrUrl("")} />
     </div>
   );
 }

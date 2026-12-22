@@ -97,3 +97,14 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   const serve = readFileSync(new URL("../cloudflare-lib/published.js", import.meta.url), "utf8");
   assert(!/unpublish|take ?down/i.test(serve), "nothing takes published sites down when a plan ends (so 'stay online' is true)");
 }
+
+// QR codes are made on the device (2026-12-22): no page sends a site's address to an outside QR service, which the
+// Privacy Policy doesn't name.
+{
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const walk = (d) => readdirSync(R + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + "/" + e.name) : /\.(jsx?|mjs)$/.test(e.name) ? [d + "/" + e.name] : []));
+  const hits = walk("src").filter((f) => /qrserver\.com|chart\.googleapis\.com\/chart|quickchart\.io\/qr|goqr\.me/.test(readFileSync(R + f, "utf8")));
+  assert(hits.length === 0, "no outside QR code service in the app" + (hits.length ? ": " + hits.join(", ") : ""));
+  const dash = readFileSync(R + "src/components/designer/SiteDashboard.jsx", "utf8");
+  assert(/import QrDialog, \{ QrButton \} from "@\/components\/designer\/QrDialog";/.test(dash) && /<QrDialog url=\{qrUrl\}/.test(dash), "the website dashboard's QR button opens the on-device QR code");
+}
