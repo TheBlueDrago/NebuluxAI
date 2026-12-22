@@ -204,6 +204,14 @@ export function Terms() {
         who sent it responsible for the harm it causes.
       </p>
 
+      <h2>Other companies' names and logos</h2>
+      <p>
+        Nebulux AI shows the names and logos of other apps and websites, for example on the buttons that connect your
+        Gmail, Slack or Spotify. They belong to their owners. We show them only so you can tell which app or website
+        a button opens or connects to. That doesn't mean those companies are connected to Nebulux LLC or endorse
+        Nebulux AI.
+      </p>
+
       <h2>If something you paid for doesn't arrive</h2>
       <p>
         If you pay for something (a plan, usage credits, an API balance or anything else) and you don't get it in
