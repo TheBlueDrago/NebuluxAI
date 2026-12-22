@@ -108,3 +108,15 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   const dash = readFileSync(R + "src/components/designer/SiteDashboard.jsx", "utf8");
   assert(/import QrDialog, \{ QrButton \} from "@\/components\/designer\/QrDialog";/.test(dash) && /<QrDialog url=\{qrUrl\}/.test(dash), "the website dashboard's QR button opens the on-device QR code");
 }
+
+// Copyright complaints (2026-12-22): how to send one, counter-notices and repeat infringers, and the tools the Terms
+// rely on exist (the Report link's copyright reason; Monitor can take a page down and put it back).
+{
+  const { readFileSync } = await import("node:fs");
+  const legal = readFileSync(R + "src/pages/Legal.jsx", "utf8").replace(/\s+/g, " ");
+  assert(/<h2>Copyright complaints<\/h2>/.test(legal) && /under penalty of perjury, that you own the copyright or may act for its owner/.test(legal) && /counter-notice/.test(legal) && /We delete the accounts of people who repeatedly publish other people's work without permission\./.test(legal), "Terms: copyright complaints, counter-notices and repeat infringers");
+  const reasons = readFileSync(R + "cloudflare-lib/reports.js", "utf8");
+  assert(/copyright: "Copyright or impersonation"/.test(reasons) && /choose "Copyright or impersonation"/.test(legal), "the Report link has the copyright reason the Terms name");
+  const admin = readFileSync(R + "functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/admin-reports.js", "utf8");
+  assert(/"hide"\s+->/.test(admin) && /"unhide"\s+->/.test(admin), "Monitor can take a page down and put it back, as the Terms say");
+}

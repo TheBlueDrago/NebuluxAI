@@ -178,6 +178,32 @@ export function Terms() {
         the contact page and we'll look at it again.
       </p>
 
+      <h2>Copyright complaints</h2>
+      <p>
+        If you think a site or game published with Nebulux AI copies your work without permission, you can flag it
+        with its Report link (choose "Copyright or impersonation"). To have it taken down, send us a complaint
+        through <Contact /> that includes:
+      </p>
+      <ul>
+        <li>your name, postal address, phone number and email;</li>
+        <li>the work you own, and the link to the site or game that copies it;</li>
+        <li>a statement that you believe in good faith that the use isn't allowed by you, your agent or the law;</li>
+        <li>a statement that what you sent is accurate and, under penalty of perjury, that you own the copyright or may act for its owner;</li>
+        <li>your signature (typing your full name is enough).</li>
+      </ul>
+      <p>
+        When a complaint has all of this, we take the site or game down and let the person who published it know.
+        If they think it was taken down by mistake, they can send us a counter-notice the same way, with their name,
+        postal address, phone number and email; the link that was taken down; a statement, under penalty of perjury,
+        that they believe in good faith it was taken down by mistake; their agreement to the jurisdiction of the
+        federal court for their address (or, outside the United States, any court where Nebulux LLC can be found)
+        and to accept legal papers from the person who complained; and their signature. We send the counter-notice
+        to the person who complained, and we may put the content back 10 to 14 business days later unless they tell
+        us they've gone to court. We delete the accounts of people who repeatedly publish other people's work
+        without permission. A complaint or counter-notice that knowingly says something false can make the person
+        who sent it responsible for the harm it causes.
+      </p>
+
       <h2>If something you paid for doesn't arrive</h2>
       <p>
         If you pay for something (a plan, usage credits, an API balance or anything else) and you don't get it in
