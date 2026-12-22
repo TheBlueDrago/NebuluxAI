@@ -1,6 +1,6 @@
 // The user agreement (components/TermsGate.jsx). Everyone accepts it once before using the app;
-// after that they are not asked again (unless TERMS_VERSION is changed on purpose for a big
-// change to the Terms). An account that never accepted within 30 days counts as inactive: it's listed for
+// after that they are not asked again until the Terms or Privacy Policy change (TERMS_VERSION is their
+// "Last updated" date, cloudflare-lib/legalDate.js), then everyone is asked again. An account that never accepted within 30 days counts as inactive: it's listed for
 // admins in Monitor (action "overdue") to delete. Nothing is deleted automatically.
 //
 // { action: "get" }               -> { accepted, version, returning, deadline }
@@ -18,8 +18,8 @@ export { TERMS_VERSION, EXEMPT };
 
 export const termsVersion = () => TERMS_VERSION;
 export const GRACE_DAYS = 30;
-// Nobody is counted overdue before 30 days after this version went out.
-export const STARTED = Date.parse("2026-09-27T00:00:00Z");
+// Nobody is counted overdue before 30 days after this version went out (the Terms' "Last updated" date).
+export const STARTED = Date.parse(TERMS_VERSION + "T00:00:00Z");
 const DAY = 86400000;
 const parse = (s) => {
   const t = Date.parse(/Z|[+-]\d\d:?\d\d$/.test(String(s || "")) ? s : `${s}Z`);
@@ -76,6 +76,8 @@ export async function onRequestPost(context) {
       if (user.role === "admin" || exempt(user)) return json({ error: "This account can't be removed." }, 400);
       await applyGrant(kv, user.id, { removed: true, email: user.email || "" });
       await logAdmin(kv, user, "decline-terms", { userId: user.id, email: user.email || "" }, request).catch(() => {});
+      // Signed out everywhere: every sign-in of this account ends now (owner 2026-12-22).
+      if (env.DB) await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id).run().catch(() => {});
       return json({ removed: true });
     }
 

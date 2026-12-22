@@ -2,10 +2,14 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import usePageTitle from "@/hooks/usePageTitle";
+import { LEGAL_UPDATED_TEXT } from "../../cloudflare-lib/legalDate.js";
 
 // Public /terms and /privacy pages, linked from sign-up, log-in, billing and the
 // report page. Plain language on purpose; keep them in step with what the app does.
-const UPDATED = "December 21, 2026";
+// The date below is also the user agreement's version: changing the Terms or the Privacy Policy
+// means a new LEGAL_UPDATED (and LEGAL_HASH) in cloudflare-lib/legalDate.js, and then everyone who
+// accepted before is asked again ("Updated"); npm test fails until that's done (test-terms.mjs).
+const UPDATED = LEGAL_UPDATED_TEXT;
 // Optional: a support address to show instead of the contact form (/contact).
 const CONTACT_EMAIL = "";
 

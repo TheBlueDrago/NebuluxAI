@@ -68,10 +68,13 @@ assert(r.status === 401, "a wrong password is refused");
 r = await auth("auth/login", { email: "new@example.com", password: "longenough1" });
 assert(r.status === 200 && r.body.access_token, "email and password sign in");
 
-// A moved-over account: first sign-in emails a link to choose a password, and keeps the old id.
+// A moved-over account with no password: signing in just says the password is wrong, with no
+// "new sign-in system" email (owner 2026-12-22); Forgot password sends the usual link, keeping the old id.
 mails.length = 0;
 r = await auth("auth/login", { email: "old@example.com", password: "whatever12" });
-assert(r.status === 403 && mails.length === 1 && /reset-password\?token=/.test(mails[0].text), "a moved-over account is emailed a link to set a password");
+assert(r.status === 401 && mails.length === 0 && !/new sign-in system/i.test(JSON.stringify(r.body)), "no password yet: a plain 'invalid' answer and no email");
+r = await auth("auth/reset-password-request", { email: "old@example.com" });
+assert(r.status === 200 && mails.length === 1 && /reset-password\?token=/.test(mails[0].text) && !/new sign-in system/i.test(mails[0].text), "Forgot password emails the usual reset link");
 const token = mails[0].text.match(/token=([0-9a-f]+)/)[1];
 r = await auth("auth/reset-password", { reset_token: token, new_password: "brandnew12" });
 assert(r.status === 200, "the link sets the new password");

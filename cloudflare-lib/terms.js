@@ -4,8 +4,11 @@
 //
 // KV (PUBLISHED_HTML): terms:<userId> = { version, at }.
 
-// Accepted once, kept: this only changes when the owner wants everyone to accept again.
-export const TERMS_VERSION = "2026-10-21-privacy"; // the Privacy Policy now says birthdays and sign-in details are never sold; everyone asked again
+import { LEGAL_UPDATED } from "./legalDate.js";
+
+// The version is the Terms and Privacy Policy's "Last updated" date (legalDate.js): accepted once, it
+// stays accepted until the Terms or Privacy Policy change, then everyone is asked again.
+export const TERMS_VERSION = LEGAL_UPDATED;
 // The owner's own accounts: not asked again and never listed as inactive (owner's request).
 export const EXEMPT = new Set(["thebluedragonstriker@gmail.com", "hiuhinarra@gmail.com", "narra.vidish@gmail.com"]);
 export const exempt = (u) => EXEMPT.has(String((u && u.email) || "").trim().toLowerCase());

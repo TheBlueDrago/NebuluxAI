@@ -5,15 +5,15 @@ import { ShieldCheck, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import BlackholeIcon from "@/components/BlackholeIcon";
 import { signOut } from "@/lib/signOut";
+import { LEGAL_UPDATED, LEGAL_UPDATED_TEXT } from "../../cloudflare-lib/legalDate.js";
 
 // The user agreement: the first time an account opens the app (and again if the Terms change a
 // lot), it must be accepted before going further. Recorded on the server
 // (functions/.../accept-terms.js); remembered on this device so it isn't asked for every visit.
-const monthName = (v) => new Date(`${v}-15T00:00:00Z`).toLocaleDateString([], { month: "long", year: "numeric" });
 const dayName = (iso) => new Date(iso).toLocaleDateString([], { month: "long", day: "numeric", year: "numeric" });
 const seenKey = (id, v) => `nx-terms:${id}:${v}`;
-// The agreement's version when the server can't be asked (keep in step with accept-terms.js).
-const FALLBACK_VERSION = "2026-10-21-privacy";
+// The agreement's version when the server can't be asked: the Terms' "Last updated" date.
+const FALLBACK_VERSION = LEGAL_UPDATED;
 
 const POINTS = [
   "Nebulux AI is owned and operated by Nebulux LLC. If you pay for something and it arrives late or not at all, contact support: we'll try to get it to you, but we can't guarantee 100% that you'll get it.",
@@ -146,8 +146,8 @@ export default function TermsGate({ user, onDone }) {
             <BlackholeIcon className="w-full h-full" />
           </span>
           <div>
-            <h2 id="terms-title" className="text-lg font-semibold text-white">{meta.returning ? `New terms for ${monthName(need)}` : "Welcome to Nebulux AI"}</h2>
-            <p className="text-sm text-slate-400">{meta.returning ? "Our user agreement is renewed every month. Please read it and accept it again to keep using Nebulux AI." : "Before you start, please read and accept our user agreement."}</p>
+            <h2 id="terms-title" className="text-lg font-semibold text-white">{meta.returning ? "We updated our Terms and Privacy Policy" : "Welcome to Nebulux AI"}</h2>
+            <p className="text-sm text-slate-400">{meta.returning ? `Updated ${need === LEGAL_UPDATED ? LEGAL_UPDATED_TEXT : need}. Please read the new version and accept it to keep using Nebulux AI.` : "Before you start, please read and accept our user agreement."}</p>
           </div>
         </div>
         <ul className="mt-5 space-y-2.5 text-sm">

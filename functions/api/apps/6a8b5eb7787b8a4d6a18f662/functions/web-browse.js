@@ -5,6 +5,7 @@
 // raw IP numbers, so nobody can use it to reach things that aren't on the open web.
 import { json } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
+import { termsAccepted, TERMS_MESSAGE } from "../../../../../cloudflare-lib/terms.js";
 
 const MAX_TEXT = 20000;
 const PER_MINUTE = 20;
@@ -108,10 +109,11 @@ export function viewHtml(raw, url) {
 }
 
 export async function onRequestPost(context) {
-  const { request } = context;
+  const { request, env } = context;
   try {
     const user = await currentUser(request);
     if (!user) return json({ error: "Please sign in." }, 401);
+    if (!(await termsAccepted(env.PUBLISHED_HTML, user))) return json({ error: TERMS_MESSAGE, terms: true }, 403);
     const now = Date.now();
     const list = (hits.get(user.id) || []).filter((t) => now - t < 60000);
     if (list.length >= PER_MINUTE) return json({ error: "Too many searches at once. Wait a minute." }, 429);

@@ -16,6 +16,7 @@ import { passwordProblem } from "../src/lib/passwordCheck.js";
 import { turnstileOk, TURNSTILE_FAILED } from "./turnstile.js";
 import { alertOwner, placeOf, rudeText } from "./ownerAlerts.js";
 import { sendEmail, FULL_MESSAGE, accountNotice } from "./mail.js";
+import { emailRemoved } from "./bans.js";
 
 const SESSION_DAYS = 60;
 const enc = new TextEncoder();
@@ -89,9 +90,7 @@ async function sendResetLink(env, db, email, origin, firstTime) {
   const why =
     firstTime === "google"
       ? "You signed in to Nebulux AI with Google. To finish, choose a password for your account. Then go back to the Nebulux AI page you were on, refresh it, and log in with your email and new password."
-      : firstTime
-        ? "Nebulux AI has a new sign-in system. Your account, credits, websites and games are all still here: just choose a password to keep using it."
-        : "Someone (hopefully you) asked to reset your Nebulux AI password.";
+      : "Someone (hopefully you) asked to reset your Nebulux AI password.";
   await sendMail(
     env,
     email,
@@ -165,21 +164,23 @@ export async function sessionUser(db, request) {
   return u;
 }
 
+// An account removed by the owner, or by its own "I don't agree" to the user agreement: that email
+// can't sign in or sign up again (owner 2026-12-22). Only the owner can restore it (Monitor).
+export const REMOVED_MESSAGE = "This account was removed, so it can't sign in or sign up again. If you think this is a mistake, contact support@nebuluxai.com.";
+async function refuseRemoved(env, email) {
+  if (env && (await emailRemoved(env.PUBLISHED_HTML, email))) throw new AuthError(403, REMOVED_MESSAGE);
+}
+
 async function login(db, env, body, origin, request) {
   const email = cleanEmail(body.email);
   const password = String(body.password || "");
   const row = await db.prepare("SELECT * FROM logins WHERE email = ?").bind(email).first();
-  if (!row || !row.pw_hash) {
-    // An account moved over from Base44 that hasn't chosen a new password yet.
-    const u = await userByEmail(db, email);
-    // (Also someone who only ever used Google: the link lets them add a password.)
-    if (u) {
-      await sendResetLink(env, db, email, origin, true);
-      throw new AuthError(403, "Nebulux AI has a new sign-in system. We've emailed you a link to choose your password: your account and everything in it are still here.");
-    }
-    throw new AuthError(401, "Invalid email or password");
-  }
+  // No password on this account (or no account): the same answer either way, and no email.
+  // (The old "new sign-in system, choose a password" email is gone, owner 2026-12-22: Forgot
+  // password still sends a reset link, and Google accounts can sign in with Google.)
+  if (!row || !row.pw_hash) throw new AuthError(401, "Invalid email or password");
   if (!sameHex(await hashPassword(password, row.pw_salt), row.pw_hash)) throw new AuthError(401, "Invalid email or password");
+  await refuseRemoved(env, email);
   if (!row.verified) {
     await sendSignupCode(env, db, email);
     throw new AuthError(403, "Please confirm your email first: we've sent you a new code.");
@@ -193,6 +194,7 @@ async function login(db, env, body, origin, request) {
 async function register(db, env, body) {
   const email = cleanEmail(body.email);
   if (!validEmail(email)) throw new AuthError(400, "Please enter a valid email address.");
+  await refuseRemoved(env, email);
   checkPassword(body.password, email);
   const row = await db.prepare("SELECT * FROM logins WHERE email = ?").bind(email).first();
   if (row && row.verified) throw new AuthError(409, "An account with this email already exists. Log in instead.");
@@ -231,6 +233,7 @@ async function sendWelcome(env, email) {
 
 async function verifyOtp(db, env, body, request) {
   const email = cleanEmail(body.email);
+  await refuseRemoved(env, email);
   const c = await db.prepare("SELECT * FROM codes WHERE email = ? AND purpose = 'signup'").bind(email).first();
   if (!c || c.expires < Date.now() || c.tries >= 5) throw new AuthError(400, "That code has expired. Send a new one.");
   // Each guess uses one of the 5 tries before it's checked, so guesses sent all at once can't get extra tries.
@@ -310,7 +313,7 @@ export async function handleAuth(db, env, request, path, body) {
     } else if (action === "reset-password-request") {
       const email = cleanEmail(body.email);
       const known = (await db.prepare("SELECT 1 FROM logins WHERE email = ?").bind(email).first()) || (await userByEmail(db, email));
-      if (known) await sendResetLink(env, db, email, origin, false);
+      if (known && !(await emailRemoved(env && env.PUBLISHED_HTML, email))) await sendResetLink(env, db, email, origin, false);
       out = { success: true }; // same answer either way, so it can't be used to find accounts
     } else if (action === "reset-password") out = await resetPassword(db, body, env);
     else if (action === "change-password") out = await changePassword(db, request, body, env);
@@ -408,6 +411,7 @@ export async function googleCallback(db, env, request) {
   } catch {}
   if (!info || info.aud !== env.GOOGLE_CLIENT_ID || !info.email || info.email_verified !== true) return fail("email");
   const email = cleanEmail(info.email);
+  if (await emailRemoved(env.PUBLISHED_HTML, email)) return fail("removed");
   const row = await db.prepare("SELECT * FROM logins WHERE email = ?").bind(email).first();
   let userId = row && row.user_id;
   if (!userId) {

@@ -30,3 +30,28 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   assert(await termsAccepted(kv(null), { id: "a", role: "admin" }), "admins always work");
   assert(await termsAccepted(kv(null), { id: "o", email: "thebluedragonstriker@gmail.com" }), "the owner's accounts always work");
 }
+
+// Changing the Terms or Privacy Policy asks everyone again, saying it was updated; new accounts just
+// get the welcome. The popup comes back on every visit until it's accepted (owner 2026-12-22).
+{
+  const { readFileSync } = await import("node:fs");
+  const { createHash } = await import("node:crypto");
+  const { LEGAL_UPDATED, LEGAL_HASH, LEGAL_UPDATED_TEXT } = await import(pathToFileURL(R + "cloudflare-lib/legalDate.js").href);
+  const legal = readFileSync(R + "src/pages/Legal.jsx", "utf8").split("\r\n").join("\n");
+  const hash = createHash("sha256").update(legal).digest("hex").slice(0, 16);
+  if (process.argv.includes("--hash")) console.log("LEGAL_HASH for Legal.jsx as it is now:", hash);
+  assert(
+    hash === LEGAL_HASH,
+    hash === LEGAL_HASH ? "the Terms' date was updated with the last change (fingerprint matches)" : `the Terms or Privacy Policy changed: set LEGAL_UPDATED in cloudflare-lib/legalDate.js to today and LEGAL_HASH to "${hash}", so everyone is asked to accept the new version`
+  );
+  assert(TERMS_VERSION === LEGAL_UPDATED && /^\d{4}-\d\d-\d\d$/.test(LEGAL_UPDATED), "the agreement's version is the Terms' last-updated date");
+  assert(/const UPDATED = LEGAL_UPDATED_TEXT;/.test(legal) && /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(LEGAL_UPDATED_TEXT), "the Terms page shows that same date");
+  assert(STARTED === Date.parse(LEGAL_UPDATED + "T00:00:00Z"), "the 30 days before counting anyone inactive start from the new version");
+  const gate = readFileSync(R + "src/components/TermsGate.jsx", "utf8");
+  assert(/meta\.returning \? "We updated our Terms and Privacy Policy" : "Welcome to Nebulux AI"/.test(gate) && /`Updated \$\{/.test(gate), "people who accepted before see 'Updated'; new accounts see the welcome");
+  assert(/FALLBACK_VERSION = LEGAL_UPDATED/.test(gate) && !/2026-10-21-privacy/.test(gate), "the app's fallback version is the same date");
+  assert(!/LEGAL_|EXEMPT|@gmail/.test(readFileSync(R + "cloudflare-lib/legalDate.js", "utf8").replace(/export const LEGAL_\w+/g, "").replace(/LEGAL_(UPDATED|HASH)/g, "")), "the date file the app loads has no private details");
+  // Only accepting closes it: no close button, Escape or clicking outside, and nothing is remembered until accepted.
+  assert(!/onClose|Escape|aria-label="Close"/.test(gate) && /localStorage\.setItem\(seenKey\(user\.id, need\), "1"\)/.test(gate) && gate.indexOf("localStorage.setItem") > gate.indexOf("const accept = "), "it keeps coming back until it's accepted");
+  assert(/root\.inert = true/.test(gate), "the app behind it can't be used while it's open");
+}
