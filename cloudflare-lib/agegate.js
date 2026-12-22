@@ -1,7 +1,8 @@
-// Nebulux AI is for ages 8 and up (Nebulux Orbit: 13, functions/v1/orbit.js). The birthday is asked
-// once after sign-in (it can't be changed) without saying the age, and anyone younger is locked out
-// until their 8th birthday.
-export const MIN_AGE = 8;
+// Nebulux AI is for ages 13 and up, as the Terms and Privacy Policy say (Nebulux Orbit: 13 too,
+// functions/v1/orbit.js). Children under 13 can't have accounts: US law (COPPA) would need a parent's
+// verified consent first. The birthday is asked once after sign-in (it can't be changed) without saying
+// the age, and anyone younger is locked out until their 13th birthday (scripts/test-age.mjs).
+export const MIN_AGE = 13;
 let ready = null;
 const ensure = (db) => (ready ||= db.prepare("CREATE TABLE IF NOT EXISTS user_ages (user_id TEXT PRIMARY KEY, birth TEXT NOT NULL, at INTEGER NOT NULL)").run().catch((e) => { ready = null; throw e; }));
 export const ageOf = (birth) => {
