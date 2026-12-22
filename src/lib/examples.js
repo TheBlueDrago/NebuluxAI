@@ -4,7 +4,7 @@ export const ORBIT_URL = "https://nebuluxorbit.thebluedragonstriker.workers.dev/
 export const SITES_URL = "https://nebuluxsites.thebluedragonstriker.workers.dev/";
 
 export const BEST_GAMES = [
-  { name: "block-dash-race", title: "Block Dash Race", text: "Twelve runners, one wild obstacle course." },
+  { name: "block-dash-race", title: "Block Sprint Show", text: "Twelve runners, one wild obstacle course." },
   { name: "titan-raid", title: "Titan Raid", text: "Team up with three heroes against a giant stone boss." },
   { name: "block-kart-racers", title: "Block Kart Racers", text: "Drift, grab items and race seven karts over three laps." },
   { name: "nebula-royale", title: "Nebula Royale", text: "Drop in with 100 players, build forts, ride Tuskers and take the crown." },

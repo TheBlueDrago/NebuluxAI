@@ -158,7 +158,7 @@ body.home .hud,body.home #touch{display:none!important}
 <h3>PICK YOUR FIGURE</h3><div class="pick" id="skins"></div><small id="supnote"></small>
 <h3>GAME MODE</h3><div class="pick" id="modes"></div><h3 id="fillhead">SQUAD FILL</h3><div class="pick" id="fills"></div><small id="fillnote"></small>
 <div style="height:14px"></div><button id="play">Play</button><button id="backLobby" style="margin-left:8px;font-size:22px;padding:14px 30px;background:linear-gradient(#b8ff9f,#3ed14a);box-shadow:0 6px 0 #1f7a2a;color:#0b3010">BACK TO LOBBY</button><div id="savelink" style="display:none;margin-top:10px;font-size:13px"><a href="https://nebuluxai.com/play/storm-strike" target="_top" style="color:#7df9ff;font-weight:900">Play on Nebulux AI while signed in to save your progress to your account</a></div>
-<div class="keys">WASD move · Mouse aim · Click shoot · Right-click zoom · Space jump<br>Q build wall · E build ramp · F open chests · R reload · 1-5 swap weapon · Shift sprint<br>Ctrl or C slide · G super · H hypercharge · U ultra super · Enter chat</div></div></div>
+<div class="keys">WASD move · Mouse aim · Click shoot · Right-click zoom · Space jump<br>Q build wall · E build ramp · F open chests · R reload · 1-5 swap weapon · Shift sprint<br>Ctrl or C slide · G super · H overcharge · U ultra super · Enter chat</div></div></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div>
 <div class="tb" id="tFire" style="right:30px;bottom:150px;width:86px;height:86px">FIRE</div>
 <div class="tb" id="tJump" style="right:130px;bottom:90px">JUMP</div>
@@ -287,7 +287,7 @@ for(const[n,px,pz]of POIS){for(let i=0;i<(n?5:3);i++){const a=i/5*Math.PI*2+R(-.
 const CITIES=[["NEON HEIGHTS",-520,-480],["SUNSET CITY",520,-470],["HARBOR TOWN",-540,470],["SKY TOWERS",520,500],["DOWNTOWN",0,-560]];
 const inCity=(x,z)=>CITIES.some(c=>Math.abs(x-c[1])<110&&Math.abs(z-c[2])<110);
 const NPCS=[];
-const TALK=["Welcome to {c}! The rooftops have the best loot.","Watch out, the storm is coming this way!","I heard there's a chest on top of the tallest building.","Take these bandages, you look like you need them!","Ziplines are faster than running. Press F at the pole!","Stay low and use cover, that's my secret.","Have you tried the Scythe? Right-click to dash!","I used to be a champion... until I took a sniper to the knee.","Here, have a shield potion. Good luck out there!","Nice outfit! Where did you get it?","The lake in the middle is great for a swim.","Build a wall when someone shoots at you. Q!"];
+const TALK=["Welcome to {c}! The rooftops have the best loot.","Watch out, the storm is coming this way!","I heard there's a chest on top of the tallest building.","Take these bandages, you look like you need them!","Ziplines are faster than running. Press F at the pole!","Stay low and use cover, that's my secret.","Have you tried the Scythe? Right-click to dash!","I used to be a champion... until I took a sniper to the knee.","Here, have a shield drink. Good luck out there!","Nice outfit! Where did you get it?","The lake in the middle is great for a swim.","Build a wall when someone shoots at you. Q!"];
 function city(name,cx,cz){const cy=heightAt(cx,cz);const pal=[0x8fa3b5,0xc9d6e3,0x6b7a8f,0xe0c9a6,0x9ab0c9,0xb5a3c9,0xd9d9d9];
  addBox(220,1,220,cx,cy-.4,cz,0x55585f,{nocol:true});
  for(let gx=-88;gx<=88;gx+=44)for(let gz=-88;gz<=88;gz+=44){if(Math.abs(gx)<10&&Math.abs(gz)<10)continue;
@@ -387,11 +387,11 @@ let topBoard=null,KIOSK=null;
  addBox(8,3,4,KIOSK.x,HUB.y,KIOSK.z,0xff9a1f);addBox(9,.6,5,KIOSK.x,HUB.y+6,KIOSK.z,0xe64a3c);
  for(const dx of[-4,4])addBox(.5,3,.5,KIOSK.x+dx,HUB.y+3,KIOSK.z,0x8b6b4a);
  label("SHOP",KIOSK.x,HUB.y+9,KIOSK.z);label("LOBBY",HUB.x,HUB.y+22,HUB.z-HUB.half+2)})();
-// The lobby board takes turns: trophies, ranked, Victory Royales (every 6 seconds).
+// The lobby board takes turns: trophies, ranked, wins (every 6 seconds).
 var TOPS={top:[],topR:[],topW:[]},topPage=0;
 function setTops(m){if(Array.isArray(m))TOPS.top=m;else for(const k of["top","topR","topW"])if(Array.isArray(m[k]))TOPS[k]=m[k];drawTop()}
 setInterval(()=>{topPage=(topPage+1)%3;drawTop()},6000);
-function drawTop(){if(!topBoard||!TOPS)return;const pg=[["BEST PLAYERS",TOPS.top,x=>`${x.trophies} trophies`,"Win games to get on here."],["RANKED",TOPS.topR,x=>`${rankOf(x.rp)}`,"Finish your 5 placement games to get on here."],["VICTORY ROYALES",TOPS.topW,x=>`${x.wins} wins`,"Win a battle royale to get on here."]][topPage];const list=pg[1];
+function drawTop(){if(!topBoard||!TOPS)return;const pg=[["BEST PLAYERS",TOPS.top,x=>`${x.trophies} trophies`,"Win games to get on here."],["RANKED",TOPS.topR,x=>`${rankOf(x.rp)}`,"Finish your 5 placement games to get on here."],["MOST WINS",TOPS.topW,x=>`${x.wins} wins`,"Win a battle royale to get on here."]][topPage];const list=pg[1];
  const k=topBoard.c.getContext("2d");k.fillStyle="#1b0f4a";k.fillRect(0,0,1024,600);k.fillStyle="#ffe14a";k.font="900 60px Segoe UI, Arial";k.textAlign="center";k.fillText(pg[0],512,78);
  k.font="700 22px Segoe UI, Arial";k.fillStyle="#b9a8ff";k.fillText(["● ○ ○","○ ● ○","○ ○ ●"][topPage],512,108);
  k.font="800 38px Segoe UI, Arial";k.textAlign="left";
@@ -403,7 +403,7 @@ buildTrees();
 for(let i=0;i<330;i++){const x=R(-HALF+15,HALF-15),z=R(-HALF+15,HALF-15);if(inHub(x,z)||inArena(x,z)||inCity(x,z)||POIS.some(p=>Math.hypot(x-p[1],z-p[2])<42))continue;rock(x,z)}
 for(let i=0;i<110;i++){const x=R(-HALF*.75,HALF*.75),z=R(-HALF*.75,HALF*.75);if(!inHub(x,z)&&!inArena(x,z)&&!inCity(x,z))chest(x,z)}
 
-// Character model (Fortnite-ish cartoon figure)
+// Character model (cartoon figure)
 const FIGS=[
  {n:"Jonesy",c:[0x2f6bff,0xffcc99,0x222a44],r:"common",p:0,sup:"barrage",sn:"Grenade Barrage",sd:"Rains 5 grenades where you aim"},
  {n:"Blaze",c:[0xff5a36,0xf1c27d,0x3a2a1a],r:"common",p:0,sup:"dash",sn:"Fire Dash",sd:"Dashes forward, burning anyone in the way"},
@@ -477,14 +477,14 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;if(t
  const c=t.closest("[data-bpc]");if(c){const id=c.dataset.bpc,prem=id[0]==="p",i=+id.slice(1);if(i<=bpTier()&&(!prem||SAVE.bp.premium)&&!SAVE.bp.got.includes(id)){bpGive(bpReward(i,prem));SAVE.bp.got.push(id);save();sfx(900,.1);drawInv();openBP()}}});
 function drawShop(){wallet();$("shopTabs").innerHTML=[["bling","BLING"],["figures","FIGURES"],["upgrades","UPGRADES"],["guns","WEAPONS"],["gunskins","GUN SKINS"],["money","BUY WITH MONEY"]].map(t=>`<div data-tab="${t[0]}" class="${shopTab===t[0]?"on":""}">${t[1]}</div>`).join("");
  let h="";
- if(shopTab==="figures")h=FIGS.map((f,i)=>{const own=SAVE.owned.includes(i);return `<div class="card ${f.r}"><i style="background:#${f.c[0].toString(16).padStart(6,"0")}"></i><b>${f.n}</b><small style="text-transform:uppercase;font-weight:900">${f.r}</small><p>${f.sn}: ${f.sd}${HYPER_R.includes(f.r)?"<br>HYPERCHARGE"+(f.hyn?": "+f.hyn+" ("+f.hyd+")":""):""}${f.ult?"<br>ULTRA: "+f.un+" ("+f.ud+")":""}${f.always?"<br>Always charged":""}</p><button data-buyfig="${i}" ${own||f.bp||SAVE.coins<f.p?"disabled":""}>${own?"OWNED":(f.pl||f.p)+" coins"}</button>${!own&&DIA[f.r]?`<button data-buydia="${i}" style="background:linear-gradient(#b8f3ff,#4fc3ff);color:#062a4a" ${SAVE.diamonds<DIA[f.r]?"disabled":""}>${DIA[f.r]} diamonds</button>`:""}</div>`}).join("");
+ if(shopTab==="figures")h=FIGS.map((f,i)=>{const own=SAVE.owned.includes(i);return `<div class="card ${f.r}"><i style="background:#${f.c[0].toString(16).padStart(6,"0")}"></i><b>${f.n}</b><small style="text-transform:uppercase;font-weight:900">${f.r}</small><p>${f.sn}: ${f.sd}${HYPER_R.includes(f.r)?"<br>OVERCHARGE"+(f.hyn?": "+f.hyn+" ("+f.hyd+")":""):""}${f.ult?"<br>ULTRA: "+f.un+" ("+f.ud+")":""}${f.always?"<br>Always charged":""}</p><button data-buyfig="${i}" ${own||f.bp||SAVE.coins<f.p?"disabled":""}>${own?"OWNED":(f.pl||f.p)+" coins"}</button>${!own&&DIA[f.r]?`<button data-buydia="${i}" style="background:linear-gradient(#b8f3ff,#4fc3ff);color:#062a4a" ${SAVE.diamonds<DIA[f.r]?"disabled":""}>${DIA[f.r]} diamonds</button>`:""}</div>`}).join("");
  if(shopTab==="upgrades")h=UPG.map(u=>{const l=SAVE[u[0]],max=l>=u[3],cost=u[4]*(l+1);return `<div class="card rare"><b>${u[1]}</b><p>${u[2]}<br>Level ${l} / ${u[3]}</p><button data-upg="${u[0]}" ${max||SAVE.coins<cost?"disabled":""}>${max?"MAXED":cost+" coins"}</button></div>`}).join("");
  if(shopTab==="bling"){const wk=7*864e5,left=wk-(Date.now()%wk);
   h=`<div style="grid-column:1/-1;text-align:center"><b>BLING SHOP</b> · new outfits in ${Math.floor(left/864e5)}d ${Math.floor(left%864e5/36e5)}h · You have ${SAVE.bling||0} Bling<br><small style="opacity:.8">Every piece gives a buff. Rarer pieces give bigger buffs.</small></div>`+
   weekRotation().map(it=>{const own=SAVE.cos.includes(it.id),on=(SAVE.eq||{})[it.slot]===it.id,cost=BLING_PRICE[it.r];return `<div class="card ${it.r}"><i style="background:#${it.c.toString(16).padStart(6,"0")}"></i><b>${it.n}</b><small style="text-transform:uppercase;font-weight:900">${it.r} ${it.slot}</small><p>${buffText(it)}</p><button data-cos="${it.id}" ${on||(!own&&(SAVE.bling||0)<cost)?"disabled":""}>${on?"WEARING":own?"WEAR":cost+" Bling"}</button></div>`}).join("")}
  if(shopTab==="gunskins")h=GUN_SKINS.map(g=>{const own=SAVE.gunSkins.includes(g.id),on=SAVE.gunSkin===g.id;return `<div class="card ${g.d?"epic":g.p?"rare":"common"}"><i style="background:#${g.c.toString(16).padStart(6,"0")}${g.rainbow?";background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f)":""}"></i><b>${g.n}</b><p>${skinPerks(g)}</p><button data-gskin="${g.id}" ${on||(!own&&(g.d?SAVE.diamonds<g.d:SAVE.coins<(g.p||0)))?"disabled":""}>${on?"EQUIPPED":own?"EQUIP":g.d?g.d+" diamonds":g.p+" coins"}</button></div>`}).join("");
  if(shopTab==="guns")h=`<div style="grid-column:1/-1;text-align:center;font-size:14px">Today's free weapon for 1v1 and 2v2: <b>${WEAPONS[dailyFree()].name}</b> (changes every day)</div>`+Object.keys(WEAPONS).map(k=>{const own=SAVE.guns.includes(k),w=WEAPONS[k],first=SAVE.start===k;return `<div class="card ${w.rar==="leg"?"legendary":w.rar}"><b>${w.name}</b><p>${own?(first?"Your first weapon":"You start every match with it"):"Start every match with it"}</p><button data-gun="${k}" ${(own&&first)||(!own&&SAVE.coins<GUNPRICE[k])?"disabled":""}>${own?(first?"EQUIPPED FIRST":"MAKE FIRST"):GUNPRICE[k]+" coins"}</button></div>`}).join("");
- if(shopTab==="money")h=`<div style="grid-column:1/-1;text-align:center;opacity:.85;font-size:14px">Real-money packs are coming soon. Until then, earn coins every match and 3 diamonds for every Victory Royale.</div>`+PACKS.map(k=>`<div class="card epic"><b>${k[0]}</b><p>${k[1]}</p><button disabled>COMING SOON</button></div>`).join("");
+ if(shopTab==="money")h=`<div style="grid-column:1/-1;text-align:center;opacity:.85;font-size:14px">Real-money packs are coming soon. Until then, earn coins every match and 3 diamonds for every win.</div>`+PACKS.map(k=>`<div class="card epic"><b>${k[0]}</b><p>${k[1]}</p><button disabled>COMING SOON</button></div>`).join("");
  $("shopGrid").innerHTML=h;drawInv()}
 document.addEventListener("click",e=>{const t=e.target;
  if(t.id==="shopBtn"){openShop();return}
@@ -748,9 +748,9 @@ function useSuper(){if(LOBBY){flash("NO ABILITIES IN THE LOBBY",1);return}if(sta
   case"valk":P.vel.y=26;P.onGround=false;P.slamming=k;break}
  flash(""+F.sn.toUpperCase()+"!",1.2);sfx(300,.15);hud()}
 function useHyper(){if(LOBBY){flash("NO ABILITIES IN THE LOBBY",1);return}if(!started||!P.alive)return;
- if(!HYPER_R.includes(FIGS[skinI].r)){flash("ONLY LEGENDARY, ULTRA AND ADMIN FIGURES HAVE HYPERCHARGE",1.4);return}
- if((P.hyperC||0)<1){flash(`HYPERCHARGE NOT READY (${Math.round((P.hyperC||0)*100)}%)`,1.2);return}
- if(FIGS[skinI].sup==="smite"){buffs.allHit=10;flash("OMNI SHOT!",1);sfx(900,.1);return}P.hyperC=0;buffs.hyper=8;P.superC=1;flash("HYPERCHARGE!",1.4);sfx(900,.15);useSuper()}
+ if(!HYPER_R.includes(FIGS[skinI].r)){flash("ONLY LEGENDARY, ULTRA AND ADMIN FIGURES HAVE OVERCHARGE",1.4);return}
+ if((P.hyperC||0)<1){flash(`OVERCHARGE NOT READY (${Math.round((P.hyperC||0)*100)}%)`,1.2);return}
+ if(FIGS[skinI].sup==="smite"){buffs.allHit=10;flash("OMNI SHOT!",1);sfx(900,.1);return}P.hyperC=0;buffs.hyper=8;P.superC=1;flash("OVERCHARGE!",1.4);sfx(900,.15);useSuper()}
 
 // Bot supers
 function foesOf(b){const list=bots.filter(o=>o.alive&&o!==b&&o.team!==b.team).concat(b.team===-1?[]:remoteList());if(b.team!==-1&&P.alive&&buffs.invis<=0)list.push("player");return list}
@@ -1201,7 +1201,7 @@ function playOn(players,mapI){P.matchStart=performance.now();if(touch){try{const
   if(gunGame()){giveGun(0);flash(`GUNFIGHT! NEW GUN EVERY ELIMINATION · FIRST TO ${winKills()}`,2.4)}
   else{duelLoadout();flash(`${duel().toUpperCase()}! FIRST TO ${winKills()} · TODAY'S FREE GUN: ${WEAPONS[dailyFree()].name}`,2.6)}
  }else{
- // battle bus drop: start high in the sky above a random spot, glide down
+ // sky drop: start high in the sky above a random spot, glide down
  const a=R(0,6.28);P.pos.set(Math.cos(a)*HALF*.45,130,Math.sin(a)*HALF*.45);P.vel.set(0,0,0);dropping=true;flash("SKYDIVING! STEER WITH WASD",2.5);
  for(const pl of players)addRemote(pl);}
  spawnBots();hud()}
@@ -1222,7 +1222,7 @@ function end(win,by){if(!started)return;started=false;$("board").style.display="
    rankNote=(skip?` · ${k.streak} WINS IN A ROW: RANK SKIP!`:` · ${d>=0?"+":""}${d} RP`)+(after!==before?` · NOW ${after.toUpperCase()}`:"")+(win&&!skip&&k.streak>=2?` · ${k.streak} win streak`:"")}}
  save();unlockMouse();const m=$("menu");
  const alive=bots.filter(b=>b.alive).length+1;
- m.querySelector("h1").textContent=duel()?(win?"YOU WON!":"YOU LOST"):win?"#1 VICTORY ROYALE!":"ELIMINATED";
+ m.querySelector("h1").textContent=duel()?(win?"YOU WON!":"YOU LOST"):win?"#1 LAST ONE STANDING!":"ELIMINATED";
  drawPickers();m.querySelector("p").textContent=`+${coins} coins · ${dia?"+3 diamonds · ":""}${tro>=0?"+":""}${tro} trophies · `+`+${xp} XP${tierUp?` · BATTLE PASS TIER ${bpTier()}!`:""} · `+rankNote.replace(/^ · /,"")+(rankNote?" · ":"")+(win?`You won with ${P.kills} eliminations!`:`${by} got you. You placed #${place} with ${P.kills} eliminations.`);
  // The results screen (not the old menu): what you got, then play again or go back to the lobby.
  $("resTitle").textContent=m.querySelector("h1").textContent;$("resText").textContent=m.querySelector("p").textContent;$("results").style.display="block";$("lockhint").style.display="none"}
@@ -1264,7 +1264,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   for(const k in buffs)if(buffs[k]>0)buffs[k]-=dt;
   if(P.ultCd>0){P.ultCd-=dt;if(Math.ceil(P.ultCd)!==Math.ceil(P.ultCd+dt))hud()}
   if(FIGS[skinI].always&&(P.superC<1||P.hyperC<1)){P.superC=1;P.hyperC=1;hud()}
-  $("buffs").innerHTML=[buffs.rapid>0?"GOLD RUSH "+Math.ceil(buffs.rapid):"",buffs.rage>0?"RAGE "+Math.ceil(buffs.rage):"",buffs.invis>0?"VANISHED "+Math.ceil(buffs.invis):"",buffs.allHit>0?"OMNI SHOT "+Math.ceil(buffs.allHit):"",buffs.hyper>0?"HYPERCHARGED "+Math.ceil(buffs.hyper):""].filter(Boolean).join("<br>");
+  $("buffs").innerHTML=[buffs.rapid>0?"GOLD RUSH "+Math.ceil(buffs.rapid):"",buffs.rage>0?"RAGE "+Math.ceil(buffs.rage):"",buffs.invis>0?"VANISHED "+Math.ceil(buffs.invis):"",buffs.allHit>0?"OMNI SHOT "+Math.ceil(buffs.allHit):"",buffs.hyper>0?"OVERCHARGED "+Math.ceil(buffs.hyper):""].filter(Boolean).join("<br>");
   const ghost=buffs.invis>0;if(P.ghost!==ghost){P.ghost=ghost;P.mesh.traverse(o=>{if(o.material){o.material.transparent=ghost;o.material.opacity=ghost?.35:1}})}
   if(dropping){P.vel.y=Math.max(P.vel.y-20*dt,-18);if(P.pos.y-heightAt(P.pos.x,P.pos.z)<25)P.vel.y=Math.max(P.vel.y,-7)}
   if(P.zip){P.zip.t=Math.min(1,P.zip.t+40/P.zip.len*dt);P.pos.lerpVectors(P.zip.st,P.zip.en,P.zip.t).y-=4.2;P.vel.set(0,0,0);

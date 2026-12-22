@@ -224,7 +224,7 @@ async function sendWelcome(env, email) {
   const tries = [
     ["Ask anything", "Homework help, ideas, explanations: just type a question.", "https://nebuluxai.com/chat"],
     ["Make a website", "Describe it and the Website Designer builds it. Publish it in one click.", "https://nebuluxai.com/chat/designer"],
-    ["Play and make games", "Try Bedwars, or ask the AI to build your own game.", "https://nebuluxai.com/chat/games"],
+    ["Play and make games", "Try Bed Defenders, or ask the AI to build your own game.", "https://nebuluxai.com/chat/games"],
   ];
   const text = `Welcome to Nebulux AI!\n\nThree things to try:\n\n${tries.map(([t, d, u], i) => `${i + 1}. ${t}: ${d}\n   ${u}`).join("\n\n")}\n\nHave fun!`;
   const html = box(`<h2 style="margin:0 0 12px">Welcome to Nebulux AI!</h2><p>Three things to try:</p>${tries.map(([t, d, u]) => `<p style="margin:14px 0"><a href="${u}" style="color:#6d28d9;font-weight:600">${t}</a><br><span style="color:#475569">${d}</span></p>`).join("")}<p>Have fun!</p>`);

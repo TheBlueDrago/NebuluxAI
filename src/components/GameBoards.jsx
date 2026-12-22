@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 // so people can see them without playing. Only games listed here have boards.
 export const BOARDS = {
   "sky-obby": [["stage", "Highest stage", (v) => `Stage ${v}`], ["time", "Fastest finish", (v) => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, "0")}`]],
-  "fruit-seas": [["level", "Top levels", (v) => `Lv. ${v}`], ["money", "Richest", (v) => "$" + Number(v).toLocaleString()], ["bounty", "Bounty / honor", (v) => Number(v).toLocaleString()]],
+  "fruit-seas": [["level", "Top levels", (v) => `Lv. ${v}`], ["money", "Richest", (v) => "$" + Number(v).toLocaleString()], ["bounty", "Bounty / merit", (v) => Number(v).toLocaleString()]],
   "bed-brawl": [["wins", "Most wins", String]],
   "brawl-blitz": [["wins", "Most wins", String]],
   "storm-royale": [["wins", "Most wins", String]],

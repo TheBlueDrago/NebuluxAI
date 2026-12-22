@@ -34,8 +34,8 @@ WEBSITE DESIGNER
 - Download a ZIP of your site, or sync it with GitHub.
 
 GAMES
-- Nebulux Games has games anyone can play, like Bedwars and Balloon Siege (tower defense). Game Designer lets you describe a game and the AI builds it; then publish it.
-- Bedwars: protect your bed and break the others. Press K to respawn if you're stuck. Make a party with the PARTY button to play with friends using a code.
+- Nebulux Games has games anyone can play, like Bed Defenders and Balloon Siege (tower defense). Game Designer lets you describe a game and the AI builds it; then publish it.
+- Bed Defenders: protect your bed and break the others. Press K to respawn if you're stuck. Make a party with the PARTY button to play with friends using a code.
 
 NEBULUX CODE
 - For Pro and higher. Connect GitHub (Sign in with GitHub), choose a repo, and ask the AI to change code. It always asks before changing or pushing anything.

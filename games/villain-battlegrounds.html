@@ -86,7 +86,7 @@
 
 <div id="start"><div class="c">
   <h1>VILLAIN<br>BATTLEGROUNDS</h1>
-  <p style="font-weight:700;margin:10px 0 0">Pick a fighter and battle the bots in the arena. Practise on the <b>Weakest Dummy</b> in the middle; it never hits back.</p>
+  <p style="font-weight:700;margin:10px 0 0">Pick a fighter and battle the bots in the arena. Practise on the <b>Training Dummy</b> in the middle; it never hits back.</p>
   <div class="chars" id="chars"></div>
   <p class="keys" style="font-size:13px;margin-top:12px"><kbd>WASD</kbd> move · <kbd>Click</kbd> combo · <kbd>1</kbd>-<kbd>4</kbd> moves · <kbd>G</kbd> super · <kbd>Shift</kbd> or <kbd>Q</kbd> dash · <kbd>F</kbd> block · <kbd>Space</kbd> jump · <kbd>Right mouse</kbd> turn camera · <kbd>Esc</kbd> or <kbd>Ctrl</kbd> lock mouse · <kbd>/</kbd> chat · <kbd>T</kbd> switch fighter</p>
   <button class="big" id="play">FIGHT!</button>
@@ -196,26 +196,26 @@ const solids = []; // pillars: {x,z,r}
 scene.children.forEach((m) => { if (m.isMesh && m.geometry.parameters && m.geometry.parameters.height >= 10 && Math.hypot(m.position.x, m.position.z) < 140) solids.push({ x: m.position.x, z: m.position.z, r: 2.6 }); });
 
 // ================= characters =================
-// Each fighter: 4 moves (1-4) and a super (G). The Caped Hero picks one super; the others
+// Each fighter: 4 moves (1-4) and a super (G). The Champion picks one super; the others
 // "awaken" with G and all their moves get stronger and faster for a while.
 const CHARS = {
-  hero: { name: "Caped Hero", color: "#ffd54f", look: { shirt: 0xffd54f, pants: 0xffd54f, skin: 0xf5c99a, cape: 0xffffff, bald: true }, desc: "Simple, very strong punches. G: choose ONE super punch.",
-    moves: [["Normal Punches", "", 4, "barrage"], ["Shove", "", 5, "shove"], ["Uppercut", "", 7, "uppercut"], ["Jump Slam", "", 9, "slam"]],
-    supers: [["Serious Punch", "beam"], ["Table Flip", "flip"], ["Omni Punch", "omni"]] },
-  sorcerer: { name: "Sorcerer", color: "#7c4dff", look: { shirt: 0x1a237e, pants: 0x1a237e, skin: 0xf5c99a, hair: 0xffffff, blindfold: true }, desc: "Cursed energy: pull, blast and trap. G: Awaken (all moves stronger).",
-    moves: [["Cursed Strike", "", 4, "dashhit"], ["Blue Pull", "", 6, "pull"], ["Red Blast", "", 7, "blast"], ["Void Trap", "", 10, "trap"]], awaken: "Purple",
-    awakeMoves: [["Violet Hollow", "", 7, "violet"], ["Infinite Wall", "", 8, "wall"], ["Endless Domain", "", 12, "domain"], ["Black Flash", "", 5, "blackflash"]] },
+  hero: { name: "Champion", color: "#ffd54f", look: { shirt: 0xc62828, pants: 0x263238, skin: 0xf5c99a, cape: 0xffb300, hair: 0x4e342e }, desc: "Simple, very strong punches. G: choose ONE super punch.",
+    moves: [["Rapid Punches", "", 4, "barrage"], ["Shoulder Bash", "", 5, "shove"], ["Uppercut", "", 7, "uppercut"], ["Jump Slam", "", 9, "slam"]],
+    supers: [["Mega Punch", "beam"], ["Ground Flip", "flip"], ["Fist Storm", "omni"]] },
+  sorcerer: { name: "Rune Mage", color: "#00c853", look: { shirt: 0x2e7d32, pants: 0x1b5e20, skin: 0xf5c99a, hat: true, hatColor: 0xffb300 }, desc: "Rune magic: pull, blast and trap. G: Awaken (all moves stronger).",
+    moves: [["Rune Strike", "", 4, "dashhit"], ["Gravity Pull", "", 6, "pull"], ["Arcane Blast", "", 7, "blast"], ["Rune Trap", "", 10, "trap"]], awaken: "Arcane",
+    awakeMoves: [["Star Lance", "", 7, "violet"], ["Mirror Wall", "", 8, "wall"], ["Rune Circle", "", 12, "domain"], ["Spark Strike", "", 5, "blackflash"]] },
   ninja: { name: "Ninja", color: "#26a69a", look: { shirt: 0x263238, pants: 0x263238, skin: 0xf5c99a, mask: 0x263238, band: 0xd32f2f }, desc: "Fast: shurikens, blinks and blade rain. G: Awaken.",
     moves: [["Shuriken", "", 3, "shuriken"], ["Shadow Step", "", 5, "blink"], ["Kunai Rain", "", 8, "rain"], ["Smoke Bomb", "", 9, "smoke"]], awaken: "Shadow",
-    awakeMoves: [["Shadow Clones", "", 7, "clones"], ["Fire Dragon", "", 8, "firebreath"], ["Thousand Blades", "", 6, "blades"], ["Phantom Strike", "", 5, "phantom"]] },
+    awakeMoves: [["Decoy Clones", "", 7, "clones"], ["Fire Dragon", "", 8, "firebreath"], ["Thousand Blades", "", 6, "blades"], ["Phantom Strike", "", 5, "phantom"]] },
   brute: { name: "Brute", color: "#8d6e63", look: { shirt: 0x5d4037, pants: 0x3e2723, skin: 0xd7a35a, band: 0xffb300 }, desc: "Huge hits: slams, throws and roars. G: Awaken (Titan).",
     moves: [["Ground Pound", "", 6, "pound"], ["Boulder Toss", "", 7, "boulder"], ["Grab Slam", "", 8, "grab"], ["Roar", "", 10, "roar"]], awaken: "Titan",
     awakeMoves: [["Earthquake", "", 8, "quake"], ["Meteor Fist", "", 7, "nuke"], ["Titan Grab", "", 6, "grab"], ["Rage Roar", "", 8, "roar"]] },
-  speedster: { name: "Speedster", color: "#ffeb3b", look: { shirt: 0xfdd835, pants: 0xc62828, skin: 0xf5c99a, visor: 0x29b6f6 }, desc: "Lightning fast kicks and zaps. G: Awaken (Storm).",
+  speedster: { name: "Speedster", color: "#ffeb3b", look: { shirt: 0x29b6f6, pants: 0x1a237e, skin: 0xf5c99a, visor: 0xfdd835 }, desc: "Lightning fast kicks and zaps. G: Awaken (Storm).",
     moves: [["Flash Kick", "", 3, "dashhit"], ["Lightning Bolt", "", 6, "bolt"], ["Afterimage", "", 6, "blink"], ["Tornado Spin", "", 9, "tornado"]], awaken: "Storm",
     awakeMoves: [["Thunder Rain", "", 7, "thunder"], ["Light Speed", "", 5, "phantom"], ["Tornado Spin", "", 6, "tornado"], ["Giga Bolt", "", 7, "cannon"]] },
   cyborg: { name: "Cyborg", color: "#ff7043", look: { shirt: 0x37474f, pants: 0x212121, skin: 0xffcc80, arms: 0x90a4ae, visor: 0xff5722 }, desc: "Fire and rockets. G: Awaken.",
-    moves: [["Flamethrower", "", 5, "flame"], ["Machine Blows", "", 6, "barrage"], ["Rocket Kick", "", 7, "rocket"], ["Incinerate", "", 10, "incinerate"]], awaken: "Overdrive",
+    moves: [["Flamethrower", "", 5, "flame"], ["Piston Punches", "", 6, "barrage"], ["Rocket Kick", "", 7, "rocket"], ["Heat Wave", "", 10, "incinerate"]], awaken: "Overdrive",
     awakeMoves: [["Overdrive Cannon", "", 7, "cannon"], ["Jet Barrage", "", 6, "barrage"], ["Nuke Punch", "", 9, "nuke"], ["Missile Swarm", "", 8, "missiles"]] },
 };
 
@@ -295,19 +295,19 @@ function show(t, s = 2) { $("msg").innerText = t; $("msg").style.opacity = 1; ms
 
 // ================= fighters =================
 const fighters = [];
-const BOT_NAMES = ["xXShadowXx", "PunchMaster", "CurseLord", "NinjaKid99", "RoboRage", "VoidWalker", "Kaiju_77", "SilentBlade"];
+const BOT_NAMES = ["xXShadowXx", "PunchMaster", "RuneLord", "NinjaKid99", "RoboRage", "VoidWalker", "Kaiju_77", "SilentBlade"];
 function addFighter({ name, char, bot, dummy, look, pos }) {
   const ch = CHARS[char] || CHARS.hero;
   const body = makeBody(look || ch.look); body.g.position.copy(pos); scene.add(body.g);
   const bar = hpBar(); scene.add(bar);
-  const label = makeLabel(dummy ? "Weakest Dummy" : name, dummy ? "#ffd54f" : bot ? "#ff8a80" : "#80d8ff"); scene.add(label);
+  const label = makeLabel(dummy ? "Training Dummy" : name, dummy ? "#ffd54f" : bot ? "#ff8a80" : "#80d8ff"); scene.add(label);
   const f = { name, char, ch, bot: !!bot, dummy: !!dummy, b: body, bar, label, pos: pos.clone(), vel: V(), yaw: 0, hp: 100, maxHp: 100, ult: 0, cds: [0, 0, 0, 0], atkCd: 0, combo: 0, comboT: 0, swing: 0, stun: 0, block: false, onGround: true, dashCd: 0, awake: 0, iframes: 0, kills: 0, t: rnd(0, 9), target: null, think: 0, dead: false, respawn: 0 };
   if (dummy) f.maxHp = f.hp = 400;
   fighters.push(f); return f;
 }
 const spawnPos = () => { const a = rnd(0, 7), r = rnd(25, 120); return V(Math.cos(a) * r, 0, Math.sin(a) * r); };
 let me = null, chosen = "hero";
-const dummy = addFighter({ name: "Weakest Dummy", char: "hero", dummy: true, look: { shirt: 0xbcaaa4, pants: 0x8d6e63, skin: 0xd7ccc8 }, pos: V(0, 0, 0) });
+const dummy = addFighter({ name: "Training Dummy", char: "hero", dummy: true, look: { shirt: 0xbcaaa4, pants: 0x8d6e63, skin: 0xd7ccc8 }, pos: V(0, 0, 0) });
 
 // damage: blocking cuts it a lot (except supers), knockback flies, combos stun
 function hurt(t, dmg, from, o = {}) {
@@ -336,7 +336,7 @@ function hurt(t, dmg, from, o = {}) {
   if (t.hp <= 0) ko(t, from);
 }
 function ko(t, from) {
-  if (t.dummy) { t.hp = t.maxHp; burst(t.pos.clone().setY(2), 0xffd54f, 20); feed(`${from.name} beat the Weakest Dummy`); return; }
+  if (t.dummy) { t.hp = t.maxHp; burst(t.pos.clone().setY(2), 0xffd54f, 20); feed(`${from.name} beat the Training Dummy`); return; }
   t.dead = true; t.respawn = 3; t.b.g.visible = t.label.visible = t.bar.visible = false;
   burst(t.pos.clone().setY(2), t.ch.color === "#ffd54f" ? 0xffd54f : 0xff5252, 26, 12); SFX.ko();
   if (from && from !== t) { from.kills++; from.ult = Math.min(100, from.ult + 25); }
@@ -374,9 +374,9 @@ function useMove(f, i) {
     case "uppercut": f.vel.y = 18; f.onGround = false; for (const t of near(f, 4.5, 0.2)) hurt(t, aw ? 16 : 11, f, { up: 30, stun: 0.9 }); burst(c, 0xffffff, 10); SFX.heavy(); break;
     case "slam": f.vel.y = 22; f.onGround = false; f.slam = true; break;
     case "dashhit": f.vel.addScaledVector(dir, 70); f.dashHit = { dmg: aw ? 15 : 10, col, t: 0.3, hit: new Set(), kb: 20 }; SFX.whoosh(); break;
-    case "pull": sphereFx(c.clone().addScaledVector(dir, 10), 0x2979ff, 6, 0.7); for (const t of near(f, 20, 0.4)) { t.vel.addScaledVector(f.pos.clone().sub(t.pos).setY(0).normalize(), 30); hurt(t, aw ? 10 : 6, f, { stun: 0.8, color: "#82b1ff" }); } tone(300, 0.4, "sine", 0.06, 120); break;
-    case "blast": { const at = c.clone().addScaledVector(dir, 6); sphereFx(at, 0xff1744, 7, 0.5); beamFx(c, dir, 10, 0xff1744, 1.2); for (const t of near(f, 12, 0.5)) hurt(t, aw ? 20 : 14, f, { kb: 45, up: 10, color: "#ff8a80" }); shake = Math.max(shake, f === me ? 0.25 : 0); SFX.heavy(); break; }
-    case "trap": { const at = f.pos.clone().addScaledVector(dir, 9); ring(at, 0x7c4dff, 9, 0.8); sphereFx(at.clone().setY(2), 0x7c4dff, 6, 1.2); setTimeout(() => { for (const t of fighters) if (t !== f && !t.dead && t.pos.distanceTo(at) < 8) hurt(t, aw ? 18 : 12, f, { stun: 1.6, up: 6, color: "#b388ff" }); }, 400); break; }
+    case "pull": sphereFx(c.clone().addScaledVector(dir, 10), 0x00e676, 6, 0.7); for (const t of near(f, 20, 0.4)) { t.vel.addScaledVector(f.pos.clone().sub(t.pos).setY(0).normalize(), 30); hurt(t, aw ? 10 : 6, f, { stun: 0.8, color: "#69f0ae" }); } tone(300, 0.4, "sine", 0.06, 120); break;
+    case "blast": { const at = c.clone().addScaledVector(dir, 6); sphereFx(at, 0xffab00, 7, 0.5); beamFx(c, dir, 10, 0xffab00, 1.2); for (const t of near(f, 12, 0.5)) hurt(t, aw ? 20 : 14, f, { kb: 45, up: 10, color: "#ffd180" }); shake = Math.max(shake, f === me ? 0.25 : 0); SFX.heavy(); break; }
+    case "trap": { const at = f.pos.clone().addScaledVector(dir, 9); ring(at, 0x00c853, 9, 0.8); sphereFx(at.clone().setY(2), 0x00c853, 6, 1.2); setTimeout(() => { for (const t of fighters) if (t !== f && !t.dead && t.pos.distanceTo(at) < 8) hurt(t, aw ? 18 : 12, f, { stun: 1.6, up: 6, color: "#b9f6ca" }); }, 400); break; }
     case "shuriken": for (let k = -1; k <= 1; k++) { const d = dir.clone().applyAxisAngle(V(0, 1, 0), k * 0.15); shot(f, d, { color: 0xcfd8dc, size: 0.35, speed: 70, dmg: aw ? 7 : 5, kb: 6 }); } SFX.whoosh(); break;
     case "blink": { const t = near(f, 30, 0.5)[0]; ring(f.pos, 0x26a69a, 3); if (t) { f.pos.copy(t.pos.clone().addScaledVector(fwd(t), -2.5)); f.yaw = t.yaw; hurt(t, aw ? 14 : 9, f, { kb: 18, up: 8 }); } else f.pos.addScaledVector(dir, 16); ring(f.pos, 0x26a69a, 3); SFX.whoosh(); break; }
     case "rain": { const at = f.pos.clone().addScaledVector(dir, 10); for (let k = 0; k < (aw ? 16 : 10); k++) setTimeout(() => { const p = at.clone().add(V(rnd(-5, 5), 0, rnd(-5, 5))); beamFx(p.clone().setY(14), V(0, -1, 0), 14, 0xb0bec5, 0.15, 0.25); for (const t of fighters) if (t !== f && !t.dead && t.pos.distanceTo(p) < 2.6) hurt(t, 3, f, { stun: 0.3 }); }, k * 70); break; }
@@ -384,10 +384,10 @@ function useMove(f, i) {
     case "flame": { let n = 0; const iv = setInterval(() => { if (f.dead) return clearInterval(iv); const d = fwd(f); for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshBasicMaterial({ color: pick([0xff5722, 0xffab00, 0xffeb3b]) })); m.position.copy(chest(f)).addScaledVector(d, 1.5); const v = d.clone().multiplyScalar(26).add(V(rnd(-3, 3), rnd(-1, 2), rnd(-3, 3))); addFx(m, 0.4, (kk, dt) => { m.position.addScaledVector(v, dt); m.scale.setScalar(1 + kk * 2); }); } for (const t of near(f, 10, 0.6)) hurt(t, aw ? 3 : 2, f, { stun: 0.25, color: "#ffab40" }); if (++n >= 14) clearInterval(iv); }, 80); break; }
     case "rocket": f.vel.addScaledVector(dir, 60); f.vel.y = 8; f.dashHit = { dmg: aw ? 18 : 12, col: 0xff7043, t: 0.35, hit: new Set(), kb: 35 }; burst(f.pos.clone().setY(1), 0xff7043, 12, 8); SFX.heavy(); break;
     // ---- awakened moves ----
-    case "violet": { slowT = 0.35; if (f === me || f.pos.distanceTo(me.pos) < 60) bigText("VIOLET HOLLOW!", 1000); const red = c.clone().addScaledVector(dir, 3).add(V(2, 1, 0)), blue = c.clone().addScaledVector(dir, 3).add(V(-2, 1, 0)); sphereFx(red, 0xff1744, 2, 0.6); sphereFx(blue, 0x2979ff, 2, 0.6); setTimeout(() => { sphereFx(c.clone().addScaledVector(fwd(f), 4), 0xaa00ff, 6, 0.6); beamFx(chest(f), fwd(f), 70, 0xd500f9, 5, 1.0); beamFx(chest(f), fwd(f), 70, 0xffffff, 2, 0.8); beamHit(f, 70, 7, 45, { kb: 70, up: 22, unblockable: true, color: "#ea80fc" }); shake = Math.max(shake, 0.6); SFX.ult(); }, 550); break; }
+    case "violet": { slowT = 0.35; if (f === me || f.pos.distanceTo(me.pos) < 60) bigText("STAR LANCE!", 1000); const left = c.clone().addScaledVector(dir, 3).add(V(2, 1, 0)), right = c.clone().addScaledVector(dir, 3).add(V(-2, 1, 0)); sphereFx(left, 0xffd54f, 2, 0.6); sphereFx(right, 0x00e676, 2, 0.6); setTimeout(() => { sphereFx(c.clone().addScaledVector(fwd(f), 4), 0xffea00, 6, 0.6); beamFx(chest(f), fwd(f), 70, 0x00e676, 5, 1.0); beamFx(chest(f), fwd(f), 70, 0xffffff, 2, 0.8); beamHit(f, 70, 7, 45, { kb: 70, up: 22, unblockable: true, color: "#b9f6ca" }); shake = Math.max(shake, 0.6); SFX.ult(); }, 550); break; }
     case "wall": f.iframes = 2.5; sphereFx(chest(f), 0x82b1ff, 4, 2.5); for (const t of near(f, 8, null)) hurt(t, 6, f, { kb: 35, up: 6 }); tone(700, 0.5, "sine", 0.05, 900); break;
-    case "domain": { if (f === me || f.pos.distanceTo(me.pos) < 60) bigText("ENDLESS DOMAIN", 1300); const dm = new THREE.Mesh(new THREE.SphereGeometry(24, 28, 18), new THREE.MeshBasicMaterial({ color: 0x0d0221, transparent: true, opacity: 0.55, side: THREE.BackSide, depthWrite: false })); dm.position.copy(f.pos); addFx(dm, 3, (k) => { dm.material.opacity = 0.55 * (k < 0.85 ? 1 : (1 - k) / 0.15); }); for (const t of fighters) if (t !== f && !t.dead && t.pos.distanceTo(f.pos) < 24) hurt(t, 20, f, { stun: 3, unblockable: true, color: "#b388ff" }); break; }
-    case "blackflash": f.vel.addScaledVector(dir, 55); setTimeout(() => { const t = near(f, 5, 0.2)[0]; if (t) { burst(chest(t), 0x000000, 14, 10); burst(chest(t), 0xff1744, 10, 12); hurt(t, 32, f, { kb: 55, up: 16, color: "#ff5252" }); if (f === me) bigText("BLACK FLASH!", 700); shake = Math.max(shake, 0.4); SFX.heavy(); } }, 150); break;
+    case "domain": { if (f === me || f.pos.distanceTo(me.pos) < 60) bigText("RUNE CIRCLE", 1300); const dm = new THREE.Mesh(new THREE.SphereGeometry(24, 28, 18), new THREE.MeshBasicMaterial({ color: 0x00261a, transparent: true, opacity: 0.55, side: THREE.BackSide, depthWrite: false })); dm.position.copy(f.pos); addFx(dm, 3, (k) => { dm.material.opacity = 0.55 * (k < 0.85 ? 1 : (1 - k) / 0.15); }); for (const t of fighters) if (t !== f && !t.dead && t.pos.distanceTo(f.pos) < 24) hurt(t, 20, f, { stun: 3, unblockable: true, color: "#69f0ae" }); break; }
+    case "blackflash": f.vel.addScaledVector(dir, 55); setTimeout(() => { const t = near(f, 5, 0.2)[0]; if (t) { burst(chest(t), 0xffffff, 14, 10); burst(chest(t), 0xffd54f, 10, 12); hurt(t, 32, f, { kb: 55, up: 16, color: "#ffd54f" }); if (f === me) bigText("SPARK STRIKE!", 700); shake = Math.max(shake, 0.4); SFX.heavy(); } }, 150); break;
     case "clones": for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2, cl = makeBody(f.ch.look); cl.g.position.copy(f.pos).add(V(Math.cos(a) * 4, 0, Math.sin(a) * 4)); cl.g.traverse((m) => { if (m.material) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.55; } }); addFx(cl.g, 2.5, (kk, dt) => { const tg = near(f, 30, null)[0]; if (tg) { cl.g.position.lerp(tg.pos, dt * 3); if (cl.g.position.distanceTo(tg.pos) < 3 && Math.random() < 0.08) hurt(tg, 5, f, { stun: 0.4 }); } }); } break;
     case "firebreath": { let n = 0; const iv = setInterval(() => { if (f.dead) return clearInterval(iv); for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: pick([0xff1744, 0xff9100, 0xffea00]) })); m.position.copy(chest(f)).addScaledVector(fwd(f), 2); const v = fwd(f).multiplyScalar(34).add(V(rnd(-5, 5), rnd(-2, 3), rnd(-5, 5))); addFx(m, 0.5, (kk, dt) => { m.position.addScaledVector(v, dt); m.scale.setScalar(1 + kk * 3); }); } for (const t of near(f, 16, 0.55)) hurt(t, 4, f, { stun: 0.3, color: "#ffab40" }); if (++n >= 16) clearInterval(iv); }, 70); break; }
     case "blades": for (let k = 0; k < 24; k++) shot(f, V(Math.sin(k / 24 * Math.PI * 2), 0, Math.cos(k / 24 * Math.PI * 2)), { color: 0xb0bec5, size: 0.4, speed: 60, dmg: 6, kb: 8 }); SFX.whoosh(); break;
@@ -717,7 +717,7 @@ $("play").onclick = () => {
   const ids = Object.keys(CHARS);
   if (!PRIVATE) BOT_NAMES.slice(0, 6).forEach((n) => addFighter({ name: n, char: pick(ids), bot: true, pos: spawnPos() }));
   if (PRIVATE) { say("Server", `Private server ${PRIVATE}: share this code with friends. No bots here; practise on the dummy!`); show(`Private server: ${PRIVATE}`, 4); }
-  drawMoves(); show(`You are the ${ch.name}!\nTry your moves on the Weakest Dummy`, 3.5);
+  drawMoves(); show(`You are the ${ch.name}!\nTry your moves on the Training Dummy`, 3.5);
   say("Server", "Welcome to Villain Battlegrounds! Press / to chat.");
   netConnect();
   if (!TOUCH) $("cross").style.display = "none";

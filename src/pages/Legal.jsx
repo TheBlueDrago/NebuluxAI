@@ -228,6 +228,17 @@ export function Terms() {
         and everything in it.
       </p>
 
+      <h2>Which law applies</h2>
+      <p>
+        Nebulux LLC is a Texas limited liability company. These terms, and any dispute about them or about Nebulux AI,
+        are governed by the laws of the State of Texas and the United States federal laws that apply there, without
+        regard to rules that would make another place's laws apply. Disputes will be heard in the state or federal
+        courts located in Texas, and you and we agree to those courts. If you have a problem, please contact us first
+        through <Contact /> so we can try to fix it. If the law where you live gives you rights that an agreement like
+        this can't take away, you keep them. If a court finds that part of these terms can't be enforced, the rest of
+        the terms still apply.
+      </p>
+
       <h2>Contact</h2>
       <p>Questions about these terms? Contact us through <Contact />.</p>
     </LegalPage>

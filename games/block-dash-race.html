@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Block Dash Race</title>
+<title>Block Sprint Show</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Segoe UI",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
   canvas{display:block}
@@ -55,7 +55,7 @@
 <div id="msg" class="sh"></div>
 <div id="touch"></div>
 <div id="start" class="ov"><div class="c">
-  <h1>BLOCK DASH<br>RACE</h1>
+  <h1>BLOCK SPRINT<br>SHOW</h1>
   <p style="font-weight:700">Sixteen runners, three rounds, one winner. <b>Round 1, Dash Course:</b> the first 9 over the line go through. <b>Round 2, Spin Island:</b> jump the spinning bars while the island crumbles; the last 4 standing go through. <b>The Final, Summit Sprint:</b> first to grab the trophy at the top wins the show.</p>
   <p class="keys"><kbd>WASD</kbd> run · <kbd>Space</kbd> jump · <kbd>Right mouse</kbd> drag to look · <kbd>Shift</kbd> lock the camera</p>
   <p id="stats" style="font-weight:700"></p>
@@ -85,7 +85,7 @@
 
 // ---------- Nebulux games kit (games/src/kit.js) ----------
 // Shared by the newer 3D games: scripts/build-games.mjs puts it into each game's single HTML file, so
-// every game still works on its own. Third person, blocky Roblox-style characters, keyboard + mouse
+// every game still works on its own. Third person, blocky characters, keyboard + mouse
 // and touch controls, box collisions, waypoints for computer players, sounds and leaderboards.
 const $ = (id) => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -491,7 +491,7 @@ if (TEST) window.__kit = { speed: (n) => { timeScale = Math.max(1, Math.min(20, 
 })();
 
 
-// ================= Block Dash Race: a three-round elimination show =================
+// ================= Block Sprint Show: a three-round elimination show =================
 setSky("#f48fb1", "#fff3e0", 0xfff3e0, 90, 280);
 hemi.intensity = 0.9; sun.intensity = 0.85;
 Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60 }); sun.shadow.camera.updateProjectionMatrix();

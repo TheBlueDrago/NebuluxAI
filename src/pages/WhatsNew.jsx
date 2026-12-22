@@ -10,6 +10,7 @@ const UPDATES = [
     date: "December 2026",
     items: [
       { icon: Gift, text: "Enjoy a free week of Pro membership until we get our plans set up. Every new account gets one, with no credit card needed, and goes back to the Free plan when the week ends." },
+      { icon: Gamepad2, text: "New names in the Arcade: Bedwars is now Bed Defenders and Block Dash Race is now Block Sprint Show. Fruit Seas has new names for its islands, bosses, fruits and fighting styles, and your save keeps everything you had. Villain Battlegrounds has two new fighters, the Champion and the Rune Mage." },
       { icon: ShieldCheck, text: "Payments are turned off for now: Pro, Team, usage credits and API funds can't be bought, and nothing can be charged, until they're set up." },
       { icon: Globe, text: "The AI can use the browser for you in Nebulux Code (Pro and above, on computers): ask for something on a website and it opens pages, clicks and types, in the Nebulux Browser or in your own browser with Nebulux in Chrome. It asks before it uses a website in Chrome and before it sends, buys, posts or deletes anything, and it never types passwords or card numbers." },
       { icon: Globe, text: "Forms and search boxes on websites now work inside the Nebulux Browser, on every plan, and so do forms in the pages and apps the AI makes for you." },
@@ -42,14 +43,14 @@ const UPDATES = [
   {
     date: "October 2026",
     items: [
-      { icon: Gamepad2, text: "Five new 3D games on Nebulux Games, all playable on phones and computers: Fruit Seas (sail between islands, find fruits with powers, quests and bosses), Sky Obby (50 hard stages and a glass bridge), Bed Brawl (protect your bed, build bridges, break the others'), Brawl Blitz (3 vs 3 gem grab with five fighters) and Storm Royale (drop in, loot, and be the last one standing)." },
-      { icon: Gamepad2, text: "Fruit Seas got huge: 4 new islands with bosses up to Lv. 85, 4 new fruits (Sand, Magma, Dark and Dragon), the Frost fruit freezes the sea where you walk, other pirates and PvP from Lv. 5 (off for 20 minutes after you're beaten, and safe on the spawn islands), crewmates you can hire, a daily reward and you come back on the last island you were on." },
+      { icon: Gamepad2, text: "Five new 3D games on Nebulux Games, all playable on phones and computers: Fruit Seas (sail between islands, find fruits with powers, quests and bosses), Sky Obby (50 hard stages and a glass bridge), Bed Brawl (protect your bed, build bridges, break the others'), Brawl Blitz (3 vs 3 gem battle with five fighters) and Storm Royale (drop in, loot, and be the last one standing)." },
+      { icon: Gamepad2, text: "Fruit Seas got huge: 4 new islands with bosses up to Lv. 85, 4 new fruits (Dune, Lava, Void and Wyrm), the Frost fruit freezes the sea where you walk, other pirates and PvP from Lv. 5 (off for 20 minutes after you're beaten, and safe on the spawn islands), crewmates you can hire, a daily reward and you come back on the last island you were on." },
       { icon: Gift, text: "Yearly plans: pay for a year and save 20% (Pro $144 a year, Team $192). Your credits still refill every month." },
       { icon: Gamepad2, text: "Smoother 3rd-person games: the camera no longer shakes when you play with a mouse, and attacks aim at the enemy you're pointing at." },
       { icon: Gamepad2, text: "Remix the 3D games: on the game page, press Remix to copy Fruit Seas, Sky Obby, Bed Brawl, Brawl Blitz or Storm Royale into the Games Designer and change it by chatting." },
       { icon: Gift, text: "Pro and Team give much more when they open: Pro 300 Nebulux AI, 150 Galaxy, 100 Space and 75 Nebula credits a month and 10 websites; Team 500, 250, 150 and 100 and 10 websites. Games, ZIP downloads and GitHub are free on every plan." },
       { icon: Zap, text: "Press ? in the chat to see every keyboard shortcut." },
-      { icon: Gamepad2, text: "Leaderboards in the new games: Highest stage and Fastest finish in Sky Obby, Top levels next to the Sea Traveler in Fruit Seas, and Most wins in the Bed Brawl, Brawl Blitz and Storm Royale lobbies. Tap the trophy on any game page to see them without playing." },
+      { icon: Gamepad2, text: "Leaderboards in the new games: Highest stage and Fastest finish in Sky Obby, Top levels next to the Ferryman in Fruit Seas, and Most wins in the Bed Brawl, Brawl Blitz and Storm Royale lobbies. Tap the trophy on any game page to see them without playing." },
       { icon: Globe, text: "The Website Designer has 6 ideas to start from (bakery, portfolio, app landing page and more) and 9 one-tap improvements, including smooth animations, dark mode, an FAQ and reviews." },
       { icon: BookOpen, text: "Download any chat or Nebulux Code chat as a file you can open anywhere. On phones, tap ⋯ next to a chat to pin, share, download, rename or delete it." },
       { icon: Sparkles, text: "Send a message while the AI is still answering: say \"do this first\" and it switches right away, then finishes what it was doing; say \"after you finish\" and it waits its turn." },

@@ -47,7 +47,7 @@
 <div id="touch"><div id="joy"><div id="knob"></div></div><button id="fireB">FIRE</button></div>
 <div id="start"><div class="c">
   <h1>BRAWL BLITZ</h1>
-  <p style="font-weight:700">3 vs 3 Gem Grab! Grab the gems from the middle. The first team to hold <b>10 gems</b> for 15 seconds wins. If you're knocked out, you drop your gems!</p>
+  <p style="font-weight:700">3 vs 3 Gem Rush! Grab the gems from the middle. The first team to hold <b>10 gems</b> for 15 seconds wins. If you're knocked out, you drop your gems!</p>
   <div class="cards" id="cards"></div>
   <p class="keys" style="font-size:13px"><kbd>WASD</kbd> move · <kbd>Mouse</kbd> aim · <kbd>Click</kbd> shoot · <kbd>Right click</kbd> or <kbd>Space</kbd> super · hide in the tall grass!</p>
   <button class="big" id="play">BRAWL!</button>
@@ -395,7 +395,7 @@ function tick() {
       if (!inWall(nx, s.pos.z, 0.7)) s.pos.x = clamp(nx, -W / 2 + 0.8, W / 2 - 0.8);
       if (!inWall(s.pos.x, nz, 0.7)) s.pos.z = clamp(nz, -L / 2 + 0.8, L / 2 - 0.8);
       if (move.lengthSq() > 0.01 && (s.human ? touch || T - s.lastShot > 0.4 : T - s.lastShot > 0.4)) s.yaw = Math.atan2(move.x, move.z);
-      // reload and heal (like Brawl Stars: heal after not fighting for a while)
+      // reload and heal (heal after not fighting for a while)
       s.reloadT += dt; if (s.ammo < 3 && s.reloadT >= b.reload) { s.ammo += 1; s.reloadT = 0; } if (s.ammo >= 3) s.reloadT = 0;
       if (T - (s.lastHurt || -9) > 3 && T - s.lastShot > 3 && s.hp < s.maxHp) s.hp = Math.min(s.maxHp, s.hp + s.maxHp * 0.13 * dt);
       s.superP = Math.min(1, s.superP + dt * 0.008);

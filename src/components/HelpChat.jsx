@@ -6,7 +6,7 @@ import Markdown from "@/components/chat/Markdown";
 // Help (account menu → Get help): a small chat that only answers questions about using
 // Nebulux AI. Free, no credits (functions/.../chatCompletion.js "help", guide in
 // cloudflare-lib/helpguide.js). A person is always one click away on the contact page.
-const STARTERS = ["How do I publish a website?", "Why can't I open Nebulux Code?", "How do credits work?", "How do I play Bedwars with friends?"];
+const STARTERS = ["How do I publish a website?", "Why can't I open Nebulux Code?", "How do credits work?", "How do I play Bed Defenders with friends?"];
 
 export default function HelpChat({ open, onClose }) {
   const [msgs, setMsgs] = useState([]);

@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import BlackholeIcon from "@/components/BlackholeIcon";
 import { BoardList } from "@/components/GameBoards";
 
-// The in-game menu, like Roblox's: the Nebulux logo (in place of a back button) opens a menu with
+// The in-game menu: the Nebulux logo (in place of a back button) opens a menu with
 // the people playing this game right now and Leave / Respawn / Save progress, and a Leaderboard
 // tab. Next to it, a chat button opens the game's own chat (games that have one listen for it).
 // Commands reach the game frame through a window event that PreviewFrame.jsx listens to.

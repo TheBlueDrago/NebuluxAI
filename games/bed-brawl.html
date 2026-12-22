@@ -428,7 +428,7 @@ function killPlayer(how) {
   if (P.dead) return;
   P.dead = true; P.body.g.visible = false; cubes(P.pos.clone().setY(P.pos.y + 1.5), TEAMS[0].color, 14);
   feed(`You ${how}${TEAMS[0].bedAlive ? "" : " (FINAL)"}`, TEAMS[0].css);
-  P.iron = 0; P.gold = 0; // you drop your resources, like in Bed Wars
+  P.iron = 0; P.gold = 0; // you drop your resources when you're knocked out
   if (TEAMS[0].bedAlive) { show("You died! Coming back in 4…", 2); setTimeout(() => { P.dead = false; P.hp = 100; P.pos.copy(TEAMS[0].spawn); P.vel.set(0, 0, 0); P.body.g.visible = true; }, 4000); }
   else endGame(false);
 }

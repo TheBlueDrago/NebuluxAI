@@ -107,7 +107,7 @@ const STEPS = [
 // A few of the Arcade's games, listed by name so their code isn't loaded here (the rest are under
 // All games). A screenshot shows when public/game-thumbs has one (src/lib/gameThumbs.js).
 const GAMES = [
-  { name: "block-dash-race", title: "Block Dash Race", text: "Twelve runners, one wild obstacle course.", color: "from-pink-500 to-amber-400", tag: "New" },
+  { name: "block-dash-race", title: "Block Sprint Show", text: "Twelve runners, one wild obstacle course.", color: "from-pink-500 to-amber-400", tag: "New" },
   { name: "titan-raid", title: "Titan Raid", text: "Team up with three heroes against a giant stone boss.", color: "from-orange-600 to-stone-700", tag: "New" },
   { name: "block-kart-racers", title: "Block Kart Racers", text: "Drift, grab items and race seven karts over three laps.", color: "from-sky-500 to-blue-700", tag: "New" },
   { name: "hide-and-seek-town", title: "Hide and Seek Town", text: "Hide in houses, a hedge maze and a treehouse, or be the seeker.", color: "from-teal-500 to-emerald-700", tag: "New" },

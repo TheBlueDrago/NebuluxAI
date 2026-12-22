@@ -131,7 +131,7 @@
   <div id="quest" style="display:none;margin-top:8px;background:rgba(0,0,0,.55);border:2px solid #000;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:800"></div>
 </div>
 <div id="chat"><div id="chatlog"></div><input id="chatin" maxlength="80" placeholder="Say something (Enter to send)" autocomplete="off"></div>
-<div id="kenfx" style="position:fixed;inset:0;pointer-events:none;backdrop-filter:grayscale(1) brightness(.62) contrast(1.25);-webkit-backdrop-filter:grayscale(1) brightness(.62) contrast(1.25);background:radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 35%, rgba(0,0,0,.6));opacity:0;transition:opacity .4s;z-index:0"></div>
+<div id="kenfx" style="position:fixed;inset:0;pointer-events:none;backdrop-filter:saturate(1.3) brightness(.95);-webkit-backdrop-filter:saturate(1.3) brightness(.95);background:radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 45%, rgba(0,190,170,.18) 75%, rgba(0,150,140,.45));opacity:0;transition:opacity .4s;z-index:0"></div>
 <div id="kenTxt" class="sh" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);font-weight:900;font-size:16px;color:#fff;z-index:5"></div>
 <div id="racebar" style="display:none;position:fixed;left:50%;bottom:100px;transform:translateX(-50%);width:220px;height:16px;border:3px solid #000;border-radius:8px;background:#222;overflow:hidden;z-index:3"><div style="height:100%;width:0;background:linear-gradient(90deg,#ff8f00,#ffd23a)"></div><span style="position:absolute;inset:0;text-align:center;font-size:10px;font-weight:900;line-height:10px;color:#fff;text-shadow:0 1px 2px #000"></span></div>
 <div id="combo" style="position:fixed;right:24px;top:42%;font:900 40px Segoe UI,system-ui;color:#ffd23a;text-align:right;-webkit-text-stroke:2px #000;opacity:0;transition:opacity .3s,transform .08s;pointer-events:none;z-index:4"></div>
@@ -139,11 +139,11 @@
   <button class="sb" id="bStats">Stats</button>
   <button class="sb" id="bFruits" style="font-size:9px;letter-spacing:-.2px">Inventory</button>
   <button class="sb" id="bBoat">Boat (B)</button>
-  <button class="sb" id="bBeast" style="display:none" title="Summon a Sea Beast to defeat for prizes"><span id="beastTxt">Beast</span></button>
-  <button class="sb" id="bLevi" style="display:none" title="Summon a Leviathan">Levi</button>
+  <button class="sb" id="bBeast" style="display:none" title="Summon a Sea Monster to defeat for prizes"><span id="beastTxt">Beast</span></button>
+  <button class="sb" id="bLevi" style="display:none" title="Summon a Kraken">Kraken</button>
   <button class="sb" id="bDest" style="display:none" title="Summon a Destroyer">Destroy</button>
   <button class="sb" id="bGod" style="display:none" title="Summon a SEA GOD (everyone online fights it)">God</button>
-  <button class="sb" id="bAlly" style="display:none" title="Summon a Sea Beast that fights for you"><span id="allyTxt">Ally</span></button>
+  <button class="sb" id="bAlly" style="display:none" title="Summon a Sea Monster that fights for you"><span id="allyTxt">Ally</span></button>
   <button class="sb" id="bPvp"><span id="pvpTxt">PvP</span></button>
 </div>
 <div id="hot"></div>
@@ -174,7 +174,7 @@
   <p style="font-weight:700">Fight pirates, find and spin for Sea Fruits with amazing powers, level up your stats and conquer both seas.<br>Careful: once you eat a fruit, <b>the sea is your enemy</b>. You can't swim any more, so use a boat!</p>
   <div class="keys"><kbd>WASD</kbd> move · <kbd>Space</kbd> jump (twice in the air) · <kbd>Shift</kbd> or <kbd>Q</kbd> dash · <kbd>Ctrl</kbd> mouse lock<br>
   <kbd>Right mouse</kbd> drag to turn the camera · <kbd>Wheel</kbd> zoom · <kbd>Click</kbd> attack (aims at your mouse)<br>
-  <kbd>1</kbd> Fists · <kbd>2</kbd> Sword · <kbd>3</kbd> Fruit · <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>F</kbd> skills · <kbd>J</kbd> Aura · <kbd>E</kbd> talk, or Instinct · <kbd>B</kbd> boat · <kbd>/</kbd> chat</div>
+  <kbd>1</kbd> Fists · <kbd>2</kbd> Sword · <kbd>3</kbd> Fruit · <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>F</kbd> skills · <kbd>J</kbd> Aura · <kbd>E</kbd> talk, or Foresight · <kbd>B</kbd> boat · <kbd>/</kbd> chat</div>
   <button class="big" id="play">PLAY</button>
 </div></div>
 <div id="dead"><div class="center"><h1 style="color:#ff4d4d">YOU DIED</h1><p style="font-weight:700">You respawn at the island of your sea. You keep your level, stats, money and fruit.</p><button class="big" id="again">RESPAWN</button></div></div>
@@ -290,31 +290,31 @@ const box = (w, h, d, c, cast = true) => { const m = new THREE.Mesh(new THREE.Bo
 // ================= world: 2 seas =================
 const CELL = 2;
 const SEAS = [
-  { name: "First Sea", cx: 0, sky: 0xcfe8ff, water: 0x1e90ff },
-  { name: "Second Sea", cx: 1600, sky: 0xbccaea, water: 0x1565c0 },
-  { name: "Third Sea", cx: 3200, sky: 0xffd9b8, water: 0x0d6e8a },
+  { name: "Sunny Sea", cx: 0, sky: 0xcfe8ff, water: 0x1e90ff },
+  { name: "Storm Sea", cx: 1600, sky: 0xbccaea, water: 0x1565c0 },
+  { name: "Twilight Sea", cx: 3200, sky: 0xffd9b8, water: 0x0d6e8a },
 ];
 const ISLANDS = [
-  { sea: 0, x: 0, z: 0, r: 24, h: 3, name: "Starter Island", lvl: 1, n: 5, mob: "Bandit", top: "grass", spawn: true, boss: { name: "Bandit Leader", lvl: 6, hp: 450, color: 0x8d6e63 } },
-  { sea: 0, x: 105, z: -35, r: 26, h: 4, name: "Jungle", lvl: 6, n: 6, mob: "Jungle Raider", top: "grass", hill: true, boss: { name: "Gorilla King", lvl: 12, hp: 1300, color: 0x3e2723 } },
-  { sea: 0, x: -95, z: -115, r: 26, h: 3, name: "Desert", lvl: 12, n: 6, mob: "Desert Thief", top: "sand", boss: { name: "Sand Chief", lvl: 18, hp: 2100, color: 0xd7a35a } },
+  { sea: 0, x: 0, z: 0, r: 24, h: 3, name: "Driftwood Isle", lvl: 1, n: 5, mob: "Beach Bandit", top: "grass", spawn: true, boss: { name: "Bandit Leader", lvl: 6, hp: 450, color: 0x8d6e63 } },
+  { sea: 0, x: 105, z: -35, r: 26, h: 4, name: "Parrot Jungle", lvl: 6, n: 6, mob: "Jungle Raider", top: "grass", hill: true, boss: { name: "Chief Thornback", lvl: 12, hp: 1300, color: 0x3e2723 } },
+  { sea: 0, x: -95, z: -115, r: 26, h: 3, name: "Sunscorch Dunes", lvl: 12, n: 6, mob: "Desert Thief", top: "sand", boss: { name: "Sand Chief", lvl: 18, hp: 2100, color: 0xd7a35a } },
   { sea: 0, x: 55, z: -205, r: 28, h: 5, name: "Pirate Fort", lvl: 18, n: 5, mob: "Fort Guard", top: "stone", boss: { name: "Captain Ironjaw", lvl: 25, hp: 3500, color: 0x222222 } },
   { sea: 1, x: 1600, z: 0, r: 24, h: 3, name: "Harbor Town", lvl: 30, n: 4, mob: "Dock Thug", top: "grass", spawn: true, boss: { name: "Dock Boss", lvl: 35, hp: 4200, color: 0x37474f } },
   { sea: 1, x: 1720, z: -60, r: 28, h: 5, name: "Frost Peak", lvl: 35, n: 6, mob: "Ice Raider", top: "snow", hill: true, boss: { name: "Frost Warden", lvl: 42, hp: 6500, color: 0x90caf9 } },
   { sea: 1, x: 1490, z: -150, r: 28, h: 4, name: "Ember Volcano", lvl: 42, n: 6, mob: "Lava Brute", top: "lava", hill: true, boss: { name: "Magma Titan", lvl: 50, hp: 9000, color: 0xbf360c } },
   { sea: 1, x: 1640, z: -250, r: 30, h: 4, name: "Ghost Reef", lvl: 50, n: 5, mob: "Ghost Sailor", top: "ghost", boss: { name: "Admiral Frostbeard", lvl: 60, hp: 12000, color: 0x9fd8ff } },
   // More islands (2026-10-16): two in each sea, levels in between and beyond.
-  { sea: 0, x: -150, z: 40, r: 24, h: 3, name: "Snow Village", lvl: 9, n: 6, mob: "Snow Bandit", top: "snow", hill: true, boss: { name: "Yeti Chief", lvl: 15, hp: 1700, color: 0xeceff1 } },
-  { sea: 0, x: 150, z: -150, r: 26, h: 5, name: "Marine Fortress", lvl: 21, n: 6, mob: "Marine Soldier", top: "stone", boss: { name: "Commodore Steel", lvl: 28, hp: 4200, color: 0x1565c0 } },
+  { sea: 0, x: -150, z: 40, r: 24, h: 3, name: "Frostpine Village", lvl: 9, n: 6, mob: "Frostpine Bandit", top: "snow", hill: true, boss: { name: "Old Frostmane", lvl: 15, hp: 1700, color: 0xeceff1 } },
+  { sea: 0, x: 150, z: -150, r: 26, h: 5, name: "Lighthouse Bastion", lvl: 21, n: 6, mob: "Bastion Guard", top: "stone", boss: { name: "Commodore Steel", lvl: 28, hp: 4200, color: 0x1565c0 } },
   { sea: 1, x: 1500, z: -330, r: 28, h: 5, name: "Sky Ruins", lvl: 60, n: 6, mob: "Ruin Guardian", top: "stone", hill: true, boss: { name: "Storm King", lvl: 70, hp: 16000, color: 0xffd54f } },
   { sea: 1, x: 1760, z: -300, r: 30, h: 4, name: "Dragon Lair", lvl: 72, n: 6, mob: "Dragon Cultist", top: "lava", hill: true, boss: { name: "Elder Dragon", lvl: 85, hp: 26000, color: 0x7b1fa2 } },
-  // Third Sea (Lv. 80+): reached from the Second Sea's Sea Traveler at Lv. 80 after beating the Elder Dragon.
-  { sea: 2, x: 3200, z: 0, r: 26, h: 3, name: "Port Haven", lvl: 80, n: 5, mob: "Port Pirate", top: "sand", spawn: true, boss: { name: "Captain Elephant", lvl: 90, hp: 30000, color: 0x8d6e63 } },
-  { sea: 2, x: 3330, z: -80, r: 32, h: 6, name: "Haunted Castle", lvl: 90, n: 6, mob: "Reborn Skeleton", top: "ghost", hill: true, boss: { name: "Soul Reaper", lvl: 100, hp: 40000, color: 0x4a148c } },
-  { sea: 2, x: 3070, z: -150, r: 32, h: 4, name: "Candy Land", lvl: 100, n: 6, mob: "Cookie Crafter", top: "candy", boss: { name: "Cake Queen", lvl: 110, hp: 52000, color: 0xff80ab } },
-  { sea: 2, x: 3260, z: -260, r: 34, h: 5, name: "Floating Turtle", lvl: 110, n: 6, mob: "Forest Pirate", top: "grass", hill: true, boss: { name: "Turtle Captain", lvl: 120, hp: 65000, color: 0x2e7d32 } },
-  { sea: 2, x: 3420, z: -200, r: 30, h: 5, name: "Hydra Island", lvl: 120, n: 6, mob: "Venom Warrior", top: "lava", hill: true, boss: { name: "Hydra Leader", lvl: 135, hp: 85000, color: 0x6a1b9a } },
-  { sea: 2, x: 3110, z: -340, r: 32, h: 6, name: "Castle on the Sea", lvl: 135, n: 6, mob: "Castle Knight", top: "stone", boss: { name: "Rip Commander", lvl: 150, hp: 120000, color: 0xb71c1c } },
+  // Twilight Sea (Lv. 80+): reached from the Storm Sea's Ferryman at Lv. 80 after beating the Elder Dragon.
+  { sea: 2, x: 3200, z: 0, r: 26, h: 3, name: "Port Haven", lvl: 80, n: 5, mob: "Port Pirate", top: "sand", spawn: true, boss: { name: "Captain Barnacle", lvl: 90, hp: 30000, color: 0x8d6e63 } },
+  { sea: 2, x: 3330, z: -80, r: 32, h: 6, name: "Lantern Keep", lvl: 90, n: 6, mob: "Lantern Wraith", top: "ghost", hill: true, boss: { name: "Lantern Lord", lvl: 100, hp: 40000, color: 0x4a148c } },
+  { sea: 2, x: 3070, z: -150, r: 32, h: 4, name: "Gumdrop Isle", lvl: 100, n: 6, mob: "Gingerbread Guard", top: "candy", boss: { name: "Duchess Marzipan", lvl: 110, hp: 52000, color: 0xff80ab } },
+  { sea: 2, x: 3260, z: -260, r: 34, h: 5, name: "Mossback Atoll", lvl: 110, n: 6, mob: "Moss Pirate", top: "grass", hill: true, boss: { name: "Captain Mossgrin", lvl: 120, hp: 65000, color: 0x2e7d32 } },
+  { sea: 2, x: 3420, z: -200, r: 30, h: 5, name: "Serpent Spire", lvl: 120, n: 6, mob: "Serpent Warrior", top: "lava", hill: true, boss: { name: "Serpent Matriarch", lvl: 135, hp: 85000, color: 0x6a1b9a } },
+  { sea: 2, x: 3110, z: -340, r: 32, h: 6, name: "Tidewall Citadel", lvl: 135, n: 6, mob: "Citadel Knight", top: "stone", boss: { name: "Warlord Kestrel", lvl: 150, hp: 120000, color: 0xb71c1c } },
 ];
 // Islands are big: everything above is spread out and scaled up 2.6 times.
 const BIG = 4;
@@ -351,7 +351,7 @@ const solids = [];
         cells.push([wx, y, wz, col, isl.sea]);
       }
   }
-  // Roblox-style studs on top of every block: a small drawn texture (2 x 2 studs a block),
+  // studs on top of every block: a small drawn texture (2 x 2 studs a block),
   // tinted by each block's own colour.
   const sc = document.createElement("canvas"); sc.width = sc.height = 64; const sx = sc.getContext("2d");
   sx.fillStyle = "#ffffff"; sx.fillRect(0, 0, 64, 64);
@@ -419,7 +419,7 @@ const seaMat = new THREE.MeshPhongMaterial({ color: 0x1e90ff, specular: 0x2a5577
 const ocean = new THREE.Mesh(seaGeo, seaMat); ocean.receiveShadow = true; scene.add(ocean);
 const seaBase = seaGeo.attributes.position.array.slice();
 
-// ================= characters (blocky, like Roblox) =================
+// ================= characters (blocky) =================
 function makeBody(o = {}) {
   const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner);
   const skin = o.skin ?? 0xf5c99a;
@@ -512,60 +512,60 @@ const RAR = { Common: "#b8b8b8", Uncommon: "#4fc3f7", Rare: "#b36bff", Legendary
 const RAR_W = { Common: 40, Uncommon: 28, Rare: 20, Legendary: 9, Mythical: 3 };
 // Each skill: [key, name, cooldown, energy, power, type, extra]
 const FRUITS = {
-  Spin: { rar: "Common", price: 7500, color: 0x9be7ff, css: "#9be7ff", skills: [["Z", "Spin Blade", 3, 15, 30, "proj", { size: 0.8, speed: 45, range: 40, pierce: true }], ["X", "Whirl Dash", 5, 20, 26, "dash", { dist: 18 }], ["C", "Cyclone", 9, 35, 45, "aoe", { r: 9, self: true }]] },
-  Bomb: { rar: "Common", price: 12000, color: 0x5a5a5a, css: "#9a9a9a", skills: [["Z", "Bomb Throw", 3, 15, 40, "proj", { size: 0.7, speed: 32, range: 45, explode: 5 }], ["X", "Self Blast", 6, 25, 55, "aoe", { r: 7, self: true }], ["C", "Bomb Rain", 11, 40, 38, "rain", { n: 6, r: 4 }]] },
-  Rubber: { rar: "Uncommon", price: 75000, color: 0xff5ea8, css: "#ff5ea8", skills: [["Z", "Stretch Pistol", 2, 12, 40, "proj", { size: 0.7, speed: 80, range: 30, skin: true }], ["X", "Gatling Barrage", 7, 30, 12, "barrage", { n: 10, r: 6 }], ["C", "Rocket", 6, 20, 35, "dash", { dist: 26 }]] },
-  Flame: { rar: "Rare", price: 250000, color: 0xff7a1a, css: "#ff7a1a", skills: [["Z", "Fire Fist", 3, 18, 60, "proj", { size: 1.1, speed: 40, range: 50, pierce: true, explode: 4, burn: true }], ["X", "Flame Pillar", 7, 30, 75, "aoe", { r: 6, burn: true }], ["C", "Inferno Ring", 12, 45, 90, "aoe", { r: 13, self: true, burn: true }]] },
-  Frost: { rar: "Rare", price: 350000, color: 0x7fdcff, css: "#7fdcff", skills: [["Z", "Ice Spear", 2.5, 15, 55, "proj", { size: 0.6, speed: 65, range: 55, pierce: true, freeze: 1 }], ["X", "Glacier", 8, 30, 60, "aoe", { r: 8, freeze: 3 }], ["C", "Absolute Zero", 14, 50, 70, "aoe", { r: 15, self: true, freeze: 4 }]] },
-  Light: { rar: "Legendary", price: 650000, color: 0xfff27a, css: "#fff27a", skills: [["Z", "Light Beam", 2, 15, 70, "proj", { size: 0.5, speed: 160, range: 70, pierce: true }], ["X", "Light Speed", 4, 15, 30, "dash", { dist: 40 }], ["C", "Sky Rain", 12, 45, 55, "rain", { n: 9, r: 5 }]] },
-  Quake: { rar: "Mythical", price: 1000000, color: 0xf2f2f2, css: "#f2f2f2", skills: [["Z", "Quake Punch", 3, 20, 85, "proj", { size: 1.4, speed: 50, range: 40, pierce: true, explode: 5 }], ["X", "Tremor", 8, 35, 95, "aoe", { r: 12, self: true }], ["C", "Sea Split", 16, 60, 130, "aoe", { r: 20, self: true }]] },
-  Sand: { rar: "Uncommon", price: 90000, color: 0xe2c275, css: "#e2c275", skills: [["Z", "Sand Blade", 2.5, 14, 42, "proj", { size: 0.9, speed: 55, range: 45, pierce: true }], ["X", "Desert Spike", 7, 28, 60, "aoe", { r: 7, slow: true }], ["C", "Sandstorm", 12, 42, 30, "rain", { n: 10, r: 4 }]] },
-  Magma: { rar: "Rare", price: 420000, color: 0xff3d00, css: "#ff3d00", skills: [["Z", "Magma Fist", 3, 18, 70, "proj", { size: 1.2, speed: 38, range: 45, explode: 6, burn: true }], ["X", "Volcano", 9, 35, 85, "aoe", { r: 9, burn: true }], ["C", "Meteor Shower", 14, 50, 60, "rain", { n: 8, r: 6, burn: true }]] },
-  Dark: { rar: "Legendary", price: 800000, color: 0x4a148c, css: "#7e57c2", skills: [["Z", "Black Hole Shot", 3, 18, 75, "proj", { size: 1.3, speed: 45, range: 50, pierce: true, freeze: 1 }], ["X", "Void Dash", 5, 20, 50, "dash", { dist: 30 }], ["C", "Black Hole", 14, 55, 110, "aoe", { r: 16, self: true, freeze: 2 }]] },
-  Dragon: { rar: "Mythical", price: 1500000, color: 0x00c853, css: "#00e676", skills: [["Z", "Dragon Breath", 2.5, 18, 95, "proj", { size: 1.5, speed: 60, range: 55, pierce: true, burn: true }], ["X", "Dragon Rush", 6, 25, 80, "dash", { dist: 34 }], ["C", "Dragon Storm", 16, 60, 75, "rain", { n: 12, r: 6, burn: true }]] },
+  Whirl: { rar: "Common", price: 8000, color: 0x9be7ff, css: "#9be7ff", skills: [["Z", "Whirl Blade", 3, 15, 30, "proj", { size: 0.8, speed: 45, range: 40, pierce: true }], ["X", "Whirl Dash", 5, 20, 26, "dash", { dist: 18 }], ["C", "Cyclone", 9, 35, 45, "aoe", { r: 9, self: true }]] },
+  Blast: { rar: "Common", price: 13000, color: 0x5a5a5a, css: "#9a9a9a", skills: [["Z", "Blast Throw", 3, 15, 40, "proj", { size: 0.7, speed: 32, range: 45, explode: 5 }], ["X", "Self Blast", 6, 25, 55, "aoe", { r: 7, self: true }], ["C", "Blast Rain", 11, 40, 38, "rain", { n: 6, r: 4 }]] },
+  Bounce: { rar: "Uncommon", price: 80000, color: 0xff5ea8, css: "#ff5ea8", skills: [["Z", "Bounce Punch", 2, 12, 40, "proj", { size: 0.7, speed: 80, range: 30, skin: true }], ["X", "Rapid Jabs", 7, 30, 12, "barrage", { n: 10, r: 6 }], ["C", "Bounce Launch", 6, 20, 35, "dash", { dist: 26 }]] },
+  Ember: { rar: "Rare", price: 260000, color: 0xff7a1a, css: "#ff7a1a", skills: [["Z", "Ember Shot", 3, 18, 60, "proj", { size: 1.1, speed: 40, range: 50, pierce: true, explode: 4, burn: true }], ["X", "Flame Pillar", 7, 30, 75, "aoe", { r: 6, burn: true }], ["C", "Inferno Ring", 12, 45, 90, "aoe", { r: 13, self: true, burn: true }]] },
+  Frost: { rar: "Rare", price: 360000, color: 0x7fdcff, css: "#7fdcff", skills: [["Z", "Ice Spear", 2.5, 15, 55, "proj", { size: 0.6, speed: 65, range: 55, pierce: true, freeze: 1 }], ["X", "Glacier", 8, 30, 60, "aoe", { r: 8, freeze: 3 }], ["C", "Absolute Zero", 14, 50, 70, "aoe", { r: 15, self: true, freeze: 4 }]] },
+  Prism: { rar: "Legendary", price: 680000, color: 0xfff27a, css: "#fff27a", skills: [["Z", "Prism Beam", 2, 15, 70, "proj", { size: 0.5, speed: 160, range: 70, pierce: true }], ["X", "Prism Dash", 4, 15, 30, "dash", { dist: 40 }], ["C", "Sky Rain", 12, 45, 55, "rain", { n: 9, r: 5 }]] },
+  Tremor: { rar: "Mythical", price: 1050000, color: 0xf2f2f2, css: "#f2f2f2", skills: [["Z", "Tremor Punch", 3, 20, 85, "proj", { size: 1.4, speed: 50, range: 40, pierce: true, explode: 5 }], ["X", "Aftershock", 8, 35, 95, "aoe", { r: 12, self: true }], ["C", "Sea Split", 16, 60, 130, "aoe", { r: 20, self: true }]] },
+  Dune: { rar: "Uncommon", price: 95000, color: 0xe2c275, css: "#e2c275", skills: [["Z", "Sand Blade", 2.5, 14, 42, "proj", { size: 0.9, speed: 55, range: 45, pierce: true }], ["X", "Dune Spike", 7, 28, 60, "aoe", { r: 7, slow: true }], ["C", "Sandstorm", 12, 42, 30, "rain", { n: 10, r: 4 }]] },
+  Lava: { rar: "Rare", price: 430000, color: 0xff3d00, css: "#ff3d00", skills: [["Z", "Lava Fist", 3, 18, 70, "proj", { size: 1.2, speed: 38, range: 45, explode: 6, burn: true }], ["X", "Volcano", 9, 35, 85, "aoe", { r: 9, burn: true }], ["C", "Meteor Shower", 14, 50, 60, "rain", { n: 8, r: 6, burn: true }]] },
+  Void: { rar: "Legendary", price: 820000, color: 0x4a148c, css: "#7e57c2", skills: [["Z", "Void Shot", 3, 18, 75, "proj", { size: 1.3, speed: 45, range: 50, pierce: true, freeze: 1 }], ["X", "Void Dash", 5, 20, 50, "dash", { dist: 30 }], ["C", "Void Well", 14, 55, 110, "aoe", { r: 16, self: true, freeze: 2 }]] },
+  Wyrm: { rar: "Mythical", price: 1550000, color: 0x00c853, css: "#00e676", skills: [["Z", "Wyrm Breath", 2.5, 18, 95, "proj", { size: 1.5, speed: 60, range: 55, pierce: true, burn: true }], ["X", "Wyrm Rush", 6, 25, 80, "dash", { dist: 34 }], ["C", "Wyrm Storm", 16, 60, 75, "rain", { n: 12, r: 6, burn: true }]] },
   // More fruits (2026-10-19)
-  Smoke: { rar: "Common", price: 15000, color: 0xcfd8dc, css: "#cfd8dc", skills: [["Z", "Smoke Puff", 3, 14, 35, "proj", { size: 1.2, speed: 40, range: 35 }], ["X", "Smoke Cloud", 7, 22, 40, "aoe", { r: 8, self: true }], ["C", "Smoke Twister", 11, 30, 45, "rain", { n: 6, r: 5 }]] },
-  Diamond: { rar: "Uncommon", price: 110000, color: 0x80deea, css: "#80deea", skills: [["Z", "Diamond Shard", 2.5, 14, 48, "proj", { size: 0.8, speed: 60, range: 45 }], ["X", "Crystal Spikes", 7, 24, 60, "aoe", { r: 7, front: true }], ["C", "Gem Rain", 12, 32, 50, "rain", { n: 8, r: 6 }]] },
-  Rumble: { rar: "Rare", price: 450000, color: 0x40c4ff, css: "#40c4ff", skills: [["Z", "Thunder Bolt", 2, 15, 65, "proj", { size: 0.9, speed: 90, range: 60, explode: 4 }], ["X", "Lightning Dash", 6, 22, 70, "dash", { dist: 26 }], ["C", "Thunder Storm", 13, 38, 70, "rain", { n: 12, r: 8 }]] },
-  Venom: { rar: "Legendary", price: 900000, color: 0x8e24aa, css: "#ab47bc", skills: [["Z", "Poison Shot", 2.5, 16, 70, "proj", { size: 1, speed: 50, range: 45, burn: true }], ["X", "Toxic Pool", 8, 26, 80, "aoe", { r: 9, self: true, burn: true }], ["C", "Venom Hydra", 14, 40, 85, "barrage", { n: 10, r: 6, burn: true }]] },
-  Phoenix: { rar: "Legendary", price: 1100000, color: 0x29b6f6, css: "#ffca28", skills: [["Z", "Blue Flame", 2.5, 16, 72, "proj", { size: 1.1, speed: 60, range: 50, burn: true }], ["X", "Phoenix Dive", 6, 22, 80, "dash", { dist: 30, burn: true }], ["C", "Rebirth Flames", 14, 40, 75, "aoe", { r: 12, self: true, burn: true }]] },
-  Gravity: { rar: "Mythical", price: 1700000, color: 0x5e35b1, css: "#7e57c2", skills: [["Z", "Gravity Push", 3, 18, 85, "aoe", { r: 8, front: true }], ["X", "Meteor Pull", 9, 30, 95, "rain", { n: 10, r: 8 }], ["C", "Black Star", 15, 45, 120, "aoe", { r: 14, self: true }]] },
-  Dough: { rar: "Mythical", price: 2000000, color: 0xf5deb3, css: "#f5deb3", skills: [["Z", "Dough Fist", 2.5, 18, 88, "proj", { size: 1.4, speed: 55, range: 45, explode: 4 }], ["X", "Roller Donut", 6, 24, 90, "dash", { dist: 28 }], ["C", "Mochi Rain", 13, 40, 95, "barrage", { n: 14, r: 7 }]] },
-  Spirit: { rar: "Mythical", price: 2500000, color: 0xb2ebf2, css: "#b2ebf2", skills: [["Z", "Soul Orb", 2.5, 18, 90, "proj", { size: 1.2, speed: 55, range: 55, freeze: 1 }], ["X", "Soul Storm", 9, 30, 95, "aoe", { r: 11, self: true, freeze: 1.5 }], ["C", "Heaven and Hell", 15, 45, 110, "rain", { n: 16, r: 10, burn: true }]] },
-  Leopard: { rar: "Mythical", price: 3000000, color: 0xffb300, css: "#ffb300", skills: [["Z", "Claw Slash", 2, 15, 95, "aoe", { r: 6, front: true }], ["X", "Leopard Pounce", 5, 20, 105, "dash", { dist: 34 }], ["C", "Body Flicker", 12, 38, 115, "barrage", { n: 12, r: 6 }]] },
-  Kitsune: { rar: "Mythical", price: 4000000, color: 0x1e88e5, css: "#42a5f5", skills: [["Z", "Fox Fire", 2, 16, 100, "proj", { size: 1.2, speed: 70, range: 60, burn: true }], ["X", "Nine Tails", 8, 30, 110, "barrage", { n: 9, r: 7, burn: true }], ["C", "Azure Flame Storm", 15, 45, 125, "rain", { n: 20, r: 12, burn: true }]] },
+  Mist: { rar: "Common", price: 16000, color: 0xcfd8dc, css: "#cfd8dc", skills: [["Z", "Mist Puff", 3, 14, 35, "proj", { size: 1.2, speed: 40, range: 35 }], ["X", "Mist Cloud", 7, 22, 40, "aoe", { r: 8, self: true }], ["C", "Mist Twister", 11, 30, 45, "rain", { n: 6, r: 5 }]] },
+  Crystal: { rar: "Uncommon", price: 115000, color: 0x80deea, css: "#80deea", skills: [["Z", "Crystal Shard", 2.5, 14, 48, "proj", { size: 0.8, speed: 60, range: 45 }], ["X", "Crystal Spikes", 7, 24, 60, "aoe", { r: 7, front: true }], ["C", "Gem Rain", 12, 32, 50, "rain", { n: 8, r: 6 }]] },
+  Thunder: { rar: "Rare", price: 470000, color: 0x40c4ff, css: "#40c4ff", skills: [["Z", "Thunder Bolt", 2, 15, 65, "proj", { size: 0.9, speed: 90, range: 60, explode: 4 }], ["X", "Lightning Dash", 6, 22, 70, "dash", { dist: 26 }], ["C", "Thunder Storm", 13, 38, 70, "rain", { n: 12, r: 8 }]] },
+  Toxin: { rar: "Legendary", price: 930000, color: 0x8e24aa, css: "#ab47bc", skills: [["Z", "Poison Shot", 2.5, 16, 70, "proj", { size: 1, speed: 50, range: 45, burn: true }], ["X", "Toxic Pool", 8, 26, 80, "aoe", { r: 9, self: true, burn: true }], ["C", "Toxin Serpent", 14, 40, 85, "barrage", { n: 10, r: 6, burn: true }]] },
+  Sunbird: { rar: "Legendary", price: 1150000, color: 0x29b6f6, css: "#ffca28", skills: [["Z", "Sunfire Bolt", 2.5, 16, 72, "proj", { size: 1.1, speed: 60, range: 50, burn: true }], ["X", "Sunbird Dive", 6, 22, 80, "dash", { dist: 30, burn: true }], ["C", "Rebirth Flames", 14, 40, 75, "aoe", { r: 12, self: true, burn: true }]] },
+  Comet: { rar: "Mythical", price: 1750000, color: 0x5e35b1, css: "#7e57c2", skills: [["Z", "Comet Push", 3, 18, 85, "aoe", { r: 8, front: true }], ["X", "Starfall", 9, 30, 95, "rain", { n: 10, r: 8 }], ["C", "Comet Crash", 15, 45, 120, "aoe", { r: 14, self: true }]] },
+  Taffy: { rar: "Mythical", price: 2050000, color: 0xf5deb3, css: "#f5deb3", skills: [["Z", "Taffy Fist", 2.5, 18, 88, "proj", { size: 1.4, speed: 55, range: 45, explode: 4 }], ["X", "Candy Roll", 6, 24, 90, "dash", { dist: 28 }], ["C", "Taffy Rain", 13, 40, 95, "barrage", { n: 14, r: 7 }]] },
+  Wisp: { rar: "Mythical", price: 2600000, color: 0xb2ebf2, css: "#b2ebf2", skills: [["Z", "Wisp Orb", 2.5, 18, 90, "proj", { size: 1.2, speed: 55, range: 55, freeze: 1 }], ["X", "Wisp Storm", 9, 30, 95, "aoe", { r: 11, self: true, freeze: 1.5 }], ["C", "Sky and Sea", 15, 45, 110, "rain", { n: 16, r: 10, burn: true }]] },
+  Fang: { rar: "Mythical", price: 3100000, color: 0xffb300, css: "#ffb300", skills: [["Z", "Claw Slash", 2, 15, 95, "aoe", { r: 6, front: true }], ["X", "Fang Pounce", 5, 20, 105, "dash", { dist: 34 }], ["C", "Blink Step", 12, 38, 115, "barrage", { n: 12, r: 6 }]] },
+  Foxfire: { rar: "Mythical", price: 4100000, color: 0x1e88e5, css: "#42a5f5", skills: [["Z", "Fox Flare", 2, 16, 100, "proj", { size: 1.2, speed: 70, range: 60, burn: true }], ["X", "Tail Storm", 8, 30, 110, "barrage", { n: 9, r: 7, burn: true }], ["C", "Foxfire Storm", 15, 45, 125, "rain", { n: 20, r: 12, burn: true }]] },
 };
 const FRUIT_NAMES = Object.keys(FRUITS);
 const SWORDS = {
   Katana: { price: 1000, mult: 1, color: 0xdfe6ee, sea: 0 },
   Cutlass: { price: 25000, mult: 1.7, color: 0xc9a85a, sea: 0 },
-  "Dual Katana": { price: 120000, mult: 2.6, color: 0xff4d4d, sea: 0 },
+  "Twin Blades": { price: 120000, mult: 2.6, color: 0xff4d4d, sea: 0 },
   "Frost Blade": { price: 600000, mult: 4, color: 0x7fdcff, sea: 1 },
   "Shadow Edge": { price: 1500000, mult: 5.5, color: 0x6a2bbd, sea: 1 },
   "Ember Blade": { price: 2000000, mult: 6.5, color: 0xff7043, sea: 99 },
   "Tide Blade": { price: 2000000, mult: 6.5, color: 0x4fc3f7, sea: 99 },
   "Storm Blade": { price: 2000000, mult: 6.5, color: 0xfff176, sea: 99 },
-  "True Triple Katana": { price: 0, mult: 12, color: 0xe0e0e0, sea: 99 },
-  "Cursed Dual Katana": { price: 0, mult: 10, color: 0x7b1fa2, sea: 99 },
-  "Tushita": { price: 5000000, mult: 7.5, color: 0xffb300, sea: 2 },
-  "Yama": { price: 8000000, mult: 9, color: 0x880e4f, sea: 2 },
+  "Trinity Edge": { price: 0, mult: 12, color: 0xe0e0e0, sea: 99 },
+  "Hexed Twinblades": { price: 0, mult: 10, color: 0x7b1fa2, sea: 99 },
+  Sunpetal: { price: 5000000, mult: 7.5, color: 0xffb300, sea: 2 },
+  Nightfall: { price: 8000000, mult: 9, color: 0x880e4f, sea: 2 },
 };
 const COMBAT = [["Z", "Heavy Punch", 4, 10, 30, "aoe", { r: 4, front: true }], ["X", "Flying Kick", 6, 15, 26, "dash", { dist: 16 }]];
 const STYLES = {
   Combat: { price: 0, sea: 0, mult: 1, color: 0xffffff, skills: COMBAT },
-  "Black Leg": { price: 150000, sea: 0, mult: 1.3, color: 0xff7043, skills: [["Z", "Party Table Kick", 4, 12, 40, "aoe", { r: 5, self: true, burn: true }], ["X", "Concasse", 7, 18, 55, "dash", { dist: 18 }], ["C", "Diable Jambe", 12, 30, 70, "aoe", { r: 8, self: true, burn: true }]] },
-  Electro: { price: 500000, sea: 0, mult: 1.5, color: 0x40c4ff, skills: [["Z", "Electric Rush", 4, 12, 45, "dash", { dist: 24 }], ["X", "Thunder Clap", 7, 20, 60, "aoe", { r: 7, front: true }], ["C", "Lightning Bolt", 11, 28, 50, "proj", { size: 1, speed: 80, range: 60, explode: 5 }]] },
-  "Water Kung Fu": { price: 750000, sea: 0, mult: 1.6, color: 0x29b6f6, skills: [["Z", "Water Fist", 3, 12, 50, "proj", { size: 1, speed: 50, range: 40 }], ["X", "Shark Tide", 8, 22, 65, "aoe", { r: 9, self: true }], ["C", "Hydro Rain", 13, 32, 55, "rain", { n: 8, r: 6 }]] },
-  "Dragon Claw": { price: 1500000, sea: 1, mult: 1.9, color: 0xe53935, skills: [["Z", "Claw Swipe", 4, 14, 70, "aoe", { r: 6, front: true, burn: true }], ["X", "Dragon Rush", 7, 22, 80, "dash", { dist: 26 }], ["C", "Flame Claw", 12, 34, 75, "rain", { n: 10, r: 7, burn: true }]] },
-  "God Human": { price: 0, sea: 99, secret: true, mult: 3.2, color: 0xe1bee7, skills: [["Z", "Heavenly Punch", 4, 18, 140, "aoe", { r: 9, front: true }], ["X", "Divine Rush", 6, 22, 130, "dash", { dist: 36 }], ["C", "Thousand Fists", 12, 40, 110, "barrage", { n: 18, r: 7 }], ["V", "God's Judgement", 18, 55, 200, "rain", { n: 20, r: 12 }]] },
-  Superhuman: { price: 3000000, sea: 1, mult: 2.3, color: 0xffd23a, skills: [["Z", "Ground Smash", 5, 16, 90, "aoe", { r: 8, self: true }], ["X", "Super Dash", 6, 20, 85, "dash", { dist: 30 }], ["C", "Final Punch", 14, 40, 140, "aoe", { r: 10, front: true }]] },
+  "Ember Kick": { price: 150000, sea: 0, mult: 1.3, color: 0xff7043, skills: [["Z", "Spinning Heel", 4, 12, 40, "aoe", { r: 5, self: true, burn: true }], ["X", "Axe Kick", 7, 18, 55, "dash", { dist: 18 }], ["C", "Blazing Legs", 12, 30, 70, "aoe", { r: 8, self: true, burn: true }]] },
+  "Spark Fist": { price: 500000, sea: 0, mult: 1.5, color: 0x40c4ff, skills: [["Z", "Electric Rush", 4, 12, 45, "dash", { dist: 24 }], ["X", "Thunder Clap", 7, 20, 60, "aoe", { r: 7, front: true }], ["C", "Lightning Bolt", 11, 28, 50, "proj", { size: 1, speed: 80, range: 60, explode: 5 }]] },
+  "Tide Fist": { price: 750000, sea: 0, mult: 1.6, color: 0x29b6f6, skills: [["Z", "Water Fist", 3, 12, 50, "proj", { size: 1, speed: 50, range: 40 }], ["X", "Riptide", 8, 22, 65, "aoe", { r: 9, self: true }], ["C", "Hydro Rain", 13, 32, 55, "rain", { n: 8, r: 6 }]] },
+  "Wyrm Claw": { price: 1500000, sea: 1, mult: 1.9, color: 0xe53935, skills: [["Z", "Claw Swipe", 4, 14, 70, "aoe", { r: 6, front: true, burn: true }], ["X", "Wyrm Rush", 7, 22, 80, "dash", { dist: 26 }], ["C", "Flame Claw", 12, 34, 75, "rain", { n: 10, r: 7, burn: true }]] },
+  "Celestial Fist": { price: 0, sea: 99, secret: true, mult: 3.2, color: 0xe1bee7, skills: [["Z", "Heavenly Punch", 4, 18, 140, "aoe", { r: 9, front: true }], ["X", "Divine Rush", 6, 22, 130, "dash", { dist: 36 }], ["C", "Thousand Fists", 12, 40, 110, "barrage", { n: 18, r: 7 }], ["V", "Celestial Strike", 18, 55, 200, "rain", { n: 20, r: 12 }]] },
+  "Iron Body": { price: 3000000, sea: 1, mult: 2.3, color: 0xffd23a, skills: [["Z", "Ground Smash", 5, 16, 90, "aoe", { r: 8, self: true }], ["X", "Super Dash", 6, 20, 85, "dash", { dist: 30 }], ["C", "Final Punch", 14, 40, 140, "aoe", { r: 10, front: true }]] },
 };
 const myStyle = () => STYLES[S.style] || STYLES.Combat;
 function openStyles() {
   openModal("Fighting Style Teacher", "<p>Learn a fighting style for your fists (1). Each has its own Z, X and C moves.</p>" + Object.entries(STYLES).filter(([n, f]) => (f.secret ? (S.styles || []).includes(n) : f.sea <= S.sea)).map(([n, f]) => {
     const own = n === "Combat" || (S.styles || []).includes(n);
     return `<div class="row"><span class="fr" style="background:#${f.color.toString(16).padStart(6, "0")}"></span><div class="grow"><b>${n}</b><div style="font-size:12px;opacity:.8">Damage x${f.mult} · ${f.skills.map((x) => x[0] + ": " + x[1]).join(" · ")}</div></div>${own ? ((S.style || "Combat") === n ? '<b style="color:#7dff7d">Using</b>' : `<button class="btn" data-use="${n}">Use</button>`) : `<button class="btn blue" data-learn="${n}" ${S.beli < f.price ? "disabled" : ""}>${money(f.price)}</button>`}</div>`;
-  }).join("") + (S.sea === 0 ? '<p style="font-size:12px;opacity:.7">Dragon Claw and Superhuman are taught in the Second Sea.</p>' : ""));
+  }).join("") + (S.sea === 0 ? '<p style="font-size:12px;opacity:.7">Wyrm Claw and Iron Body are taught in the Storm Sea.</p>' : ""));
   $("mb").querySelectorAll("[data-learn]").forEach((b) => (b.onclick = () => { const n = b.dataset.learn; if (S.beli < STYLES[n].price) return; S.beli -= STYLES[n].price; S.styles = [...(S.styles || []), n]; S.style = n; save(); SFX.win(); show(`Learned ${n}!`, 2); drawSkills(); openStyles(); }));
   $("mb").querySelectorAll("[data-use]").forEach((b) => (b.onclick = () => { S.style = b.dataset.use; save(); drawSkills(); openStyles(); }));
 }
@@ -575,67 +575,83 @@ const STATS = [["melee", "Melee", "Fists damage", 0xffffff], ["defense", "Health
 // ================= save =================
 const DEF = { lvl: 1, xp: 0, beli: 250, pts: 0, st: { melee: 0, defense: 0, sword: 0, energy: 0, fruit: 0 }, fruit: null, inv: [], swords: [], sword: null, sea: 0, freeSpin: true, seaUnlocked: false, bosses: {}, quest: null, pvp: false, pvpOffUntil: 0, pvpSeen: false, crew: 0 };
 let S = DEF;
-try { const s = JSON.parse(localStorage.getItem("fruitseas-save") || "null"); if (s && s.lvl) S = { ...DEF, ...s, st: { ...DEF.st, ...s.st } }; } catch { /* no storage */ }
+// Names changed on 2026-12-22, so every name in Fruit Seas is its own: saves and other players from before still work.
+const NEW_NAMES = {"Spin":"Whirl","Bomb":"Blast","Rubber":"Bounce","Flame":"Ember","Light":"Prism","Quake":"Tremor","Sand":"Dune","Magma":"Lava","Dark":"Void","Dragon":"Wyrm","Smoke":"Mist","Diamond":"Crystal","Rumble":"Thunder","Venom":"Toxin","Phoenix":"Sunbird","Gravity":"Comet","Dough":"Taffy","Spirit":"Wisp","Leopard":"Fang","Kitsune":"Foxfire","Dual Katana":"Twin Blades","True Triple Katana":"Trinity Edge","Cursed Dual Katana":"Hexed Twinblades","Tushita":"Sunpetal","Yama":"Nightfall","Black Leg":"Ember Kick","Electro":"Spark Fist","Water Kung Fu":"Tide Fist","Dragon Claw":"Wyrm Claw","God Human":"Celestial Fist","Superhuman":"Iron Body","Shark":"Tidefolk","Angel":"Skyborn","Rabbit":"Swiftfoot","Cyborg":"Clockwork","Ghoul":"Nightkin","Swan Ship":"Moonsail Clipper","Beast Hunter":"Wavecutter","Starter Island":"Driftwood Isle","Jungle":"Parrot Jungle","Desert":"Sunscorch Dunes","Snow Village":"Frostpine Village","Marine Fortress":"Lighthouse Bastion","Haunted Castle":"Lantern Keep","Candy Land":"Gumdrop Isle","Floating Turtle":"Mossback Atoll","Hydra Island":"Serpent Spire","Castle on the Sea":"Tidewall Citadel","Bandit":"Beach Bandit","Snow Bandit":"Frostpine Bandit","Marine Soldier":"Bastion Guard","Reborn Skeleton":"Lantern Wraith","Cookie Crafter":"Gingerbread Guard","Forest Pirate":"Moss Pirate","Venom Warrior":"Serpent Warrior","Castle Knight":"Citadel Knight","Gorilla King":"Chief Thornback","Yeti Chief":"Old Frostmane","Captain Elephant":"Captain Barnacle","Soul Reaper":"Lantern Lord","Cake Queen":"Duchess Marzipan","Turtle Captain":"Captain Mossgrin","Hydra Leader":"Serpent Matriarch","Rip Commander":"Warlord Kestrel","Marine":"Navy"};
+const nn = (x) => (typeof x === "string" && Object.prototype.hasOwnProperty.call(NEW_NAMES, x) ? NEW_NAMES[x] : x);
+function renameSave(s) {
+  for (const k of ["fruit", "sword", "style", "race", "boatType", "home", "side"]) if (typeof s[k] === "string") s[k] = nn(s[k]);
+  for (const k of ["inv", "perm", "awakened", "swords", "styles", "boats"]) if (Array.isArray(s[k])) s[k] = s[k].map(nn);
+  if (s.bosses && typeof s.bosses === "object") { const b = {}; for (const [k, v] of Object.entries(s.bosses)) b[nn(k)] = v; s.bosses = b; }
+  for (const f of ["mastery", "mxp"]) if (s[f] && typeof s[f] === "object") {
+    const o = {}; for (const [k, v] of Object.entries(s[f])) { const i = k.indexOf(":"), nk = i > 0 ? k.slice(0, i + 1) + nn(k.slice(i + 1)) : k; o[nk] = Math.max(+o[nk] || 0, +v || 0); } s[f] = o;
+  }
+  if (s.quest && typeof s.quest === "object") for (const k of ["isl", "mob"]) if (typeof s.quest[k] === "string") s.quest[k] = nn(s.quest[k]);
+  if (s.gift && Array.isArray(s.gift.swords)) s.gift.swords = s.gift.swords.map(nn);
+  return s;
+}
+try { const s = JSON.parse(localStorage.getItem("fruitseas-save") || "null"); if (s && s.lvl) S = { ...DEF, ...renameSave(s), st: { ...DEF.st, ...s.st } }; } catch { /* no storage */ }
 const save = () => { try { localStorage.setItem("fruitseas-save", JSON.stringify(S)); } catch { /* ignore */ } };
 setInterval(() => { if (started) save(); }, 500); // saved on this device every half second (to your account every 15 seconds)
 setInterval(save, 5000);
 
 // ================= player =================
 // Races (rolled the first time you play; a secret Race Reroller can change it). Each race has a
-// perk; awakening it (V2, V3, V4, all secrets) makes it stronger, and V4 adds a T transformation.
+// perk; awakening it (Tier 2, 3 and 4, all secrets) makes it stronger, and Tier 4 adds a T transformation.
 const RACES = {
   Human: { color: 0xffffff, perk: "+8% damage" },
-  Shark: { color: 0x26c6da, perk: "Swim fast (from V2 you can swim even with a fruit)" },
-  Angel: { color: 0xfff59d, perk: "One extra air jump" },
-  Rabbit: { color: 0xffcc80, perk: "Run 15% faster" },
-  Cyborg: { color: 0x90a4ae, perk: "+25% energy" },
-  Ghoul: { color: 0x7e57c2, perk: "Heal a little when you defeat an enemy" },
+  Tidefolk: { color: 0x26c6da, perk: "Swim fast (from Tier 2 you can swim even with a fruit)" },
+  Skyborn: { color: 0xfff59d, perk: "One extra air jump" },
+  Swiftfoot: { color: 0xffcc80, perk: "Run 15% faster" },
+  Clockwork: { color: 0x90a4ae, perk: "+25% energy" },
+  Nightkin: { color: 0x7e57c2, perk: "Heal a little when you defeat an enemy" },
 };
 if (!S.race || !RACES[S.race]) { S.race = Object.keys(RACES)[Math.floor(Math.random() * 6)]; S.raceV = 1; }
 const raceV = () => S.raceV || 1;
 const raceBoost = () => 1 + (raceV() - 1) * 0.06 + (typeof P !== "undefined" && P.raceAwake ? 0.4 : 0);
 const maxHp = () => Math.round((100 + (S.lvl - 1) * 8 + S.st.defense * 20) * (1 + (raceV() - 1) * 0.05));
-const maxEn = () => Math.round((100 + Math.min(S.lvl - 1, 5000) * 4 + S.st.energy * 15) * (S.race === "Cyborg" ? 1.25 : 1));
+const maxEn = () => Math.round((100 + Math.min(S.lvl - 1, 5000) * 4 + S.st.energy * 15) * (S.race === "Clockwork" ? 1.25 : 1));
 const xpNeed = () => Math.floor(60 + S.lvl * 45 + S.lvl * S.lvl * 2);
 const mult = (stat) => (1 + S.st[stat] * 0.05 + (S.lvl - 1) * 0.02) * (P.buso ? 1.15 : 1) * (S.race === "Human" ? 1.08 : 1) * raceBoost() * (stat === "fruit" && (S.awakened || []).includes(S.fruit) ? 1.25 : 1);
 // ---- Aura (saved as S.haki): J = Aura (arms turn black, +15% damage, uses a little energy);
-// E = Observation (Ken: for 6 seconds you dodge half of all hits; 25 s cooldown) ----
+// E = Foresight (for 6 seconds you dodge half of all hits; 25 s cooldown) ----
 // Aura is bought once from the Aura Teacher (both spawn islands): $1,500,000.
 const HAKI_PRICE = 1500000;
 const KEN_PRICE = 5000000, KEN2_PRICE = 15000000;
 function openHaki() {
   const row = (name, about, have, id, price) => `<div class="row"><div class="grow"><b>${name}</b><div style="font-size:12px;opacity:.85">${about}</div></div>${have ? '<b style="color:#7dff7d">Learned</b>' : `<button class="btn blue" id="${id}" ${S.beli < price ? "disabled" : ""}>${money(price)}</button>`}</div>`;
-  openModal("Aura Teacher", "<p>Learn Aura and Instinct, like the strongest pirates.</p>" +
-    row("Aura (J)", "Arms turn black: +15% damage. Uses a little energy.", S.haki, "hakib", HAKI_PRICE) +
-    row("Instinct (E)", "The screen darkens and you see everyone's names on your island. You dodge hits until your dodges run out, then wait 90 seconds to use it again.", S.instinct, "kenb", KEN_PRICE) +
-    (S.instinct ? row("Instinct V2", "Twice the dodges and no waiting when they run out, but every third hit still gets through.", S.instinct2, "ken2b", KEN2_PRICE) : ""));
+  openModal("Aura Teacher", "<p>Learn Aura and Foresight, like the strongest pirates.</p>" +
+    row("Aura (J)", "Your arms glow gold: +15% damage. Uses a little energy.", S.haki, "hakib", HAKI_PRICE) +
+    row("Foresight (E)", "The edges of your screen glow and you see everyone's names on your island. You dodge hits until your dodges run out, then wait 90 seconds to use it again.", S.instinct, "kenb", KEN_PRICE) +
+    (S.instinct ? row("Foresight II", "Twice the dodges and no waiting when they run out, but every third hit still gets through.", S.instinct2, "ken2b", KEN2_PRICE) : ""));
   const b = $("hakib"); if (b) b.onclick = () => { if (S.beli < HAKI_PRICE) return; S.beli -= HAKI_PRICE; S.haki = true; save(); SFX.win(); show("Aura learned! Press J", 3); openHaki(); };
-  const k2 = $("ken2b"); if (k2) k2.onclick = () => { if (S.beli < KEN2_PRICE) return; S.beli -= KEN2_PRICE; S.instinct2 = true; save(); SFX.win(); show("Instinct V2 learned!", 3); openHaki(); };
-  const k = $("kenb"); if (k) k.onclick = () => { if (S.beli < KEN_PRICE) return; S.beli -= KEN_PRICE; S.instinct = true; save(); SFX.win(); show("Instinct learned! Press E", 3); openHaki(); };
+  const k2 = $("ken2b"); if (k2) k2.onclick = () => { if (S.beli < KEN2_PRICE) return; S.beli -= KEN2_PRICE; S.instinct2 = true; save(); SFX.win(); show("Foresight II learned!", 3); openHaki(); };
+  const k = $("kenb"); if (k) k.onclick = () => { if (S.beli < KEN_PRICE) return; S.beli -= KEN_PRICE; S.instinct = true; save(); SFX.win(); show("Foresight learned! Press E", 3); openHaki(); };
 }
 const needHaki = () => { if (S.haki) return false; show("Learn Aura from the Aura Teacher first ($1,500,000)", 1.5); return true; };
 function toggleBuso() {
   if (!P.buso && needHaki()) return; P.buso = !P.buso; show(P.buso ? "Aura ON (+15% damage)" : "Aura OFF", 1); SFX.skill(); paintBuso(); }
-function paintBuso() { for (const m of [].concat(P.body.arms || [])) if (m && m.traverse) m.traverse((c) => { if (c.material) { c.userData.base ??= c.material; c.material = P.buso ? mat(0x111111) : c.userData.base; } }); }
-// Instinct (Observation): E turns it on or off. While on, the screen darkens, you see the names of
+let auraMat = null;
+const AURA_MAT = () => auraMat || (auraMat = new THREE.MeshStandardMaterial({ color: 0xffd54f, emissive: 0xffa000, emissiveIntensity: 0.9, roughness: 0.35, metalness: 0.1 }));
+function paintBuso() { for (const m of [].concat(P.body.arms || [])) if (m && m.traverse) m.traverse((c) => { if (c.material) { c.userData.base ??= c.material; c.material = P.buso ? AURA_MAT() : c.userData.base; } }); }
+// Foresight: E turns it on or off. While on, the screen edges glow, you see the names of
 // enemies, bosses and players on your island from far away, and you dodge every hit until your dodges
 // run out (more with level). Running out turns it off for 90 seconds.
 const kenMax = () => (4 + Math.floor(S.lvl / 25)) * (S.instinct2 ? 2 : 1);
 function setKen(on) {
   P.ken = on; $("kenfx").style.opacity = on ? 1 : 0;
-  // Instinct: the world goes grey and dark, everyone else glows white
+  // Foresight: the edges of the screen glow teal, and enemies on your island glow teal
  $("kenTxt").style.display = on ? "block" : "none"; drawKen();
 }
-function drawKen() { $("kenTxt").textContent = `Instinct${S.instinct2 ? " V2" : ""} · ${P.kenLeft} dodge${P.kenLeft === 1 ? "" : "s"} left`; }
+function drawKen() { $("kenTxt").textContent = `Foresight${S.instinct2 ? " II" : ""} · ${P.kenLeft} dodge${P.kenLeft === 1 ? "" : "s"} left`; }
 function useKen() {
-  if (!S.instinct) return show("Learn Instinct from the Aura Teacher first ($5,000,000)", 1.5);
+  if (!S.instinct) return show("Learn Foresight from the Aura Teacher first ($5,000,000)", 1.5);
   if (P.ken) { setKen(false); return; }
-  if ((P.kenCd || 0) > T) return show(`Instinct is tired: ${Math.ceil(P.kenCd - T)}s`, 1);
+  if ((P.kenCd || 0) > T) return show(`Foresight is tired: ${Math.ceil(P.kenCd - T)}s`, 1);
   P.kenLeft = kenMax(); SFX.skill(); ring(P.pos, 0xffffff, 8, 0.5); setKen(true);
 }
 function kenDodge() {
   P.kenLeft--; floatText(P.pos, "Dodge!", "#ffffff"); SFX.dash?.(); P.hurtT = 0.35; drawKen();
-  if (P.kenLeft <= 0) { setKen(false); if (!S.instinct2) { P.kenCd = T + 90; show("Out of dodges! Instinct turned off (90s)", 2.5); } else show("Out of dodges! Press E to use Instinct again", 2); }
+  if (P.kenLeft <= 0) { setKen(false); if (!S.instinct2) { P.kenCd = T + 90; show("Out of dodges! Foresight turned off (90s)", 2.5); } else show("Out of dodges! Press E to use Foresight again", 2); }
 }
 function toggleShiftLock() {
   shiftLock = !shiftLock; if (shiftLock) cvs.requestPointerLock?.(); else document.exitPointerLock?.();
@@ -644,7 +660,7 @@ function toggleShiftLock() {
 // The player wears their Nebulux avatar (Avatar on the Games page) when there is one.
 const AV = (window.nebulux && window.nebulux.avatar) || null;
 const hex = (c, d) => (/^#[0-9a-f]{6}$/i.test(String(c || "")) ? parseInt(String(c).slice(1), 16) : d);
-const myLook = AV ? { shirt: hex(AV.shirt, 0xd62828), pants: hex(AV.pants, 0x2a4a8a), skin: hex(AV.skin, 0xf5c99a), hat: AV.hat === "none" ? null : AV.hat, hatColor: hex(AV.hatColor, undefined), face: AV.face, design: AV.design, legs: AV.legs, back: AV.back } : { shirt: 0xd62828, pants: 0x2a4a8a, hat: "straw", face: "smile" };
+const myLook = AV ? { shirt: hex(AV.shirt, 0xd62828), pants: hex(AV.pants, 0x2a4a8a), skin: hex(AV.skin, 0xf5c99a), hat: AV.hat === "none" ? null : AV.hat, hatColor: hex(AV.hatColor, undefined), face: AV.face, design: AV.design, legs: AV.legs, back: AV.back } : { shirt: 0x00897b, pants: 0x4e342e, hat: "bandana", hatColor: 0xf9a825, face: "smile" }; // the look for players without their own avatar
 const P = { body: makeBody(myLook), pos: V(), vel: V(), hp: 100, en: 100, onGround: false, jumps: 0, swing: 0, atkCd: 0, combo: 0, dashCd: 0, hurtT: 0, tool: 1, cds: {}, boat: null, faceYaw: 0, drownT: 0, lavaT: 0 };
 scene.add(P.body.g);
 // Your Nebulux AI username over your head (Nebulux Games passes it in; "You" elsewhere).
@@ -660,7 +676,7 @@ function spawnPoint() {
   return V(isl.x, groundAt(isl.x, isl.z + dz) + 0.1, isl.z + dz);
 }
 P.pos.copy(spawnPoint()); P.hp = maxHp(); P.en = maxEn();
-if (location.search.includes("nxtest")) window.__fs = { P, startRaid: () => startRaid(), get raid() { return raid; }, get mo() { return modalOpen; }, get dd() { return dead; }, get st() { return started; }, get keys() { return keys; }, get sailing() { return sailing(); }, sk: (t) => { try { return skillsFor(t).list.map((x) => x[0] + " " + x[1]).join(", "); } catch (e) { return "ERR " + e.message; } }, get S() { return S; }, groundAt, seaKingEvent: () => seaKingEvent(), spawnBeast: () => spawnBeast(P.pos), summonAlly: () => summonAlly(), get beast() { return beast; }, get ally() { return ally; }, spawnWildFruit: () => spawnWildFruit(), get wildFruits() { return wildFruits; }, get iceTiles() { return iceTiles; }, get enemies() { return enemies; }, get allies() { return allies; }, get remotes() { return remotes; }, get NET() { return NET; } }; // automated tests only
+if (location.search.includes("nxtest")) window.__fs = { P, startRaid: () => startRaid(), get raid() { return raid; }, get mo() { return modalOpen; }, get dd() { return dead; }, get st() { return started; }, get keys() { return keys; }, get sailing() { return sailing(); }, sk: (t) => { try { return skillsFor(t).list.map((x) => x[0] + " " + x[1]).join(", "); } catch (e) { return "ERR " + e.message; } }, get S() { return S; }, groundAt, seaKingEvent: () => seaKingEvent(), spawnBeast: () => spawnBeast(P.pos), summonAlly: () => summonAlly(), get beast() { return beast; }, get ally() { return ally; }, spawnWildFruit: () => spawnWildFruit(), get wildFruits() { return wildFruits; }, get iceTiles() { return iceTiles; }, get enemies() { return enemies; }, get allies() { return allies; }, get remotes() { return remotes; }, get NET() { return NET; }, names: () => ({ FRUITS, SWORDS, STYLES, RACES, BOATS, ISLANDS, SEAS }), renameSave, ui: { openGacha, openHaki, openStats, openInventory, closeModal, toggleBuso, useKen, setKen } }; // automated tests only
 
 // ---------- leaderboards (on Nebulux AI the game gets window.nebulux.score / .top) ----------
 const NX = window.nebulux && window.nebulux.top ? window.nebulux : null;
@@ -699,10 +715,10 @@ function makeBoard(title, show, color = "#ffd54f") {
 function loadBoard(b, name) { if (NX) NX.top(name).then((l) => b.draw(l)); }
 function sendScore(name, score, ...boards) { if (NX && Number.isFinite(score)) NX.score(name, score).then((l) => { for (const b of boards) b.draw(l); }); }
 // ================= NPCs =================
-// Sky Jump Master (both spawn islands): $1,500,000 for 10 extra air jumps (12 in all), forever.
+// Cloud Step Teacher (both spawn islands): $1,500,000 for 10 extra air jumps (12 in all), forever.
 const SKY_PRICE = 1500000;
 function openSkyJumps() {
-  openModal("Sky Jump Master", S.skyJumps ? "<p>You already have <b>12 jumps</b>! Press Space again and again in the air.</p>"
+  openModal("Cloud Step Teacher", S.skyJumps ? "<p>You already have <b>12 jumps</b>! Press Space again and again in the air.</p>"
     : `<p>Learn Sky Walk: <b>10 extra jumps</b> in the air (12 in all), forever.</p><div style="text-align:center"><button class="btn blue" id="skyb" ${S.beli < SKY_PRICE ? "disabled" : ""}>Learn for ${money(SKY_PRICE)}</button></div>`);
   const b = $("skyb"); if (b) b.onclick = () => { if (S.beli < SKY_PRICE) return; S.beli -= SKY_PRICE; S.skyJumps = true; save(); SFX.win(); show("Sky Walk learned! 12 jumps", 3); openSkyJumps(); };
 }
@@ -716,24 +732,24 @@ function addNpc(isl, ox, oz, name, color, open, opts = {}) {
   npcs.push({ b, l, x, z, name, open }); solids.push({ x, z, r: 1.2 });
 }
 for (const isl of ISLANDS.filter((i) => i.spawn)) {
-  addNpc(isl, -6, -6, "Fruit Dealer", 0x2e7d32, openShop, { hat: "bandana", hatColor: 0x1b5e20 });
-  addNpc(isl, 0, -9, "Fruit Gacha", 0x6a1b9a, openGacha, { hat: "tricorn" });
-  addNpc(isl, 6, -6, "Sword Dealer", 0x455a64, openSwords, { hat: "helmet" });
-  addNpc(isl, 9, 4, "Sea Traveler", 0x0d47a1, openTravel, { hat: "tricorn" });
+  addNpc(isl, -6, -6, "Fruit Stand", 0x2e7d32, openShop, { hat: "bandana", hatColor: 0x1b5e20 });
+  addNpc(isl, 0, -9, "Fruit Wheel", 0x6a1b9a, openGacha, { hat: "tricorn" });
+  addNpc(isl, 6, -6, "Blacksmith", 0x455a64, openSwords, { hat: "helmet" });
+  addNpc(isl, 9, 4, "Ferryman", 0x0d47a1, openTravel, { hat: "tricorn" });
   addNpc(isl, -4, 10, "Fighting Style Teacher", 0xff7043, () => openStyles(), { hat: "bandana", hatColor: 0xbf360c });
-  addNpc(isl, -12, -2, "Pirate Recruiter", 0x212121, () => chooseSide(false), { hat: "tricorn" });
-  addNpc(isl, -12, 8, "Marine Recruiter", 0xeceff1, () => chooseSide(false), { hat: "helmet", hatColor: 0x1565c0 });
+  addNpc(isl, -12, -2, "Pirate Captain", 0x212121, () => chooseSide(false), { hat: "tricorn" });
+  addNpc(isl, -12, 8, "Navy Captain", 0xeceff1, () => chooseSide(false), { hat: "helmet", hatColor: 0x1565c0 });
   addNpc(isl, 12, -4, "Aura Teacher", 0x37474f, () => openHaki(), { hat: "headphones" });
-  addNpc(isl, isl.r - 12, 0, "Boat Dealer", 0x1565c0, () => openBoats(), { hat: "tricorn", exact: true }); // on the shore, by the water
+  addNpc(isl, isl.r - 12, 0, "Shipwright", 0x1565c0, () => openBoats(), { hat: "tricorn", exact: true }); // on the shore, by the water
   { const dx = isl.x + isl.r - 6, dz = isl.z; for (let k = 0; k < 4; k++) { const plank = box(3, 0.4, 2.2, 0x8d6e63); plank.position.set(dx + k * 2.4, 1.2, dz); scene.add(plank); } } // a little dock
-  addNpc(isl, 4, 10, "Sky Jump Master", 0x90caf9, openSkyJumps, { hat: "halo" });
+  addNpc(isl, 4, 10, "Cloud Step Teacher", 0x90caf9, openSkyJumps, { hat: "halo" });
   addNpc(isl, -9, 4, "Crew Recruiter", 0x6d4c41, openCrew, { hat: "bandana", hatColor: 0x3e2723 });
 }
 buildCafe(ISLANDS.find((i) => i.name === "Harbor Town"));
-for (const n of ["Harbor Town", "Port Haven"]) { const isl = ISLANDS.find((i) => i.name === n); if (isl) addNpc(isl, -isl.r * 0.45, -isl.r * 0.35, "Raid Lab", 0x6a1b9a, () => openRaidLab(), { hat: "wizard", exact: true }); }
+for (const n of ["Harbor Town", "Port Haven"]) { const isl = ISLANDS.find((i) => i.name === n); if (isl) addNpc(isl, -isl.r * 0.45, -isl.r * 0.35, "Rift Gate", 0x6a1b9a, () => openRaidLab(), { hat: "wizard", exact: true }); }
 for (const isl of ISLANDS) { const f = new THREE.Mesh(new THREE.RingGeometry(isl.r + 8, isl.r + 15, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false })); f.rotation.x = -Math.PI / 2; f.position.set(isl.x, 0.05, isl.z); f.userData.sea = isl.sea; scene.add(f); foams.push(f); }
-// A huge stone castle on Castle on the Sea (Third Sea): outer walls with battlements, four round-ish
-// towers with red roofs, a gate, and a tall keep in the middle where the Rip Commander waits.
+// A huge stone castle on Tidewall Citadel (Twilight Sea): outer walls with battlements, four round-ish
+// towers with red roofs, a gate, and a tall keep in the middle where the Warlord Kestrel waits.
 (function buildCastle(isl) {
   if (!isl) return;
   const cx = isl.x, cz = isl.z, y = groundAt(cx, cz), g = new THREE.Group(); g.position.set(cx, y, cz);
@@ -760,17 +776,17 @@ for (const isl of ISLANDS) { const f = new THREE.Mesh(new THREE.RingGeometry(isl
   for (let t = -R; t <= R; t += 2) { solids.push({ x: cx + t, z: cz + R, r: 1.6 }, { x: cx - R, z: cz + t, r: 1.6 }, { x: cx + R, z: cz + t, r: 1.6 }); if (Math.abs(t) > 7) solids.push({ x: cx + t, z: cz - R, r: 1.6 }); }
   for (let x = -15; x <= 15; x += 2.5) for (let z = -7; z <= 19; z += 2.5) if (Math.abs(x) > 13 || (z < -5 && Math.abs(x) > 4) || z > 17) solids.push({ x: cx + x, z: cz + z, r: 1.4 });
   for (const [tx, tz] of [[-R, -R], [R, -R], [-R, R], [R, R]]) solids.push({ x: cx + tx, z: cz + tz, r: 6 });
-})(ISLANDS.find((i) => i.name === "Castle on the Sea"));
+})(ISLANDS.find((i) => i.name === "Tidewall Citadel"));
 {
   const at = (name) => ISLANDS.find((i) => i.name === name);
   const hide = (isl, fx, fz, name, color, open, hat) => isl && addNpc(isl, isl.r * fx, isl.r * fz, name, color, open, { hat, secret: true, exact: true });
-  hide(at("Snow Village"), -0.7, -0.55, "Mysterious Scientist", 0x00897b, openRacer, "wizard");
-  hide(at("Haunted Castle"), 0.62, 0.6, "Awakening Expert", 0x6a1b9a, openAwakener, "wizard");
-  hide(at("Floating Turtle"), -0.66, 0.58, "Sword Master", 0x37474f, openSwordMaster, "helmet");
-  hide(at("Floating Turtle"), 0.7, -0.5, "Ancient Monk", 0xffb300, openMonk, "halo");
+  hide(at("Frostpine Village"), -0.7, -0.55, "Bloodline Keeper", 0x00897b, openRacer, "wizard");
+  hide(at("Lantern Keep"), 0.62, 0.6, "Fruit Sage", 0x6a1b9a, openAwakener, "wizard");
+  hide(at("Mossback Atoll"), -0.66, 0.58, "Sword Master", 0x37474f, openSwordMaster, "helmet");
+  hide(at("Mossback Atoll"), 0.7, -0.5, "Mountain Hermit", 0xffb300, openMonk, "halo");
 }
-// The Legendary Sword Dealer moves to a random island (any sea) every 15 minutes.
-const legendNpc = (() => { addNpc(ISLANDS[0], 0, 0, "Legendary Sword Dealer", 0xd4af37, openLegendDealer, { hat: "crown", secret: true, exact: true }); return npcs[npcs.length - 1]; })();
+// The Wandering Smith moves to a random island (any sea) every 15 minutes.
+const legendNpc = (() => { addNpc(ISLANDS[0], 0, 0, "Wandering Smith", 0xd4af37, openLegendDealer, { hat: "crown", secret: true, exact: true }); return npcs[npcs.length - 1]; })();
 function moveLegend() {
   const k = Math.floor(Date.now() / (15 * 60000)), isl = ISLANDS[(k * 7) % ISLANDS.length], a = (k * 2.39) % 6.28, d = isl.r * 0.5;
   const x = isl.x + Math.cos(a) * d, z = isl.z + Math.sin(a) * d; legendNpc.x = x; legendNpc.z = z; legendNpc.b.g.position.set(x, groundAt(x, z), z); legendNpc.l.position.set(x, groundAt(x, z) + 5.6, z); // his ??? tag moves with him
@@ -786,7 +802,7 @@ for (const isl of ISLANDS) {
     S.home = isl.name; save(); SFX.win(); ring(P.pos, 0x7dff7d, 6, 0.6); show(`Home point set: ${isl.name}`, 2.5);
   }, { hat: "cap", hatColor: 0x2e7d32, exact: true });
 }
-// The leaderboard of top levels stands next to the Sea Traveler on both spawn islands.
+// The leaderboard of top levels stands next to the Ferryman on both spawn islands.
 const lvlBoards = ISLANDS.filter((i) => i.spawn).map((isl) => {
   const b = makeBoard("Top levels", (v) => `Lv. ${v}`); const x = isl.x + 40, z = isl.z - 1;
   b.g.position.set(x, groundAt(x, z), z); b.g.rotation.y = Math.atan2(-14, 1); b.g.scale.setScalar(1.3); scene.add(b.g);
@@ -798,7 +814,7 @@ const moneyBoards = ISLANDS.filter((i) => i.spawn).map((isl) => {
   solids.push({ x, z, r: 2 }); loadBoard(b, "money"); return b;
 });
 const bountyBoards = ISLANDS.filter((i) => i.spawn).map((isl) => {
-  const b = makeBoard("Top bounty / honor", (v) => money(v).slice(1), "#ff8a65"); const x = isl.x + 40, z = isl.z - 5 - 11;
+  const b = makeBoard("Top bounty / merit", (v) => money(v).slice(1), "#ff8a65"); const x = isl.x + 40, z = isl.z - 5 - 11;
   b.g.position.set(x, groundAt(x, z), z); b.g.rotation.y = Math.atan2(-14, 11); b.g.scale.setScalar(1.3); scene.add(b.g);
   solids.push({ x, z, r: 2 }); loadBoard(b, "bounty"); return b;
 });
@@ -807,25 +823,25 @@ let sentMoney = 0, sentBounty = 0;
 setInterval(() => {
   if (!started) return;
   if (S.beli > sentMoney * 1.05 + 1000) { sentMoney = S.beli; sendScore("money", Math.floor(S.beli), ...moneyBoards); }
-  const bh = Math.floor(S.side === "Marine" ? S.honor || 0 : S.bounty || 0);
+  const bh = Math.floor(S.side === "Navy" ? S.honor || 0 : S.bounty || 0);
   if (bh > sentBounty) { sentBounty = bh; sendScore("bounty", bh, ...bountyBoards); }
 }, 180000);
-// Pirates earn bounty, Marines earn honor (chosen when you start; switch at a recruiter).
+// Pirates earn bounty, Navy sailors earn merit (chosen when you start; switch at a captain).
 function addFame(n, why) {
   n = Math.round(n); if (!S.side || n <= 0) return;
-  if (S.side === "Marine") S.honor = (S.honor || 0) + n; else S.bounty = (S.bounty || 0) + n;
-  floatText(P.pos, `+${n.toLocaleString()} ${S.side === "Marine" ? "honor" : "bounty"}`, S.side === "Marine" ? "#90caf9" : "#ff8a65");
+  if (S.side === "Navy") S.honor = (S.honor || 0) + n; else S.bounty = (S.bounty || 0) + n;
+  floatText(P.pos, `+${n.toLocaleString()} ${S.side === "Navy" ? "merit" : "bounty"}`, S.side === "Navy" ? "#90caf9" : "#ff8a65");
   drawSide();
 }
 function drawSide() {
   const el = $("faction"); if (!el || !S.side) return;
-  el.textContent = S.side === "Marine" ? `Marine · Honor ${(S.honor || 0).toLocaleString()}` : `Pirate · Bounty ${(S.bounty || 0).toLocaleString()}`; el.textContent += ` · ${S.race} V${raceV()}`;
+  el.textContent = S.side === "Navy" ? `Navy · Merit ${(S.honor || 0).toLocaleString()}` : `Pirate · Bounty ${(S.bounty || 0).toLocaleString()}`; el.textContent += ` · ${S.race} Tier ${raceV()}`;
   el.style.color = "#fff";
 }
 function chooseSide(first) {
-  openModal(first ? "Choose your side" : "Recruiter", `<p>${first ? "Are you a Pirate or a Marine?" : "Switch sides? (You keep your bounty and honor.)"}</p>
+  openModal(first ? "Choose your side" : "Captain", `<p>${first ? "Will you sail with the Pirates or the Navy?" : "Switch sides? (You keep your bounty and merit.)"}</p>
     <div class="row"><div class="grow"><b>Pirate</b><div style="font-size:12px;opacity:.85">Earn <b>bounty</b> by defeating bosses and other players.</div></div><button class="btn" data-side="Pirate">${S.side === "Pirate" ? "You're a Pirate" : "Be a Pirate"}</button></div>
-    <div class="row"><div class="grow"><b>Marine</b><div style="font-size:12px;opacity:.85">Earn <b>honor</b> by defeating bosses, bandit pirates and other players.</div></div><button class="btn blue" data-side="Marine">${S.side === "Marine" ? "You're a Marine" : "Be a Marine"}</button></div>`);
+    <div class="row"><div class="grow"><b>Navy</b><div style="font-size:12px;opacity:.85">Earn <b>merit</b> by defeating bosses, bandit pirates and other players.</div></div><button class="btn blue" data-side="Navy">${S.side === "Navy" ? "You're a Navy" : "Be a Navy"}</button></div>`);
   $("mb").querySelectorAll("[data-side]").forEach((b) => (b.onclick = () => { S.side = b.dataset.side; save(); drawSide(); closeModal(); show(`You're a ${S.side} now!`, 2.5); }));
 }
 let sentLvl = 0;
@@ -856,7 +872,7 @@ function openQuest(isl) {
     <div style="text-align:center;margin-top:10px"><button class="btn" id="qa">Accept quest</button></div>`);
   $("qa").onclick = () => { S.quest = offer; save(); closeModal(); show(`Quest: defeat ${offer.need} ${offer.mob}s`, 2.5); };
 }
-// a gacha machine next to the gacha NPC
+// a Fruit Wheel machine next to the Fruit Wheel NPC
 for (const isl of ISLANDS.filter((i) => i.spawn)) {
   const g = new THREE.Group(); const x = isl.x + 3, z = isl.z - 10; g.position.set(x, groundAt(x, z), z);
   g.add(box(2.4, 3.6, 2, 0x8e24aa).translateY(1.8)); const glass = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.6, 0.2), new THREE.MeshLambertMaterial({ color: 0xaee9ff, transparent: true, opacity: 0.6 })); glass.position.set(0, 2.6, 1); g.add(glass);
@@ -886,8 +902,8 @@ function respawnLater(e, ms) {
   if (e.slot) deadSlots.set(e.slot, Date.now() + ms);
   setTimeout(() => { if (e.slot && enemies.some((x) => x.slot === e.slot)) return; spawnEnemy(e.isl, e.boss, sl); }, ms);
 }
-// Endless seas: after the Third Sea come Sea 4, 5, 6 and on forever. They use the Third Sea's islands,
-// with everything 60 levels stronger each time (S.deep = how far past the Third Sea you are).
+// Endless seas: after the Twilight Sea come Sea 4, 5, 6 and on forever. They use the Twilight Sea's islands,
+// with everything 60 levels stronger each time (S.deep = how far past the Twilight Sea you are).
 const deepNow = () => (S.sea === 2 ? S.deep || 0 : 0);
 const seaTitle = () => (S.sea === 2 && deepNow() ? `Sea ${3 + deepNow()}` : SEAS[S.sea].name);
 function spawnEnemy(isl, boss, slot) {
@@ -917,7 +933,7 @@ function spawnEnemy(isl, boss, slot) {
 // it's on, most of them hunt you and you can fight them for a bounty; while it's off, nobody can
 // hurt anybody. Dying turns PvP off for 20 minutes (then it comes back on by itself), and you can
 // switch it on or off with the PvP button (not while you were hit in the last 10 seconds).
-const BOT_NAMES = ["xXSeaWolfXx", "LuffyFan2012", "CaptainNoodle", "Zoro_Main", "BlueBeard99", "PirateKing777", "SaltyTom", "Mira_Waves", "NoobSailor", "DarkTide", "Coral_Queen", "Ace_Flame_", "KrakenKid", "Sir_Splash", "GoldenHook", "Nami_Stormy"];
+const BOT_NAMES = ["xXSeaWolfXx", "AnchorFan2012", "CaptainNoodle", "Blade_Main", "BlueBeard99", "CoralKing777", "SaltyTom", "Mira_Waves", "NoobSailor", "DarkTide", "Coral_Queen", "Torch_Flame_", "KrakenKid", "Sir_Splash", "GoldenHook", "Gale_Stormy"];
 const pvpOn = () => S.lvl >= 5 && S.pvp;
 function pvpLabel() {
   const el = $("pvpTxt"); if (!el) return;
@@ -950,10 +966,10 @@ function spawnRival(sea) {
 }
 for (const sea of [0, 1]) for (let i = 0; i < 4; i++) spawnRival(sea);
 
-// World event: every 8 minutes a Sea King appears on a random island of your sea, around your
+// World event: every 8 minutes a Abyss Eel appears on a random island of your sea, around your
 // level. Beat it for a big reward; it sinks back into the sea after 5 minutes.
 let seaKing = null;
-// Online, one player (the "host": the lowest id in the sea) rolls the Sea King and wild fruits and
+// Online, one player (the "host": the lowest id in the sea) rolls the Abyss Eel and wild fruits and
 // tells everyone, so all players see the same ones.
 const isHost = () => typeof NET === "undefined" || !NET.ok || !NET.you || [NET.you, ...remotes.keys()].sort()[0] === NET.you;
 function seaKingEvent(forcedIsl) {
@@ -962,12 +978,12 @@ function seaKingEvent(forcedIsl) {
   const isls = ISLANDS.filter((i) => i.sea === S.sea && !i.spawn); if (!isls.length) return;
   const isl = forcedIsl != null && ISLANDS[forcedIsl] ? ISLANDS[forcedIsl] : pick(isls), lvl = Math.max(10, S.lvl + 5);
   if (forcedIsl == null && typeof netOn === "function" && netOn()) netSend({ t: "fx", k: "seaking", i: ISLANDS.indexOf(isl) });
-  const boss = { name: "Sea King", lvl, hp: Math.round(2500 + lvl * lvl * 3), color: 0x00695c, event: true };
+  const boss = { name: "Abyss Eel", lvl, hp: Math.round(2500 + lvl * lvl * 3), color: 0x00695c, event: true };
   const before = enemies.length; spawnEnemy(isl, boss); seaKing = enemies[before];
   if (seaKing) { seaKing.event = true; seaKing.slot = "sk"; }
-  SFX.boom(); show(`A SEA KING appeared at ${isl.name}!
+  SFX.boom(); show(`A ABYSS EEL appeared at ${isl.name}!
 Beat it for a huge reward (5 minutes)`, 5);
-  setTimeout(() => { if (seaKing && seaKing.hp > 0) { scene.remove(seaKing.b.g, seaKing.bar, seaKing.label); enemies.splice(enemies.indexOf(seaKing), 1); show("The Sea King sank back into the sea", 3); } seaKing = null; }, 5 * 60000);
+  setTimeout(() => { if (seaKing && seaKing.hp > 0) { scene.remove(seaKing.b.g, seaKing.bar, seaKing.label); enemies.splice(enemies.indexOf(seaKing), 1); show("The Abyss Eel sank back into the sea", 3); } seaKing = null; }, 5 * 60000);
 }
 setInterval(seaKingEvent, 8 * 60000);
 
@@ -1018,7 +1034,7 @@ Open Fruits to eat it`, 3.5);
 }
 setInterval(spawnWildFruit, 10 * 60000);
 
-// ================= sea beasts =================
+// ================= sea monsters =================
 // A giant serpent of the sea. It rises if you stay in one spot out at sea for over a minute; at
 // Lv. 50 you can summon one to fight (it attacks you with water blasts); at Lv. 100 you summon a
 // friendly one that fights for you for 5 minutes. Summoning has an 8-minute cooldown.
@@ -1048,15 +1064,15 @@ let beast = null, ally = null;
 function spawnBeast(nearPos, why, exact, pickTier) {
   if (beast && (!enemies.includes(beast) || beast.hp <= 0)) beast = null; // a leftover from an earlier beast
   if (beast && !ownerMax()) return; // the owner can have several at once
-  // Beasts grow with their level: Sea Beast (to Lv. 500), then Leviathan, Destroyer (Lv. 100,000+) and
-  // Sea God (Lv. 1,000,000,000, the highest). Leviathans start at Lv. 300 and gain 50 for each one you beat.
+  // Beasts grow with their level: Sea Monster (to Lv. 500), then Kraken, Destroyer (Lv. 100,000+) and
+  // Sea God (Lv. 1,000,000,000, the highest). Krakens start at Lv. 300 and gain 50 for each one you beat.
   let levi = S.sea === 2 || S.lvl + 5 >= 500, lvl = levi ? Math.min(1e9, 300 + 50 * (S.leviKills || 0)) : Math.min(500, Math.max(40, S.lvl + 5));
   // a kind chosen at the Fight button
   if (pickTier === "beast") { levi = false; lvl = Math.min(500, Math.max(40, S.lvl + 5)); }
   if (pickTier === "levi") { levi = true; lvl = Math.max(500, Math.min(99999, 300 + 50 * (S.leviKills || 0))); }
   if (pickTier === "destroyer") { levi = true; lvl = Math.max(100000, Math.min(999999999, 300 + 50 * (S.leviKills || 0))); }
   if (pickTier === "god") { levi = true; lvl = 1e9; }
-  const tier = lvl >= 1e9 ? "SEA GOD" : lvl >= 100000 ? "DESTROYER" : levi ? "LEVIATHAN" : "Sea Beast";
+  const tier = lvl >= 1e9 ? "SEA GOD" : lvl >= 100000 ? "DESTROYER" : levi ? "KRAKEN" : "Sea Monster";
   const body = makeBeastBody(tier === "SEA GOD" ? 0xffc400 : tier === "DESTROYER" ? 0x212121 : levi ? 0x7b1010 : 0x1e5aa8);
   body.g.scale.setScalar(lvl >= 1e9 ? 34 : 0.6 + Math.log10(lvl) * 0.55); // bigger the higher its level; a Sea God fills the sky
   if (lvl >= 1e9) { // the Sea God: white wings and a golden halo
@@ -1073,9 +1089,9 @@ function spawnBeast(nearPos, why, exact, pickTier) {
   // Easier than before: low-level beasts keep about a third of their old health; the higher the level,
   // the less is taken away (a Sea God keeps all of it).
   const mhp = Math.round((6000 + lvl * lvl * 4) / Math.max(1, 3 - Math.log10(lvl) / 4.5));
-  beast = { levi, god: lvl >= 1e9, beast: true, event: true, b: { g: body.g, segs: body.segs }, pos, home: pos.clone(), isl: ISLANDS.find((i) => i.sea === S.sea), boss: { name: "Sea Beast" }, name: "Sea Beast", lvl, hp: mhp, maxHp: mhp, bar, label, atkCd: 3, t: 0, kb: V(), freeze: 0, burn: 0, aggro: 0, swing: 0, until: T + 240 };
+  beast = { levi, god: lvl >= 1e9, beast: true, event: true, b: { g: body.g, segs: body.segs }, pos, home: pos.clone(), isl: ISLANDS.find((i) => i.sea === S.sea), boss: { name: "Sea Monster" }, name: "Sea Monster", lvl, hp: mhp, maxHp: mhp, bar, label, atkCd: 3, t: 0, kb: V(), freeze: 0, burn: 0, aggro: 0, swing: 0, until: T + 240 };
   enemies.push(beast);
-  SFX.boom(); shake = Math.max(shake, 0.5); show(why || "A SEA BEAST rises from the deep!", 4);
+  SFX.boom(); shake = Math.max(shake, 0.5); show(why || "A SEA MONSTER rises from the deep!", 4);
 }
 // ================= the Sea God =================
 // When anyone summons a Sea God, everyone online (every sea) is taken to one huge God Island to fight it
@@ -1106,7 +1122,7 @@ function enterGod(by) {
 function leaveGod(won) {
   if (!P.inGod) return;
   P.inGod = false; if (beast && beast.god) removeBeast(beast);
-  if (won) { addFrags(1000); S.beli += 50000000; save(); show("THE SEA GOD HAS FALLEN!\n+1,000 Fragments and $50,000,000", 5); } else show("The Sea God returned to the heavens", 3);
+  if (won) { addFrags(1000); S.beli += 50000000; save(); show("THE SEA GOD HAS FALLEN!\n+1,000 Shards and $50,000,000", 5); } else show("The Sea God returned to the heavens", 3);
   const b = P.godBack; P.pos.copy(b ? b.pos : spawnPoint()); P.vel.set(0, 0, 0);
   netSwitchSea();
 }
@@ -1119,7 +1135,7 @@ function summonGod() {
 }
 // The Fight button: choose which kind of beast to summon (by level; the owner can pick any).
 function openBeastPicker() {
-  const any = ownerMax(), kinds = [["beast", "Sea Beast", "Up to Lv. 500", 50], ["levi", "Leviathan", "Lv. 500+", 500], ["destroyer", "Destroyer", "Lv. 100,000+", 100000], ["god", "SEA GOD", "Lv. 1,000,000,000 · everyone online fights it on God Island · once every 30 min", 1e9]];
+  const any = ownerMax(), kinds = [["beast", "Sea Monster", "Up to Lv. 500", 50], ["levi", "Kraken", "Lv. 500+", 500], ["destroyer", "Destroyer", "Lv. 100,000+", 100000], ["god", "SEA GOD", "Lv. 1,000,000,000 · everyone online fights it on God Island · once every 30 min", 1e9]];
   openModal("Summon a beast", kinds.map(([id, name, about, need]) => `<div class="row"><div class="grow"><b>${name}</b><div style="font-size:12px;opacity:.85">${about}${!any && S.lvl < need ? ` · needs Lv. ${need.toLocaleString()}` : ""}</div></div><button class="btn blue" data-bk="${id}" ${any || S.lvl >= need ? "" : "disabled"}>Summon</button></div>`).join(""));
   $("mb").querySelectorAll("[data-bk]").forEach((b) => (b.onclick = () => {
     closeModal(); const id = b.dataset.bk;
@@ -1130,7 +1146,7 @@ function openBeastPicker() {
 }
 function updateBeast(e, dt) {
   e.t += dt; e.atkCd -= dt;
-  if (!e.god && (T > e.until || e.pos.distanceTo(P.pos) > 260)) { removeBeast(e, "The Sea Beast dived back into the deep"); return; }
+  if (!e.god && (T > e.until || e.pos.distanceTo(P.pos) > 260)) { removeBeast(e, "The Sea Monster dived back into the deep"); return; }
   if (e.god) {
     // Its body is far out at sea and huge, so its "hit spot" stays just in front of you: every attack you
     // throw on God Island can reach it.
@@ -1185,13 +1201,13 @@ function removeBeast(e, msg) {
 function summonAlly() {
   const body = makeBeastBody(0x1565c0);
   body.g.position.copy(P.pos); scene.add(body.g);
-  const label = makeLabel("Your Sea Beast", "#7fd1ff", 768); label.scale.set(10, 1.6, 1); scene.add(label);
+  const label = makeLabel("Your Sea Monster", "#7fd1ff", 768); label.scale.set(10, 1.6, 1); scene.add(label);
   ally = { b: body, pos: P.pos.clone(), t: 0, cd: 1, until: T + 300 };
-  ally.label = label; SFX.win(); show("Your Sea Beast will fight for you for 5 minutes!", 3);
+  ally.label = label; SFX.win(); show("Your Sea Monster will fight for you for 5 minutes!", 3);
 }
 function updateAlly(dt) {
   const a = ally; a.t += dt; a.cd -= dt;
-  if (T > a.until) { scene.remove(a.b.g, a.label); ally = null; show("Your Sea Beast went back to the deep", 2.5); return; }
+  if (T > a.until) { scene.remove(a.b.g, a.label); ally = null; show("Your Sea Monster went back to the deep", 2.5); return; }
   // off to your side (behind you is where the camera is)
   const want = P.pos.clone().add(V(Math.sin(P.faceYaw + 1.7) * 16, 0, Math.cos(P.faceYaw + 1.7) * 16));
   a.pos.lerp(want, 1 - Math.exp(-2 * dt));
@@ -1212,20 +1228,20 @@ function beastTick(dt) {
   if (atSea && !beast) {
     if (!camp.pos || camp.pos.distanceTo(P.pos) > 45) camp = { pos: P.pos.clone(), t: 0 };
     camp.t += dt;
-    if (camp.t > 75) { camp.t = 0; spawnBeast(P.pos, "You stayed too long...\nA SEA BEAST rises from the deep!"); }
+    if (camp.t > 75) { camp.t = 0; spawnBeast(P.pos, "You stayed too long...\nA SEA MONSTER rises from the deep!"); }
   } else camp.t = 0;
   if (ally) updateAlly(dt);
   const btn = $("bBeast"); if (!btn) return;
   btn.style.display = S.lvl >= 50 ? "" : "none";
   const wait = 0; // no recharge for the beast you fight
   $("beastTxt").textContent = wait ? `${wait}m` : "Fight";
-  // Lv. 100: a second button, a Sea Beast that fights for you (its own 1-minute recharge)
+  // Lv. 100: a second button, a Sea Monster that fights for you (its own 1-minute recharge)
   $("bAlly").style.display = S.lvl >= 100 ? "" : "none";
   for (const id of ["bLevi", "bDest", "bGod"]) $(id).style.display = ownerMax() ? "" : "none";
   const aw = Math.max(0, Math.ceil(((S.allyAt || 0) + 60000 - Date.now()) / 1000));
   $("allyTxt").textContent = ally ? "Active" : aw ? `${aw}s` : "Ally";
 }
-// Leviathans, Destroyers and Sea Gods: only the owner summons them, whenever and as many as they like.
+// Krakens, Destroyers and Sea Gods: only the owner summons them, whenever and as many as they like.
 for (const [id, kind] of [["bLevi", "levi"], ["bDest", "destroyer"], ["bGod", "god"]]) $(id).onclick = () => {
   if (!started || dead || !ownerMax()) return;
   if (kind === "god") return summonGod();
@@ -1238,7 +1254,7 @@ $("bAlly").onclick = () => {
 };
 $("bBeast").onclick = () => {
   if (!started || dead || S.lvl < 50) return;
-  if (beast) return show("A beast is already here!", 2); spawnBeast(P.pos, "You blew the horn... a SEA BEAST answers!", false, "beast");
+  if (beast) return show("A beast is already here!", 2); spawnBeast(P.pos, "You blew the horn... a SEA MONSTER answers!", false, "beast");
 };
 
 // Crew: up to 2 crewmates you hire at the Crew Recruiter. They follow you and fight enemies near you.
@@ -1253,8 +1269,8 @@ function addAlly() {
 // ---- real-player crews: invite someone in your sea; once they accept, the money and XP either
 // of you earns from enemies and quests goes to both of you, even in different seas. Up to 3. ----
 const crewMates = () => (S.crewMates = (S.crewMates || []).slice(0, 3));
-const bothMarines = (e) => S.side === "Marine" && e && e.side === "Marine";
-const marineMates = () => (S.side === "Marine" && typeof remotes !== "undefined" ? [...remotes.values()].filter((r) => r.side === "Marine" && r.name).map((r) => r.name) : []);
+const bothMarines = (e) => S.side === "Navy" && e && e.side === "Navy";
+const marineMates = () => (S.side === "Navy" && typeof remotes !== "undefined" ? [...remotes.values()].filter((r) => r.side === "Navy" && r.name).map((r) => r.name) : []);
 const allMates = () => [...new Set([...crewMates(), ...marineMates()])];
 let crewPending = { xp: 0, cash: 0 };
 function crewSend(name, m) { if (typeof NET !== "undefined" && NET.ok) netSend({ t: "crew", toName: name, ...m }); }
@@ -1298,11 +1314,11 @@ function crewAsk(who) {
   const t = setTimeout(() => { d.remove(); }, 30000);
   document.body.appendChild(d); document.exitPointerLock?.();
 }
-// ---- Fruit trading (the Fruit Trader in the Café, Second Sea): offer a fruit from your bag to a
+// ---- Fruit trading (the Fruit Trader in the Harbor Market, Storm Sea): offer a fruit from your bag to a
 // player in your sea; they pick one of theirs to give back (or take it as a gift). ----
 function openTrade() {
   const others = typeof remotes !== "undefined" ? [...remotes.entries()].map(([id, r]) => ({ id, n: r.name })).filter((o) => o.n) : [];
-  if (!S.inv.length) return openModal("Fruit Trader", "<p>Your Fruits bag is empty. Get a fruit first (Fruit Dealer, gacha or chests), then trade it here.</p>");
+  if (!S.inv.length) return openModal("Fruit Trader", "<p>Your Fruits bag is empty. Get a fruit first (Fruit Stand, Fruit Wheel or chests), then trade it here.</p>");
   if (!others.length) return openModal("Fruit Trader", "<p>Nobody else is in this sea right now. Trades are with real players in your sea.</p>");
   openModal("Fruit Trader", `<p>Offer a fruit from your bag. The other player picks one of theirs to give back (or takes it as a gift).</p>
     <label style="font-weight:800">Your fruit <select id="tf" style="font:inherit;margin-left:6px">${[...new Set(S.inv)].map((n) => `<option>${n}</option>`).join("")}</select></label>
@@ -1314,7 +1330,7 @@ function openTrade() {
   }));
 }
 function tradeAsk(who, m) {
-  const n = String(m.n || ""); if (!FRUITS[n]) return;
+  const n = nn(String(m.n || "")); if (!FRUITS[n]) return;
   const d = document.createElement("div");
   d.style.cssText = "position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;background:#1b2330;color:#fff;border:3px solid #7dff7d;border-radius:10px;padding:14px 18px;font-weight:800;text-align:center;box-shadow:0 6px 0 #0006";
   const mine = [...new Set(S.inv)];
@@ -1332,11 +1348,12 @@ function tradeAsk(who, m) {
   document.body.appendChild(d); document.exitPointerLock?.();
 }
 function tradeDone(who, m) {
-  const n = String(m.n || ""); const i = S.inv.indexOf(n); if (i < 0) return;
+  if (m.give) m.give = nn(String(m.give));
+  const n = nn(String(m.n || "")); const i = S.inv.indexOf(n); if (i < 0) return;
   S.inv.splice(i, 1); if (m.give && FRUITS[m.give]) S.inv.push(m.give); save(); SFX.win();
   show(m.give ? `Trade done! You got a ${m.give} Fruit from ${who}` : `${who} took your ${n} Fruit as a gift`, 3);
 }
-// ---- The Café (Second Sea, Harbor Town): an open building with tables, home of the Fruit Trader ----
+// ---- The Harbor Market (Storm Sea, Harbor Town): an open building with tables, home of the Fruit Trader ----
 function buildCafe(isl) {
   // A big walled café: front door, windows, a long counter with stools,
   // tables everywhere, an upstairs balcony and a big sign on the roof.
@@ -1378,9 +1395,9 @@ function buildCafe(isl) {
   for (let x = -W / 2; x <= W / 2; x += 1.5) { solids.push({ x: cx + x, z: cz + D / 2, r: 1 }); if (Math.abs(x) > 4) solids.push({ x: cx + x, z: cz - D / 2, r: 1 }); }
   for (let z = -D / 2; z <= D / 2; z += 1.5) for (const sx of [-1, 1]) solids.push({ x: cx + sx * W / 2, z: cz + z, r: 1 });
   for (let x = -11; x <= 11; x += 1.5) solids.push({ x: cx + x, z: cz + D / 2 - 5, r: 1.1 });
-  const sign = makeLabel('CAFÉ', '#ffd23a', 512); sign.scale.set(16, 4, 1); sign.position.set(cx, y + H + 7, cz); scene.add(sign);
+  const sign = makeLabel('MARKET', '#ffd23a', 512); sign.scale.set(16, 4, 1); sign.position.set(cx, y + H + 7, cz); scene.add(sign);
   addNpc(isl, OX - 6, OZ + D / 2 - 8, 'Fruit Trader', 0x7cb342, openTrade, { hat: 'tophat', exact: true });
-  addNpc(isl, OX + 6, OZ + D / 2 - 8, 'Café Manager', 0x4e342e, () => openModal('Café Manager', '<p>Welcome to the Café! Trade fruits with other players at the Fruit Trader. Crews, boats, Aura and fighting styles are sold around Harbor Town.</p>'), { hat: 'cap', exact: true });
+  addNpc(isl, OX + 6, OZ + D / 2 - 8, 'Market Keeper', 0x4e342e, () => openModal('Market Keeper', '<p>Welcome to the Harbor Market! Trade fruits with other players at the Fruit Trader. Crews, boats, Aura and fighting styles are sold around Harbor Town.</p>'), { hat: 'cap', exact: true });
 }
 function openCrew() {
   const full = S.crew >= 2;
@@ -1476,7 +1493,7 @@ function hurtEnemy(e, dmg, from, fxo = {}) {
   if (e.hp <= 0) return;
   if (e.remote) {
     if (allMates().includes(e.name)) { if (T - (P.pvpNote || -9) > 3) { P.pvpNote = T; show(`${e.name} is in your crew`, 1.5); } return; }
-    if (bothMarines(e)) { if (T - (P.pvpNote || -9) > 3) { P.pvpNote = T; show("Marines can't attack other Marines", 1.5); } return; }
+    if (bothMarines(e)) { if (T - (P.pvpNote || -9) > 3) { P.pvpNote = T; show("Navy sailors can't attack other Navy sailors", 1.5); } return; }
     if (!pvpOn() || !e.pvp || (islandAt(e.pos.x, e.pos.z) || {}).spawn) { if (T - (P.pvpNote || -9) > 3) { P.pvpNote = T; show(!pvpOn() ? "Turn PvP on to fight other players" : !e.pvp ? `${e.name} has PvP off` : "Spawn islands are safe zones", 1.5); } return; }
     dmg = Math.round(dmg * rnd(0.9, 1.1)); SFX.hit(); dmgText(e.pos, dmg, "#ff4d4d"); addCombo(dmg);
     netSend({ t: "hitP", to: e.id, dmg });
@@ -1526,11 +1543,11 @@ function gotWorld(m) {
   for (const [sl, f, x, z] of Array.isArray(m.hurt) ? m.hurt.slice(0, 300) : []) sharedHit({ s: sl, f, x, z, from: m.from });
   if (m.sk && !seaKing) { seaKingEvent(+m.sk.i); if (seaKing) seaKing.hp = Math.max(1, Math.round(seaKing.maxHp * (+m.sk.f || 1))); }
   for (const [n, x, z, id, i] of Array.isArray(m.wild) ? m.wild.slice(0, 20) : []) placeFruit(String(n), +x, +z, String(id), "", ISLANDS[+i]);
-  if (m.beast && !beast) { spawnBeast(V(+m.beast.x || 0, 0, +m.beast.z || 0), "A Sea Beast is out here!", true); if (beast) beast.hp = Math.max(1, Math.round(beast.maxHp * (+m.beast.f || 1))); }
+  if (m.beast && !beast) { spawnBeast(V(+m.beast.x || 0, 0, +m.beast.z || 0), "A Sea Monster is out here!", true); if (beast) beast.hp = Math.max(1, Math.round(beast.maxHp * (+m.beast.f || 1))); }
 }
 function removeShared(m) {
-  if (m.s === "beast") { if (beast) { cubes(beast.pos.clone().setY(8), 0x40c4ff, 20); removeBeast(beast, "The Sea Beast was defeated!"); } return; }
-  if (m.s === "sk") { if (seaKing) { cubes(seaKing.pos.clone().setY(seaKing.pos.y + 2), 0xffd23a, 16); scene.remove(seaKing.b.g, seaKing.bar, seaKing.label); enemies.splice(enemies.indexOf(seaKing), 1); seaKing = null; show("The Sea King was defeated!", 3); } return; }
+  if (m.s === "beast") { if (beast) { cubes(beast.pos.clone().setY(8), 0x40c4ff, 20); removeBeast(beast, "The Sea Monster was defeated!"); } return; }
+  if (m.s === "sk") { if (seaKing) { cubes(seaKing.pos.clone().setY(seaKing.pos.y + 2), 0xffd23a, 16); scene.remove(seaKing.b.g, seaKing.bar, seaKing.label); enemies.splice(enemies.indexOf(seaKing), 1); seaKing = null; show("The Abyss Eel was defeated!", 3); } return; }
   if (m.s) { const e = enemies.find((x) => x.slot === m.s); if (e) { cubes(e.pos.clone().setY(e.pos.y + 2), 0xffd23a, 10); scene.remove(e.b.g, e.bar, e.label); enemies.splice(enemies.indexOf(e), 1); respawnLater(e, e.boss ? 90000 : 12000); } return; }
   const isl = ISLANDS[m.i]; if (!isl) return;
   let best = null, bd = 25;
@@ -1542,17 +1559,17 @@ function removeShared(m) {
 }
 function killEnemy(e) {
   shareKill(e);
-  if (e.beast) { addFrags(e.levi ? 300 : 100); if (e.levi) { S.leviKills = (S.leviKills || 0) + 1; show(`LEVIATHAN DEFEATED! The next one is Lv. ${300 + 50 * S.leviKills}`, 4); } const loot = e.lvl * 9000; S.beli += loot; gainXp(e.lvl * 300); if (Math.random() < 0.5) S.inv.push(pick(FRUIT_NAMES)); beast = null; scene.remove(e.b.g, e.bar, e.label); enemies.splice(enemies.indexOf(e), 1); save(); SFX.win(); show(`You defeated the SEA BEAST!\n+${money(loot)} and lots of XP`, 5); return; }
-  if (e.event) { S.seaKings = (S.seaKings || 0) + 1; addFrags(50); const big = e.lvl * 6000; S.beli += big; S.freeSpin = true; seaKing = null; show(`You beat the Sea King!
-+${money(big)} and a FREE gacha spin`, 5); }
-  if (e.cursed) { addFrags(200); if (!S.swords.includes("Cursed Dual Katana")) { S.swords.push("Cursed Dual Katana"); setTimeout(() => show("You got the CURSED DUAL KATANA!", 4), 1200); } }
+  if (e.beast) { addFrags(e.levi ? 300 : 100); if (e.levi) { S.leviKills = (S.leviKills || 0) + 1; show(`KRAKEN DEFEATED! The next one is Lv. ${300 + 50 * S.leviKills}`, 4); } const loot = e.lvl * 9000; S.beli += loot; gainXp(e.lvl * 300); if (Math.random() < 0.5) S.inv.push(pick(FRUIT_NAMES)); beast = null; scene.remove(e.b.g, e.bar, e.label); enemies.splice(enemies.indexOf(e), 1); save(); SFX.win(); show(`You defeated the SEA MONSTER!\n+${money(loot)} and lots of XP`, 5); return; }
+  if (e.event) { S.seaKings = (S.seaKings || 0) + 1; addFrags(50); const big = e.lvl * 6000; S.beli += big; S.freeSpin = true; seaKing = null; show(`You beat the Abyss Eel!
++${money(big)} and a FREE Fruit Wheel spin`, 5); }
+  if (e.cursed) { addFrags(200); if (!S.swords.includes("Hexed Twinblades")) { S.swords.push("Hexed Twinblades"); setTimeout(() => show("You got the HEXED TWINBLADES!", 4), 1200); } }
   if (e.boss) addFame(e.lvl * 40);
-  if (e.rival) addFame(e.lvl * (S.side === "Marine" ? 30 : 15));
+  if (e.rival) addFame(e.lvl * (S.side === "Navy" ? 30 : 15));
   if (e.rival) { const bounty = e.lvl * 400; S.beli += bounty; floatText(e.pos, `Bounty +${money(bounty)}`, "#ffb74d"); setTimeout(() => spawnRival(e.isl.sea), 45000); }
   scene.remove(e.b.g, e.bar, e.label); cubes(e.pos.clone().setY(e.pos.y + 2), 0xffd23a, 16);
   const xp = e.boss ? e.lvl * 120 : Math.round(20 + e.lvl * 12), cash = e.boss ? e.lvl * 2500 : Math.round(rnd(30, 60) * e.lvl);
   gainXp(xp); S.beli += cash; if (!e.rival) shareGain(xp, cash);
-  if (S.race === "Ghoul") P.hp = Math.min(maxHp(), P.hp + maxHp() * 0.06);
+  if (S.race === "Nightkin") P.hp = Math.min(maxHp(), P.hp + maxHp() * 0.06);
   if (P.tool >= 1) { addMastery(P.tool, Math.max(1, Math.round(e.lvl / 2)) * (e.boss ? 5 : 1)); drawSkills(); } floatText(e.pos, `+${xp} XP`, "#ffd23a"); floatText(e.pos, `+${money(cash)}`, "#7dff7d");
   const q = S.quest;
   if (q && !e.boss && e.name === q.mob) {
@@ -1563,8 +1580,8 @@ Level up! Lv. ${S.lvl}` : ""}`, 3.5); ring(P.pos, 0xffd23a, 8, 0.8); }
   }
   if (e.boss) {
     S.bosses[e.name] = true;
-    if (e.name === "Rip Commander" && S.sea === 2 && (S.deepBeat || 0) < deepNow() + 1) { S.deepBeat = deepNow() + 1; setTimeout(() => show(`The way to Sea ${4 + deepNow()} is open! Talk to the Sea Traveler.`, 5), 1500); }
-    if (e.name === "Captain Ironjaw" && !S.seaUnlocked) { S.seaUnlocked = true; show(`${e.name} defeated!\nThe Sea Traveler can now take you to the Second Sea!`, 5); }
+    if (e.name === "Warlord Kestrel" && S.sea === 2 && (S.deepBeat || 0) < deepNow() + 1) { S.deepBeat = deepNow() + 1; setTimeout(() => show(`The way to Sea ${4 + deepNow()} is open! Talk to the Ferryman.`, 5), 1500); }
+    if (e.name === "Captain Ironjaw" && !S.seaUnlocked) { S.seaUnlocked = true; show(`${e.name} defeated!\nThe Ferryman can now take you to the Storm Sea!`, 5); }
     else if (!e.event) show(`${e.name} defeated!`, 4);
     const bigBoss = e.name === "Captain Ironjaw" || e.name === "Admiral Frostbeard";
     if (Math.random() < (bigBoss ? 0.35 : 0.1)) { const f = pick(FRUIT_NAMES); S.inv.push(f); show(`${e.name} dropped a ${f} Fruit!\nOpen Fruits to eat it.`, 4); }
@@ -1629,7 +1646,7 @@ function aimDir(melee) {
 }
 function face(dir) { P.faceYaw = Math.atan2(dir.x, dir.z); }
 
-const FRUIT_M1 = { Frost: "sword", Flame: "burn", Magma: "burn", Light: "shot", Rumble: "shot", Phoenix: "burn", Kitsune: "burn", Dough: "shot", Spirit: "shot", Dark: "shot", Dragon: "burn" };
+const FRUIT_M1 = { Frost: "sword", Ember: "burn", Lava: "burn", Prism: "shot", Thunder: "shot", Sunbird: "burn", Foxfire: "burn", Taffy: "shot", Wisp: "shot", Void: "shot", Wyrm: "burn" };
 function basicAttack() {
   if (P.atkCd > 0) return;
   if (P.boat && myBoat().cannons) {
@@ -1644,7 +1661,7 @@ function basicAttack() {
   P.en -= cost;
   P.lastHit = T;
   const dir = aimDir(!(P.tool === 3 && S.fruit)); face(dir);
-  if (P.tool === 3 && P.dragon) { const dir = aimDir(false); face(dir); P.atkCd = 0.35; shoot({ color: (FORMS[P.dragon] || FORMS.Dragon).color, size: 1.1, speed: 70, range: 60, dmg: 30 * mult("fruit") * 1.6, explode: 4, fxo: { burn: true } }, dir); return; }
+  if (P.tool === 3 && P.dragon) { const dir = aimDir(false); face(dir); P.atkCd = 0.35; shoot({ color: (FORMS[P.dragon] || FORMS.Wyrm).color, size: 1.1, speed: 70, range: 60, dmg: 30 * mult("fruit") * 1.6, explode: 4, fxo: { burn: true } }, dir); return; }
   if (P.tool === 3 && S.fruit) {
     // Only some fruits have a click attack (M1): Frost swings an ice sword, the
     // elemental ones shoot, and the rest have none (use Z X C V F).
@@ -1714,13 +1731,13 @@ function useSkill(sk, statKey, color) {
   }
 }
 // ================= raids =================
-// Buy a raid chip at the Raid Lab (Harbor Town and Port Haven): 5 waves of enemies appear around you,
-// the last with a Raid Boss. Beat them all within 4 minutes for Fragments and maybe a fruit.
+// Buy a raid chip at the Rift Gate (Harbor Town and Port Haven): 5 waves of enemies appear around you,
+// the last with a Raid Boss. Beat them all within 4 minutes for Shards and maybe a fruit.
 let raid = null;
 const RAID_PRICE = 150000;
 function openRaidLab() {
-  if (raid) return openModal("Raid Lab", "<p>A raid is already going! Beat the waves.</p>");
-  openModal("Raid Lab", `<p>Start a raid right here: <b>5 waves</b> of enemies at your level, then a <b>Raid Boss</b>. You have 4 minutes.</p><p>Win: <b>${150 + deepNow() * 50} Fragments</b>, money, and a 1 in 4 chance of a random fruit.</p><div style="text-align:center"><button class="btn blue" id="raidb" ${S.beli < RAID_PRICE ? "disabled" : ""}>Buy a raid chip (${money(RAID_PRICE)})</button></div>`);
+  if (raid) return openModal("Rift Gate", "<p>A raid is already going! Beat the waves.</p>");
+  openModal("Rift Gate", `<p>Start a raid right here: <b>5 waves</b> of enemies at your level, then a <b>Raid Boss</b>. You have 4 minutes.</p><p>Win: <b>${150 + deepNow() * 50} Shards</b>, money, and a 1 in 4 chance of a random fruit.</p><div style="text-align:center"><button class="btn blue" id="raidb" ${S.beli < RAID_PRICE ? "disabled" : ""}>Buy a raid chip (${money(RAID_PRICE)})</button></div>`);
   $("raidb").onclick = () => { if (S.beli < RAID_PRICE) return; S.beli -= RAID_PRICE; save(); closeModal(); startRaid(); };
 }
 function startRaid() {
@@ -1753,14 +1770,14 @@ function raidTick() {
     if (raid.wave < 5) return nextWave();
     const frags = 150 + deepNow() * 50, cash = S.lvl * 3000; addFrags(frags); S.beli += cash; SFX.win();
     let extra = ""; if (Math.random() < 0.25) { const f = pick(FRUIT_NAMES); S.inv.push(f); extra = `\nYou found a ${f} Fruit!`; }
-    show(`RAID CLEARED!\n+${frags} Fragments  +${money(cash)}${extra}`, 5); raid = null; save();
+    show(`RAID CLEARED!\n+${frags} Shards  +${money(cash)}${extra}`, 5); raid = null; save();
   }
   const left = Math.max(0, Math.ceil((raid ? raid.end - performance.now() : 0) / 1000));
   if (raid) raid.text = `RAID · wave ${raid.wave}/5 · ${raid.foes.length} left · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
 }
 // ================= night secrets =================
 // The Cursed Captain rises at Ghost Reef only at night (Lv. 70+ to see him). He drops the Cursed
-// Dual Katana the first time, and Fragments every time.
+// Twin Blades the first time, and Shards every time.
 let cursed = null;
 function cursedTick() {
   const isl = ISLANDS.find((i) => i.name === "Ghost Reef"); if (!isl || S.sea !== 1) return;
@@ -1787,36 +1804,36 @@ function openGoldChest() {
   if (Math.hypot(goldChest.x - P.pos.x, goldChest.z - P.pos.z) > 4) return false;
   const cash = 2000000 + S.lvl * 20000, f = pick(FRUIT_NAMES); S.beli += cash; S.inv.push(f); addFrags(100); S.goldOpened = goldChest.key; save(); SFX.win();
   cubes(goldChest.g.position.clone().setY(goldChest.g.position.y + 2), 0xffd23a, 30, 9); scene.remove(goldChest.g); goldChest = null;
-  show(`GOLDEN TREASURE!\n+${money(cash)}, a ${f} Fruit and 100 Fragments`, 5); return true;
+  show(`GOLDEN TREASURE!\n+${money(cash)}, a ${f} Fruit and 100 Shards`, 5); return true;
 }
 // ================= secrets =================
 // Hidden NPCs (their names show as ???) for races, race awakenings, fruit awakening, the True
-// Triple Katana and God Human. Fragments come from Sea Beasts, Leviathans and the Sea King.
-function addFrags(n) { S.frags = (S.frags || 0) + n; floatText(P.pos, `+${n} Fragments`, "#ce93d8"); }
+// Trinity Edge and Celestial Fist. Shards come from Sea Monsters, Krakens and the Abyss Eel.
+function addFrags(n) { S.frags = (S.frags || 0) + n; floatText(P.pos, `+${n} Shards`, "#ce93d8"); }
 const secretRow = (title, about, btn) => `<div class="row"><div class="grow"><b>${title}</b><div style="font-size:12px;opacity:.85">${about}</div></div>${btn}</div>`;
 function openRacer() {
   const r = RACES[S.race];
-  openModal("Mysterious Scientist", `<p>Your race: <b>${S.race} V${raceV()}</b> · ${r.perk}</p>` +
+  openModal("Bloodline Keeper", `<p>Your race: <b>${S.race} Tier ${raceV()}</b> · ${r.perk}</p>` +
     secretRow("Reroll your race", "Get a random new race (your awakening level stays).", `<button class="btn" id="rr" ${S.beli < 3000000 ? "disabled" : ""}>${money(3000000)}</button>`) +
-    secretRow("Race V2", "Lv. 80 and $5,000,000: +6% damage and +5% health.", raceV() >= 2 ? "<b>Done</b>" : `<button class="btn blue" id="rv2" ${S.lvl >= 80 && S.beli >= 5000000 ? "" : "disabled"}>Awaken</button>`) +
-    secretRow("Race V3", `Defeat 3 Sea Kings (you have ${S.seaKings || 0}) and $10,000,000.`, raceV() >= 3 ? "<b>Done</b>" : `<button class="btn blue" id="rv3" ${raceV() === 2 && (S.seaKings || 0) >= 3 && S.beli >= 10000000 ? "" : "disabled"}>Awaken</button>`) +
-    secretRow("Race V4", `Defeat 2 Leviathans (you have ${S.leviKills || 0}), Lv. 200 and 500 Fragments (you have ${S.frags || 0}). Unlocks T: Race Awakening (+40% damage, faster, 30 s).`, raceV() >= 4 ? "<b>Done</b>" : `<button class="btn blue" id="rv4" ${raceV() === 3 && (S.leviKills || 0) >= 2 && S.lvl >= 200 && (S.frags || 0) >= 500 ? "" : "disabled"}>Awaken</button>`));
+    secretRow("Race Tier 2", "Lv. 80 and $5,000,000: +6% damage and +5% health.", raceV() >= 2 ? "<b>Done</b>" : `<button class="btn blue" id="rv2" ${S.lvl >= 80 && S.beli >= 5000000 ? "" : "disabled"}>Awaken</button>`) +
+    secretRow("Race Tier 3", `Defeat 3 Abyss Eels (you have ${S.seaKings || 0}) and $10,000,000.`, raceV() >= 3 ? "<b>Done</b>" : `<button class="btn blue" id="rv3" ${raceV() === 2 && (S.seaKings || 0) >= 3 && S.beli >= 10000000 ? "" : "disabled"}>Awaken</button>`) +
+    secretRow("Race Tier 4", `Defeat 2 Krakens (you have ${S.leviKills || 0}), Lv. 200 and 500 Shards (you have ${S.frags || 0}). Unlocks T: Race Surge (+40% damage, faster, 30 s).`, raceV() >= 4 ? "<b>Done</b>" : `<button class="btn blue" id="rv4" ${raceV() === 3 && (S.leviKills || 0) >= 2 && S.lvl >= 200 && (S.frags || 0) >= 500 ? "" : "disabled"}>Awaken</button>`));
   const on = (id, f) => { const b = $(id); if (b) b.onclick = () => { f(); save(); SFX.win(); openRacer(); }; };
   on("rr", () => { if (S.beli < 3000000) return; S.beli -= 3000000; const o = Object.keys(RACES).filter((x) => x !== S.race); S.race = o[Math.floor(Math.random() * o.length)]; show(`You are now a ${S.race}!`, 3); });
-  on("rv2", () => { S.beli -= 5000000; S.raceV = 2; show("Race V2 awakened!", 3); });
-  on("rv3", () => { S.beli -= 10000000; S.raceV = 3; show("Race V3 awakened!", 3); });
-  on("rv4", () => { S.frags -= 500; S.raceV = 4; addRaceWings(); drawRaceMeter(); show("RACE V4! Charge it up, then press T", 4); });
+  on("rv2", () => { S.beli -= 5000000; S.raceV = 2; show("Race Tier 2 reached!", 3); });
+  on("rv3", () => { S.beli -= 10000000; S.raceV = 3; show("Race Tier 3 reached!", 3); });
+  on("rv4", () => { S.frags -= 500; S.raceV = 4; addRaceWings(); drawRaceMeter(); show("RACE TIER 4! Charge it up, then press T", 4); });
 }
-// V4 has to be charged up first: the meter fills as you hit enemies (and slowly by itself), and
+// Tier 4 has to be charged up first: the meter fills as you hit enemies (and slowly by itself), and
 // using it empties it.
 function addRaceWings() {
   if (raceV() < 4 || P.body.wings4) return;
-  const g = new THREE.Group(), col = S.race === "Ghoul" ? 0x4a0000 : RACES[S.race].color, n = S.race === "Ghoul" ? 4 : 2;
+  const g = new THREE.Group(), col = S.race === "Nightkin" ? 0x4a0000 : RACES[S.race].color, n = S.race === "Nightkin" ? 4 : 2;
   for (let i = 0; i < n; i++) {
     const side = i % 2 ? 1 : -1, row = Math.floor(i / 2);
     const w = new THREE.Group(); w.position.set(side * 0.5, 3.4 - row * 0.9, -0.55);
     const a = box(0.2, 0.25 + 0.1 * (1 - row), 2.4 - row * 0.5, col); a.position.set(side * 0.9, 0.2, 0); a.rotation.y = side * 0.5; w.add(a);
-    const tip = box(0.15, 0.2, 1.2, S.race === "Ghoul" ? 0x9c0000 : 0xffffff, false); tip.position.set(side * 1.9, 0.5, -0.3); tip.rotation.y = side * 0.9; w.add(tip);
+    const tip = box(0.15, 0.2, 1.2, S.race === "Nightkin" ? 0x9c0000 : 0xffffff, false); tip.position.set(side * 1.9, 0.5, -0.3); tip.rotation.y = side * 0.9; w.add(tip);
     w.rotation.z = side * (0.35 + row * 0.25); g.add(w);
   }
   P.body.inner.add(g); P.body.wings4 = g;
@@ -1825,41 +1842,41 @@ function chargeRace(n) { if (raceV() < 4 || P.raceAwake) return; P.raceMeter = M
 function drawRaceMeter() {
   const el = $("racebar"); if (!el) return; el.style.display = raceV() >= 4 ? "block" : "none";
   const v = P.raceAwake ? 100 : Math.floor(P.raceMeter || 0);
-  el.firstChild.style.width = v + "%"; el.lastChild.textContent = P.raceAwake ? "RACE AWAKENED" : v >= 100 ? "V4 READY: press T" : `V4 charge ${v}%`;
+  el.firstChild.style.width = v + "%"; el.lastChild.textContent = P.raceAwake ? "RACE SURGE" : v >= 100 ? "TIER 4 READY: press T" : `Tier 4 charge ${v}%`;
   el.style.boxShadow = v >= 100 && !P.raceAwake ? "0 0 12px #ffd23a" : "";
 }
 setInterval(() => chargeRace(0.25), 1000);
 function raceAwaken() {
-  if (raceV() < 4) return show("Awaken your race to V4 first (it's a secret)", 1.5);
-  if (P.raceAwake) return; if ((P.raceMeter || 0) < 100) return show(`Charge your V4 first: ${Math.floor(P.raceMeter || 0)}%`, 1.2);
+  if (raceV() < 4) return show("Raise your race to Tier 4 first (it's a secret)", 1.5);
+  if (P.raceAwake) return; if ((P.raceMeter || 0) < 100) return show(`Charge your Tier 4 first: ${Math.floor(P.raceMeter || 0)}%`, 1.2);
   P.raceAwake = true; P.raceMeter = 0; drawRaceMeter(); SFX.boom?.(); ring(P.pos, RACES[S.race].color, 10, 0.8); cubes(P.pos.clone().setY(P.pos.y + 3), RACES[S.race].color, 30, 9);
-  show(`${S.race.toUpperCase()} AWAKENING!`, 2.5);
-  setTimeout(() => { P.raceAwake = false; drawRaceMeter(); show("Race Awakening ended", 1.5); }, 30000);
+  show(`${S.race.toUpperCase()} SURGE!`, 2.5);
+  setTimeout(() => { P.raceAwake = false; drawRaceMeter(); show("Race Surge ended", 1.5); }, 30000);
 }
 function openAwakener() {
   const f = S.fruit, done = (S.awakened || []).includes(f), cost = f ? { Common: 300, Uncommon: 500, Rare: 800, Legendary: 1200, Mythical: 2000 }[FRUITS[f].rar] : 0;
-  openModal("Awakening Expert", `<p>Bring me Fragments (from Sea Beasts, Leviathans and the Sea King) and I'll awaken your fruit: +25% fruit damage, forever.</p><p>Fragments: <b>${S.frags || 0}</b></p>` +
-    (f ? secretRow(`Awaken ${f}`, `Costs ${cost} Fragments.`, done ? "<b>Awakened</b>" : `<button class="btn blue" id="awk" ${(S.frags || 0) >= cost ? "" : "disabled"}>Awaken</button>`) : "<p>Eat a fruit first.</p>"));
+  openModal("Fruit Sage", `<p>Bring me Shards (from Sea Monsters, Krakens and the Abyss Eel) and I'll awaken your fruit: +25% fruit damage, forever.</p><p>Shards: <b>${S.frags || 0}</b></p>` +
+    (f ? secretRow(`Awaken ${f}`, `Costs ${cost} Shards.`, done ? "<b>Awakened</b>" : `<button class="btn blue" id="awk" ${(S.frags || 0) >= cost ? "" : "disabled"}>Awaken</button>`) : "<p>Eat a fruit first.</p>"));
   const b = $("awk"); if (b) b.onclick = () => { S.frags -= cost; S.awakened = [...(S.awakened || []), f]; save(); SFX.win(); show(`${f} AWAKENED!`, 3); openAwakener(); };
 }
-// Legendary Sword Dealer: shows up on a random island every 15 minutes, selling one of three swords.
+// Wandering Smith: shows up on a random island every 15 minutes, selling one of three swords.
 const LEGEND_SWORDS = ["Ember Blade", "Tide Blade", "Storm Blade"];
 function openLegendDealer() {
   const n = LEGEND_SWORDS[Math.floor(Date.now() / (15 * 60000)) % 3];
-  openModal("Legendary Sword Dealer", S.swords.includes(n) ? `<p>You already have the ${n}. Come back later for another.</p>` : `<p>Psst... today I have the <b>${n}</b>.</p><div style="text-align:center"><button class="btn blue" id="lsb" ${S.beli < 2000000 ? "disabled" : ""}>Buy for ${money(2000000)}</button></div>`);
+  openModal("Wandering Smith", S.swords.includes(n) ? `<p>You already have the ${n}. Come back later for another.</p>` : `<p>Psst... today I have the <b>${n}</b>.</p><div style="text-align:center"><button class="btn blue" id="lsb" ${S.beli < 2000000 ? "disabled" : ""}>Buy for ${money(2000000)}</button></div>`);
   const b = $("lsb"); if (b) b.onclick = () => { if (S.beli < 2000000) return; S.beli -= 2000000; S.swords.push(n); save(); SFX.win(); show(`You got the ${n}!`, 3); closeModal(); };
 }
 function openSwordMaster() {
-  const have = LEGEND_SWORDS.filter((n) => S.swords.includes(n)).length, got = S.swords.includes("True Triple Katana");
-  openModal("Sword Master", got ? "<p>You wield the True Triple Katana. Few ever do.</p>" : `<p>Bring me the three legendary blades (Ember, Tide and Storm: you have ${have}/3) and $5,000,000, and I'll forge the <b>True Triple Katana</b>.</p><div style="text-align:center"><button class="btn blue" id="ttk" ${have === 3 && S.beli >= 5000000 ? "" : "disabled"}>Forge</button></div>`);
-  const b = $("ttk"); if (b) b.onclick = () => { S.beli -= 5000000; S.swords = S.swords.filter((n) => !LEGEND_SWORDS.includes(n)); S.swords.push("True Triple Katana"); S.sword = "True Triple Katana"; save(); SFX.win(); show("TRUE TRIPLE KATANA!", 4); closeModal(); drawHot(); };
+  const have = LEGEND_SWORDS.filter((n) => S.swords.includes(n)).length, got = S.swords.includes("Trinity Edge");
+  openModal("Sword Master", got ? "<p>You wield the Trinity Edge. Few ever do.</p>" : `<p>Bring me the three legendary blades (Ember, Tide and Storm: you have ${have}/3) and $5,000,000, and I'll forge the <b>Trinity Edge</b>.</p><div style="text-align:center"><button class="btn blue" id="ttk" ${have === 3 && S.beli >= 5000000 ? "" : "disabled"}>Forge</button></div>`);
+  const b = $("ttk"); if (b) b.onclick = () => { S.beli -= 5000000; S.swords = S.swords.filter((n) => !LEGEND_SWORDS.includes(n)); S.swords.push("Trinity Edge"); S.sword = "Trinity Edge"; save(); SFX.win(); show("TRINITY EDGE!", 4); closeModal(); drawHot(); };
 }
 function openMonk() {
-  const need = Object.keys(STYLES).filter((n) => n !== "Combat" && n !== "God Human");
+  const need = Object.keys(STYLES).filter((n) => n !== "Combat" && n !== "Celestial Fist");
   const ready = need.filter((n) => (S.styles || []).includes(n) && ((S.mastery || {})["style:" + n] || 0) >= 300);
-  const got = (S.styles || []).includes("God Human");
-  openModal("Ancient Monk", got ? "<p>You have mastered God Human.</p>" : `<p>Master every fighting style (own it with 300 mastery): <b>${ready.length}/${need.length}</b>. Then bring $15,000,000 and I'll teach you <b>God Human</b>.</p><p style="font-size:12px;opacity:.8">${need.map((n) => n + (ready.includes(n) ? " (ready)" : " (missing)")).join(" · ")}</p><div style="text-align:center"><button class="btn blue" id="gh" ${ready.length === need.length && S.beli >= 15000000 ? "" : "disabled"}>Learn God Human</button></div>`);
-  const b = $("gh"); if (b) b.onclick = () => { S.beli -= 15000000; S.styles = [...(S.styles || []), "God Human"]; S.style = "God Human"; save(); SFX.win(); show("GOD HUMAN!", 4); closeModal(); drawSkills(); };
+  const got = (S.styles || []).includes("Celestial Fist");
+  openModal("Mountain Hermit", got ? "<p>You have mastered Celestial Fist.</p>" : `<p>Master every fighting style (own it with 300 mastery): <b>${ready.length}/${need.length}</b>. Then bring $15,000,000 and I'll teach you <b>Celestial Fist</b>.</p><p style="font-size:12px;opacity:.8">${need.map((n) => n + (ready.includes(n) ? " (ready)" : " (missing)")).join(" · ")}</p><div style="text-align:center"><button class="btn blue" id="gh" ${ready.length === need.length && S.beli >= 15000000 ? "" : "disabled"}>Learn Celestial Fist</button></div>`);
+  const b = $("gh"); if (b) b.onclick = () => { S.beli -= 15000000; S.styles = [...(S.styles || []), "Celestial Fist"]; S.style = "Celestial Fist"; save(); SFX.win(); show("CELESTIAL FIST!", 4); closeModal(); drawSkills(); };
 }
 // ---- Dragon Transformation: you become a huge flying dragon for 40 seconds (or until out of energy)
 let dragonModel = null;
@@ -1917,11 +1934,11 @@ function buildHydra() {
   g.scale.setScalar(1.2); return g;
 }
 const FORMS = {
-  Dragon: { name: "Dragon", fly: true, color: 0xff5722, power: 1.6, build: () => buildDragon(), moves: () => DRAGON_FORM },
-  Phoenix: { name: "Phoenix", fly: true, color: 0x29b6f6, power: 1.5, build: () => buildBird(0x29b6f6, 0xffca28), moves: () => [["Z", "Blue Flame Talons", 3, 10, 70, "barrage", { n: 8, r: 4, burn: true }], ["X", "Phoenix Dive", 6, 20, 110, "dash", { dist: 40, burn: true }], ["C", "Healing Flames", 14, 30, 80, "aoe", { r: 14, self: true, burn: true }], ["V", "Blue Meteor", 12, 30, 100, "rain", { n: 16, r: 10, burn: true }], ["G", "Turn back", 1, 0, 0, "transform", {}]] },
-  Kitsune: { name: "Kitsune", fly: true, color: 0x42a5f5, power: 1.7, build: () => buildFox(), moves: () => [["Z", "Fox Flame", 3, 10, 80, "barrage", { n: 10, r: 4, burn: true }], ["X", "Spirit Rush", 6, 20, 120, "dash", { dist: 44, burn: true }], ["C", "Nine-Tail Storm", 12, 30, 110, "rain", { n: 22, r: 12, burn: true }], ["V", "Azure Inferno", 16, 40, 140, "aoe", { r: 18, self: true, burn: true }], ["G", "Turn back", 1, 0, 0, "transform", {}]] },
-  Leopard: { name: "Leopard", fly: false, speed: 1.8, color: 0xffb300, power: 1.7, build: () => buildCat(), moves: () => [["Z", "Spinning Claw", 2.5, 10, 100, "aoe", { r: 7, self: true }], ["X", "Pounce", 4, 15, 120, "dash", { dist: 40 }], ["C", "Shadow Flicker", 10, 30, 110, "barrage", { n: 14, r: 7 }], ["V", "Afterimage Assault", 14, 40, 150, "aoe", { r: 12, front: true }], ["G", "Turn back", 1, 0, 0, "transform", {}]] },
-  Venom: { name: "Venom", fly: false, speed: 1.2, color: 0x8e24aa, power: 1.6, build: () => buildHydra(), moves: () => [["Z", "Poison Bite", 2.5, 10, 90, "aoe", { r: 7, front: true, burn: true }], ["X", "Toxic Rain", 8, 25, 90, "rain", { n: 16, r: 11, burn: true }], ["C", "Hydra Rush", 6, 20, 110, "dash", { dist: 30, burn: true }], ["V", "Venom Flood", 14, 40, 130, "aoe", { r: 16, self: true, burn: true }], ["G", "Turn back", 1, 0, 0, "transform", {}]] },
+  Wyrm: { name: "Wyrm", fly: true, color: 0xff5722, power: 1.6, build: () => buildDragon(), moves: () => DRAGON_FORM },
+  Sunbird: { name: "Sunbird", fly: true, color: 0x29b6f6, power: 1.5, build: () => buildBird(0x29b6f6, 0xffca28), moves: () => [["Z", "Sunfire Talons", 3, 10, 70, "barrage", { n: 8, r: 4, burn: true }], ["X", "Sunbird Dive", 6, 20, 110, "dash", { dist: 40, burn: true }], ["C", "Healing Flames", 14, 30, 80, "aoe", { r: 14, self: true, burn: true }], ["V", "Sun Meteor", 12, 30, 100, "rain", { n: 16, r: 10, burn: true }], ["G", "Turn back", 1, 0, 0, "transform", {}]] },
+  Foxfire: { name: "Foxfire", fly: true, color: 0x42a5f5, power: 1.7, build: () => buildFox(), moves: () => [["Z", "Fox Flame", 3, 10, 80, "barrage", { n: 10, r: 4, burn: true }], ["X", "Spirit Rush", 6, 20, 120, "dash", { dist: 44, burn: true }], ["C", "Tail Cyclone", 12, 30, 110, "rain", { n: 22, r: 12, burn: true }], ["V", "Foxfire Inferno", 16, 40, 140, "aoe", { r: 18, self: true, burn: true }], ["G", "Turn back", 1, 0, 0, "transform", {}]] },
+  Fang: { name: "Fang", fly: false, speed: 1.8, color: 0xffb300, power: 1.7, build: () => buildCat(), moves: () => [["Z", "Whirling Claw", 2.5, 10, 100, "aoe", { r: 7, self: true }], ["X", "Pounce", 4, 15, 120, "dash", { dist: 40 }], ["C", "Shadow Step", 10, 30, 110, "barrage", { n: 14, r: 7 }], ["V", "Phantom Rush", 14, 40, 150, "aoe", { r: 12, front: true }], ["G", "Turn back", 1, 0, 0, "transform", {}]] },
+  Toxin: { name: "Toxin", fly: false, speed: 1.2, color: 0x8e24aa, power: 1.6, build: () => buildHydra(), moves: () => [["Z", "Poison Bite", 2.5, 10, 90, "aoe", { r: 7, front: true, burn: true }], ["X", "Toxic Rain", 8, 25, 90, "rain", { n: 16, r: 11, burn: true }], ["C", "Serpent Rush", 6, 20, 110, "dash", { dist: 30, burn: true }], ["V", "Toxin Flood", 14, 40, 130, "aoe", { r: 16, self: true, burn: true }], ["G", "Turn back", 1, 0, 0, "transform", {}]] },
 };
 const formModels = {};
 function setDragon(on) {
@@ -1971,14 +1988,14 @@ function extraFruitSkills(n) {
   return [
     ["V", z[1].split(" ")[0] + " Barrage", z[2] * 2, z[3] + 10, z[4] * 2.2, "rain", { n: 8, r: 5, burn: z[6].burn, freeze: z[6].freeze }, 250],
     ...(FORMS[n] ? [["G", `${n} Transformation`, 40, 40, 0, "transform", {}, 600]] : []),
-    n === "Dragon" ? ["F", "Dragon Flight", 2, 0, 0, "fly", {}, 400] : ["F", "Awakened " + c[1], c[2] * 1.8, c[3] + 20, c[4] * 2.6, "aoe", { ...c[6], r: (c[6].r || 10) * 1.5, self: true }, 400],
+    n === "Wyrm" ? ["F", "Wyrm Flight", 2, 0, 0, "fly", {}, 400] : ["F", "Awakened " + c[1], c[2] * 1.8, c[3] + 20, c[4] * 2.6, "aoe", { ...c[6], r: (c[6].r || 10) * 1.5, self: true }, 400],
   ];
 }
 const SWORD_EXTRA = [["V", "Blade Storm", 12, 30, 70, "barrage", { n: 12, r: 6 }, 300]];
 const DRAGON_FORM = [
   ["Z", "Fire Breath", 3, 10, 60, "barrage", { n: 10, r: 4, burn: true }],
   ["X", "Meteor Shower", 9, 25, 90, "rain", { n: 18, r: 11, burn: true }],
-  ["C", "Dragon Dive", 7, 20, 110, "dash", { dist: 40, burn: true }],
+  ["C", "Wyrm Dive", 7, 20, 110, "dash", { dist: 40, burn: true }],
   ["V", "Inferno Roar", 12, 30, 120, "aoe", { r: 18, self: true, burn: true }],
   ["F", "Draconic Blitz", 18, 45, 80, "rain", { n: 30, r: 16, burn: true }],
   ["G", "Turn back", 1, 0, 0, "transform", {}],
@@ -2010,12 +2027,12 @@ const BOATS = {
   Sloop: { price: 40000, speed: 40, len: 10, w: 4.6, hull: 0x795548, sail: 0xfff3e0 },
   Brigantine: { price: 350000, speed: 50, len: 14, w: 6, hull: 0x5d4037, sail: 0xe53935 },
   Galleon: { price: 2000000, speed: 62, len: 19, w: 8, hull: 0x3e2723, sail: 0x212121, cannons: true },
-  "Swan Ship": { price: 5000000, speed: 74, len: 22, w: 9, hull: 0xfafafa, sail: 0xf48fb1, cannons: true, sea: 1 },
-  "Beast Hunter": { price: 12000000, speed: 86, len: 26, w: 10, hull: 0x263238, sail: 0xb71c1c, cannons: true, sea: 2 },
+  "Moonsail Clipper": { price: 5000000, speed: 74, len: 22, w: 9, hull: 0xfafafa, sail: 0xf48fb1, cannons: true, sea: 1 },
+  Wavecutter: { price: 12000000, speed: 86, len: 26, w: 10, hull: 0x263238, sail: 0xb71c1c, cannons: true, sea: 2 },
 };
 const myBoat = () => { const b = BOATS[S.boatType] || BOATS.Rowboat; return { ...b, len: b.len * 1.8, w: b.w * 1.8 }; };
 function openBoats() {
-  openModal("Boat Dealer", "<p>Buy a boat, then press <b>B</b> next to the water to sail it. You steer from the wheel at the back. Ships with cannons fire when you click.</p>" + Object.entries(BOATS).filter(([, b]) => (b.sea || 0) <= S.sea).map(([n, b]) => {
+  openModal("Shipwright", "<p>Buy a boat, then press <b>B</b> next to the water to sail it. You steer from the wheel at the back. Ships with cannons fire when you click.</p>" + Object.entries(BOATS).filter(([, b]) => (b.sea || 0) <= S.sea).map(([n, b]) => {
     const own = n === "Rowboat" || (S.boats || []).includes(n);
     return `<div class="row"><div class="grow"><b>${n}</b><div style="font-size:12px;opacity:.8">Speed ${b.speed} · ${Math.round(b.len * 1.8)} studs long${b.cannons ? " · cannons" : ""}</div></div>${own ? ((S.boatType || "Rowboat") === n ? '<b style="color:#7dff7d">Using</b>' : `<button class="btn" data-bu="${n}">Use</button>`) : `<button class="btn blue" data-bb="${n}" ${S.beli < b.price ? "disabled" : ""}>${money(b.price)}</button>`}</div>`;
   }).join(""));
@@ -2023,7 +2040,7 @@ function openBoats() {
   $("mb").querySelectorAll("[data-bu]").forEach((x) => (x.onclick = () => { S.boatType = x.dataset.bu; save(); if (P.boat) { toggleBoat(); } openBoats(); }));
 }
 function buildBoat(t) {
-  // a Roblox-style ship made of parts; the group's origin is the wheel at the back (where you stand)
+  // a blocky ship made of parts; the group's origin is the wheel at the back (where you stand)
   const g = new THREE.Group(), L = t.len, W = t.w, ship = new THREE.Group(); ship.position.z = L / 2 - 1.6; g.add(ship);
   ship.add(box(W, 1.4, L, t.hull).translateY(0.3));
   ship.add(box(W + 0.3, 0.4, L + 0.2, 0x6b4423).translateY(1.1));
@@ -2125,7 +2142,7 @@ function jump() {
   if (sailing()) return leaveWheel();
   // jumping uses energy (more for the jump in the air); with too little you can't
   if (P.onGround || inWater()) { if (P.en < 6) return show("Not enough energy", 0.6); P.en -= 6; P.vel.y = inWater() ? 14 : 24; P.jumps = 1; P.onGround = false; }
-  else if (P.jumps < ((S.skyJumps ? 12 : 2) + (S.race === "Angel" ? 1 : 0))) { if (P.en < 12) return show("Not enough energy", 0.6); P.en -= 12; P.vel.y = 22; P.jumps++; ring(P.pos, 0xffffff, 2, 0.25); }
+  else if (P.jumps < ((S.skyJumps ? 12 : 2) + (S.race === "Skyborn" ? 1 : 0))) { if (P.en < 12) return show("Not enough energy", 0.6); P.en -= 12; P.vel.y = 22; P.jumps++; ring(P.pos, 0xffffff, 2, 0.25); }
 }
 // Trail: little buddies that float after you (from your avatar; they don't do anything).
 const TRAIL_COLS = { rainbow: [0xff5252, 0xffd740, 0x69f0ae, 0x40c4ff, 0xe040fb], stars: [0xfff59d, 0xffe082, 0xfff9c4], bubbles: [0xb3e5fc, 0xe1f5fe, 0xb2ebf2] };
@@ -2146,7 +2163,7 @@ function updateTrail(dt) {
 const ICE = 2.4, iceTiles = new Map(), iceMat = new THREE.MeshLambertMaterial({ color: 0xbfefff, transparent: true, opacity: 0.85 });
 const iceKey = (x, z) => Math.floor(x / ICE) + "," + Math.floor(z / ICE);
 const iceAt = (x, z) => iceTiles.has(iceKey(x, z));
-// Magma fruit does the same with cooling magma rock.
+// Lava fruit does the same with cooling magma rock.
 const magmaMat = new THREE.MeshLambertMaterial({ color: 0xff5a1a, emissive: 0x7a1a00, transparent: true, opacity: 0.95 });
 function freezeAround(x, z, magma) {
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
@@ -2224,7 +2241,7 @@ const rarTag = (r) => `<span class="rar" style="background:${RAR[r]};color:#000"
 const STAR_PRICE = { Common: 60, Uncommon: 120, Rare: 250, Legendary: 450, Mythical: 800 };
 const canStar = () => !!(window.nebulux && window.nebulux.spend && window.nebulux.username !== "Anonymous");
 function openShop() {
-  openModal("Fruit Dealer", `<p style="margin:0 0 6px;opacity:.85">Bought fruits go to your Fruits bag. Eat one from there.</p>` +
+  openModal("Fruit Stand", `<p style="margin:0 0 6px;opacity:.85">Bought fruits go to your Fruits bag. Eat one from there.</p>` +
     FRUIT_NAMES.map((n) => { const f = FRUITS[n]; return `<div class="row">${fruitIcon(n)}<div class="grow"><b>${n} Fruit</b> ${rarTag(f.rar)}<div style="font-size:12px;opacity:.8">${f.skills.map((s) => s[0] + ": " + s[1]).join(" · ")}</div></div><button class="btn" data-buy="${n}" ${S.beli < f.price ? "disabled" : ""}>${money(f.price)}</button>${(S.perm || []).includes(n) ? `<span style="margin-left:6px;font-size:12px;color:#ffd23a">Permanent</span>` : canStar() ? `<button class="btn blue" data-star="${n}" style="margin-left:6px" title="Buy it forever with Stardust">${STAR_PRICE[f.rar]} Stardust</button>` : ""}</div>`; }).join(""));
   $("mb").querySelectorAll("[data-buy]").forEach((b) => b.onclick = () => { const n = b.dataset.buy; if (S.beli < FRUITS[n].price) return; S.beli -= FRUITS[n].price; S.inv.push(n); save(); show(`Bought ${n} Fruit!`, 1.5); openShop(); });
   $("mb").querySelectorAll("[data-star]").forEach((b) => b.onclick = async () => {
@@ -2242,7 +2259,7 @@ function rollFruit() {
 let spinning = false;
 function openGacha() {
   const odds = FRUIT_NAMES.map((n) => { const tot = FRUIT_NAMES.reduce((a, m) => a + RAR_W[FRUITS[m].rar], 0); return `${n} ${(RAR_W[FRUITS[n].rar] / tot * 100).toFixed(1)}%`; }).join(" · ");
-  openModal("Fruit Gacha", `<div id="reelwrap"><div id="needle"></div><div id="reel"></div></div>
+  openModal("Fruit Wheel", `<div id="reelwrap"><div id="needle"></div><div id="reel"></div></div>
     <div style="text-align:center"><button class="btn blue" id="spin" style="font-size:18px" ${S.beli < spinCost() ? "disabled" : ""}>${S.freeSpin ? "FREE SPIN!" : "Spin for " + money(spinCost())}</button></div>
     <p style="font-size:12px;opacity:.75;text-align:center">${odds}</p>`);
   const reel = $("reel");
@@ -2273,15 +2290,15 @@ function openInventory(tab) {
   if (invTab === "fruits") { openFruits(); return; }
   else if (invTab === "swords") {
     const list = S.swords || [];
-    openModal("Inventory", list.length ? `<div class="invgrid">${list.map((n) => { const w = SWORDS[n] || { color: 0xcccccc, mult: 1 }; return `<div class="tile ${S.sword === n ? "on" : ""}" data-sw="${n}"><div class="ic" style="background:${hexc(w.color)}">${n[0]}</div>${n}<div class="sub">x${w.mult} damage${S.sword === n ? " · equipped" : ""}</div></div>`; }).join("")}</div>` : "<p>No swords yet. Buy one from the Sword Dealer.</p>");
+    openModal("Inventory", list.length ? `<div class="invgrid">${list.map((n) => { const w = SWORDS[n] || { color: 0xcccccc, mult: 1 }; return `<div class="tile ${S.sword === n ? "on" : ""}" data-sw="${n}"><div class="ic" style="background:${hexc(w.color)}">${n[0]}</div>${n}<div class="sub">x${w.mult} damage${S.sword === n ? " · equipped" : ""}</div></div>`; }).join("")}</div>` : "<p>No swords yet. Buy one from the Blacksmith.</p>");
   } else if (invTab === "styles") {
     const list = ["Combat", ...(S.styles || []).filter((n) => STYLES[n])];
     openModal("Inventory", `<div class="invgrid">${list.map((n) => { const st = STYLES[n], m = Math.floor((S.mastery || {})["style:" + n] ?? 50); return `<div class="tile ${(S.style || "Combat") === n ? "on" : ""}" data-st="${n}"><div class="ic" style="background:${hexc(st.color)}">${n[0]}</div>${n}<div class="sub">x${st.mult} · mastery ${m}</div></div>`; }).join("")}</div>`);
   } else {
-    const it = [["Fragments", (S.frags || 0).toLocaleString(), "From raids, sea beasts and the Sea King"], ["Money", money(S.beli), "Beli"], [S.side === "Marine" ? "Honor" : "Bounty", (S.side === "Marine" ? S.honor || 0 : S.bounty || 0).toLocaleString(), S.side || "No side yet"],
-      ["Race", `${S.race} V${raceV()}`, RACES[S.race] ? RACES[S.race].perk : ""], ["Aura", S.haki ? "Learned" : "Not yet", "Aura Teacher"], ["Instinct", S.instinct2 ? "V2" : S.instinct ? "V1" : "Not yet", "Aura Teacher"],
-      ["Leviathans beaten", String(S.leviKills || 0), `Next one: Lv. ${300 + 50 * (S.leviKills || 0)}`], ["Sea Kings beaten", String(S.seaKings || 0), ""], ["Awakened fruits", (S.awakened || []).join(", ") || "None", "Awakening Expert"],
-      ["Boats", String((S.boats || []).length + 1), S.boatType || "Rowboat"], ["Jumps", String((S.skyJumps ? 12 : 2) + (S.race === "Angel" ? 1 : 0)), ""], ["Sea", seaTitle(), ""]];
+    const it = [["Shards", (S.frags || 0).toLocaleString(), "From raids, sea monsters and the Abyss Eel"], ["Money", money(S.beli), "Coins"], [S.side === "Navy" ? "Merit" : "Bounty", (S.side === "Navy" ? S.honor || 0 : S.bounty || 0).toLocaleString(), S.side || "No side yet"],
+      ["Race", `${S.race} Tier ${raceV()}`, RACES[S.race] ? RACES[S.race].perk : ""], ["Aura", S.haki ? "Learned" : "Not yet", "Aura Teacher"], ["Foresight", S.instinct2 ? "II" : S.instinct ? "I" : "Not yet", "Aura Teacher"],
+      ["Krakens beaten", String(S.leviKills || 0), `Next one: Lv. ${300 + 50 * (S.leviKills || 0)}`], ["Abyss Eels beaten", String(S.seaKings || 0), ""], ["Awakened fruits", (S.awakened || []).join(", ") || "None", "Fruit Sage"],
+      ["Boats", String((S.boats || []).length + 1), S.boatType || "Rowboat"], ["Jumps", String((S.skyJumps ? 12 : 2) + (S.race === "Skyborn" ? 1 : 0)), ""], ["Sea", seaTitle(), ""]];
     openModal("Inventory", `<div class="stat2">${it.map(([a, b, c]) => `<div><small>${a}</small>${b}${c ? `<small>${c}</small>` : ""}</div>`).join("")}</div>`);
   }
   $("mb").insertAdjacentHTML("afterbegin", bar); $("mt").textContent = "Inventory";
@@ -2291,7 +2308,7 @@ function openInventory(tab) {
 }
 function openFruits() {
   const cur = S.fruit ? `<div class="row" style="border-color:#ffd23a">${fruitIcon(S.fruit)}<div class="grow"><b>Eaten: ${S.fruit} Fruit</b> ${rarTag(FRUITS[S.fruit].rar)}<div style="font-size:12px;opacity:.8">You can't swim. Use a boat (B).</div></div></div>` : `<p>You haven't eaten a fruit. You can still swim!</p>`;
-  const bag = S.inv.length ? S.inv.map((n, i) => `<div class="row">${fruitIcon(n)}<div class="grow"><b>${n} Fruit</b> ${rarTag(FRUITS[n].rar)}</div><button class="btn" data-eat="${i}">Eat</button><button class="btn gray" data-drop="${i}">Drop</button></div>`).join("") : `<p style="opacity:.7">Your bag is empty. Buy fruits from the Fruit Dealer, spin the Gacha, or open chests.</p>`;
+  const bag = S.inv.length ? S.inv.map((n, i) => `<div class="row">${fruitIcon(n)}<div class="grow"><b>${n} Fruit</b> ${rarTag(FRUITS[n].rar)}</div><button class="btn" data-eat="${i}">Eat</button><button class="btn gray" data-drop="${i}">Drop</button></div>`).join("") : `<p style="opacity:.7">Your bag is empty. Buy fruits from the Fruit Stand, spin the Fruit Wheel, or open chests.</p>`;
   const perm = (S.perm || []).length ? `<h3>Permanent fruits</h3><p style="font-size:12px;opacity:.8;margin:0 0 6px">Bought with Stardust: switch between them any time, free.</p>` + S.perm.map((n) => `<div class="row">${fruitIcon(n)}<div class="grow"><b>${n} Fruit</b> ${rarTag(FRUITS[n].rar)}</div>${S.fruit === n ? '<span style="font-size:12px;color:#ffd23a">Using</span>' : `<button class="btn blue" data-use="${n}">Use</button>`}<button class="btn gray" data-pdrop="${n}" style="margin-left:6px">Drop</button></div>`).join("") : "";
   openModal("Inventory", cur + perm + "<h3>Bag</h3>" + bag); if (invTab !== "fruits") invTab = "fruits";
   $("mb").insertAdjacentHTML("afterbegin", `<div class="invtabs">${[["fruits", "Fruits"], ["swords", "Swords"], ["styles", "Styles"], ["items", "Items"]].map(([id, l]) => `<button data-tab="${id}" class="${id === "fruits" ? "on" : ""}">${l}</button>`).join("")}</div>`);
@@ -2323,39 +2340,39 @@ function openStats() {
   $("reset").onclick = () => { const used = Object.values(S.st).reduce((a, b) => a + b, 0); for (const k in S.st) S.st[k] = 0; S.pts += used; P.hp = Math.min(P.hp, maxHp()); save(); openStats(); };
 }
 function openSwords() {
-  openModal("Sword Dealer", Object.entries(SWORDS).filter(([, s]) => s.sea <= S.sea).map(([n, s]) => {
+  openModal("Blacksmith", Object.entries(SWORDS).filter(([, s]) => s.sea <= S.sea).map(([n, s]) => {
     const own = S.swords.includes(n);
     return `<div class="row"><span class="fr" style="border-radius:4px;background:#${s.color.toString(16).padStart(6, "0")}"></span><div class="grow"><b>${n}</b><div style="font-size:12px;opacity:.8">Damage x${s.mult}</div></div>${own ? (S.sword === n ? `<button class="btn gray" disabled>Equipped</button>` : `<button class="btn blue" data-eq="${n}">Equip</button>`) : `<button class="btn" data-buy="${n}" ${S.beli < s.price ? "disabled" : ""}>${money(s.price)}</button>`}</div>`;
-  }).join("") + (S.sea === 0 ? `<p style="font-size:12px;opacity:.7">Stronger swords are sold in the Second Sea.</p>` : ""));
+  }).join("") + (S.sea === 0 ? `<p style="font-size:12px;opacity:.7">Stronger swords are sold in the Storm Sea.</p>` : ""));
   $("mb").querySelectorAll("[data-buy]").forEach((b) => b.onclick = () => { const n = b.dataset.buy; if (S.beli < SWORDS[n].price) return; S.beli -= SWORDS[n].price; S.swords.push(n); S.sword = n; save(); drawHot(); openSwords(); });
   $("mb").querySelectorAll("[data-eq]").forEach((b) => b.onclick = () => { S.sword = b.dataset.eq; save(); drawHot(); openSwords(); });
 }
 function openTravel() {
   if (S.sea === 0) {
     const ok = S.seaUnlocked && S.lvl >= 30;
-    openModal("Sea Traveler", `<p>The Second Sea is dangerous: enemies start at <b>Lv. 30</b>.</p>
+    openModal("Ferryman", `<p>The Storm Sea is dangerous: enemies start at <b>Lv. 30</b>.</p>
       <div class="row"><div class="grow">Defeat Captain Ironjaw at Pirate Fort</div><b>${S.seaUnlocked ? "Done" : "Not yet"}</b></div>
       <div class="row"><div class="grow">Reach Lv. 30</div><b>${S.lvl >= 30 ? "" : "Not yet (Lv. " + S.lvl + ")"}</b></div>
-      <div style="text-align:center;margin-top:10px"><button class="btn blue" id="go" ${ok ? "" : "disabled"}>Travel to the Second Sea</button></div>`);
+      <div style="text-align:center;margin-top:10px"><button class="btn blue" id="go" ${ok ? "" : "disabled"}>Travel to the Storm Sea</button></div>`);
     $("go").onclick = () => travel(1);
   } else {
     const ok3 = !!(S.bosses || {})["Elder Dragon"] && S.lvl >= 80;
-    openModal("Sea Traveler", `<p>Where to?</p>
+    openModal("Ferryman", `<p>Where to?</p>
       ${SEAS.map((x, i) => i === S.sea ? "" : `<div class="row"><div class="grow"><b>${x.name}</b>${i === 2 ? ` <div style="font-size:12px;opacity:.85">Needs Lv. 80 ${S.lvl >= 80 ? "Done" : "Not yet"} · defeat the Elder Dragon (Dragon Lair) ${(S.bosses || {})["Elder Dragon"] ? "Done" : "Not yet"}</div>` : ""}</div><button class="btn blue" data-sea="${i}" ${i === 2 && !ok3 ? "disabled" : ""}>Travel</button></div>`).join("")}`);
     $("mb").querySelectorAll("[data-sea]").forEach((b) => (b.onclick = () => travel(+b.dataset.sea)));
     if (S.sea === 2) {
-      // deeper seas: each needs 60 more levels and the Rip Commander beaten in the sea before it
+      // deeper seas: each needs 60 more levels and the Warlord Kestrel beaten in the sea before it
       const next = deepNow() + 1, need = 80 + next * 60, beat = (S.deepBeat || 0) >= next;
       $("mb").insertAdjacentHTML("beforeend", `<h3 style="margin:12px 0 6px">Deeper seas</h3>
-        <div class="row"><div class="grow"><b>Sea ${3 + next}</b><div style="font-size:12px;opacity:.85">Everything is ${next * 60} levels stronger · Needs Lv. ${need} ${S.lvl >= need ? "Done" : "Not yet"} · defeat the Rip Commander here ${beat ? "Done" : "Not yet"}</div></div><button class="btn blue" id="deeper" ${S.lvl >= need && beat ? "" : "disabled"}>Sail</button></div>
-        ${deepNow() ? `<div class="row"><div class="grow"><b>${deepNow() === 1 ? "Third Sea" : "Sea " + (2 + deepNow())}</b></div><button class="btn" id="shallower">Go back</button></div>` : ""}`);
+        <div class="row"><div class="grow"><b>Sea ${3 + next}</b><div style="font-size:12px;opacity:.85">Everything is ${next * 60} levels stronger · Needs Lv. ${need} ${S.lvl >= need ? "Done" : "Not yet"} · defeat the Warlord Kestrel here ${beat ? "Done" : "Not yet"}</div></div><button class="btn blue" id="deeper" ${S.lvl >= need && beat ? "" : "disabled"}>Sail</button></div>
+        ${deepNow() ? `<div class="row"><div class="grow"><b>${deepNow() === 1 ? "Twilight Sea" : "Sea " + (2 + deepNow())}</b></div><button class="btn" id="shallower">Go back</button></div>` : ""}`);
       const go = (d) => { S.deep = d; closeModal(); reseedDeep(); netSwitchSea(); show(`Welcome to ${seaTitle()}!`, 3); };
       $("deeper").onclick = () => go(next);
       if ($("shallower")) $("shallower").onclick = () => go(deepNow() - 1);
     }
   }
 }
-// After changing how deep you are, the Third Sea's enemies come back at the new strength.
+// After changing how deep you are, the Twilight Sea's enemies come back at the new strength.
 function reseedDeep() {
   for (const e of enemies.slice()) if (!e.remote && e.isl && e.isl.sea === 2 && !e.beast) { scene.remove(e.b.g, e.bar, e.label); enemies.splice(enemies.indexOf(e), 1); }
   if (seaKing && !enemies.includes(seaKing)) seaKing = null;
@@ -2408,7 +2425,7 @@ function netConnect() {
     if (m.t === "state") {
       const e = remotes.get(m.from) || addRemote(m.from, m.name || "Pirate");
       if (e.pos.y < -40) e.pos.set(m.x, m.y, m.z);
-      e.want.set(m.x, m.y, m.z); e.yaw = m.yaw; e.lvl = m.lvl | 0; e.hp = m.hp; e.maxHp = m.maxHp || 100; e.pvp = !!m.pvp; e.side = String(m.side || ""); e.seen = T; e.seenMs = performance.now();
+      e.want.set(m.x, m.y, m.z); e.yaw = m.yaw; e.lvl = m.lvl | 0; e.hp = m.hp; e.maxHp = m.maxHp || 100; e.pvp = !!m.pvp; e.side = nn(String(m.side || "")); e.seen = T; e.seenMs = performance.now();
       if (m.swing && !e.swing) e.swing = 0.001;
       // their avatar, once: rebuild their body in their colours
       if (m.av && !e.avSet) {
@@ -2417,7 +2434,7 @@ function netConnect() {
         e.b.sword.visible = true; scene.add(e.b.g);
       }
       // their ship
-      const bt = m.boat && BOATS[m.bt] ? m.bt : "";
+      const bt = m.boat && BOATS[nn(m.bt)] ? nn(m.bt) : "";
       if (bt !== (e.shipType || "")) { if (e.ship) scene.remove(e.ship); e.ship = null; e.shipType = bt; if (bt) { const b = BOATS[bt]; e.ship = buildBoat({ ...b, len: b.len * 1.8, w: b.w * 1.8 }); e.ship.userData.len = b.len * 1.8; e.ship.userData.w = b.w * 1.8; scene.add(e.ship); } }
       if (e.ship) { e.ship.position.set(+m.bx || e.want.x, Math.sin(T * 2) * 0.15, +m.bz || e.want.z); e.ship.rotation.y = +m.by || 0; }
       e.b.g.visible = true;
@@ -2440,9 +2457,9 @@ function netConnect() {
       if (m.k === "ehit") sharedHit(m);
       if (m.k === "world") gotWorld(m);
       if (m.k === "seaking") seaKingEvent(+m.i);
-      if (m.k === "wild") { const isl = ISLANDS[+m.i]; placeFruit(String(m.n), +m.x, +m.z, String(m.id), isl ? `A fruit is growing somewhere at ${isl.name}...` : "", isl); }
-      if (m.k === "beast" && !beast) { const who = remotes.get(m.from); spawnBeast(V(+m.x || 0, 0, +m.z || 0), `A SEA BEAST rose near ${who ? who.name : "another pirate"}!`, true); }
-      if (m.k === "drop") { const who = remotes.get(m.from); placeFruit(String(m.n), +m.x, +m.z, String(m.id), `${who ? who.name : "Someone"} dropped a ${m.n} Fruit`); }
+      if (m.k === "wild") { const isl = ISLANDS[+m.i]; placeFruit(nn(String(m.n)), +m.x, +m.z, String(m.id), isl ? `A fruit is growing somewhere at ${isl.name}...` : "", isl); }
+      if (m.k === "beast" && !beast) { const who = remotes.get(m.from); spawnBeast(V(+m.x || 0, 0, +m.z || 0), `A SEA MONSTER rose near ${who ? who.name : "another pirate"}!`, true); }
+      if (m.k === "drop") { const who = remotes.get(m.from); placeFruit(nn(String(m.n)), +m.x, +m.z, String(m.id), `${who ? who.name : "Someone"} dropped a ${nn(String(m.n))} Fruit`); }
       if (m.k === "pick") { const f = wildFruits.find((w) => w.id === m.id); if (f) { scene.remove(f.g, f.label); wildFruits.splice(wildFruits.indexOf(f), 1); } }
       return;
     }
@@ -2526,7 +2543,7 @@ function drawSkills() {
 function die() { if (S.lvl >= 5 && S.pvp) { S.pvp = false; S.pvpOffUntil = Date.now() + 20 * 60000; save(); pvpLabel(); } dead = true; shiftLock = false; document.exitPointerLock?.(); $("lockdot").style.display = "none"; $("dead").style.display = "grid"; if (P.boat) { scene.remove(P.boat.g); P.boat = null; } }
 $("again").onclick = () => { $("dead").style.display = "none"; dead = false; P.hp = maxHp(); P.en = maxEn(); P.pos.copy(spawnPoint()); P.vel.set(0, 0, 0); };
 // Daily reward: money every day you play (more for a streak of days in a row), and a free
-// gacha spin on every 7th day in a row.
+// Fruit Wheel spin on every 7th day in a row.
 function dailyReward() {
   const today = new Date().toISOString().slice(0, 10), yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   if (S.lastDaily === today) return;
@@ -2534,7 +2551,7 @@ function dailyReward() {
   const cash = Math.round((2000 + S.lvl * 400) * (1 + Math.min(S.streak, 7) * 0.25));
   S.beli += cash; if (S.streak % 7 === 0) S.freeSpin = true; save();
   setTimeout(() => { SFX.win(); show(`Daily reward! +${money(cash)}
-Day ${S.streak} in a row${S.streak % 7 === 0 ? " · FREE gacha spin!" : ""}`, 4); }, 3800);
+Day ${S.streak} in a row${S.streak % 7 === 0 ? " · FREE Fruit Wheel spin!" : ""}`, 4); }, 3800);
 }
 // Nebulux admins (the owner) get every fruit as a permanent fruit.
 const isAdmin = !!(window.nebulux && window.nebulux.admin);
@@ -2560,7 +2577,7 @@ function claimGift(accepted) {
   delete S.gift; save(); SFX.win();
   setTimeout(() => openModal("A gift for you", `<p style="font-size:16px"><b>${String(g.msg || "Thanks for playing!").replace(/</g, "")}</b></p>${g.beli ? `<p>+${money(g.beli)}</p>` : ""}${g.mastery ? `<p>Mastery ${g.mastery} on every fighting style and sword</p>` : ""}${g.note ? `<p>${String(g.note).replace(/</g, "")}</p>` : ""}`), 800);
 }
-$("play").onclick = () => { $("start").style.display = "none"; started = true; setTimeout(() => { addRaceWings(); drawRaceMeter(); }, 500); setTimeout(placeGoldChest, 1000); claimGift(); if (isAdmin) { S.haki = S.instinct = S.instinct2 = S.skyJumps = true; S.boats = Object.keys(BOATS); S.styles = Object.keys(STYLES); S.swords = [...new Set([...(S.swords || []), ...Object.keys(SWORDS)])]; if (!S.sword) S.sword = Object.keys(SWORDS).pop(); S.perm = [...FRUIT_NAMES]; if (!S.fruit) S.fruit = FRUIT_NAMES[FRUIT_NAMES.length - 1]; save(); } dailyReward(); drawSide(); if (!S.side) setTimeout(function ask() { if (modalOpen) return setTimeout(ask, 1000); chooseSide(true); }, 600); S.crew = 0; pvpLabel(); drawHot(); if (S.lvl > 1) sendLevel(); show(S.freeSpin ? "Welcome to Fruit Seas!\nTalk to the Fruit Gacha for a FREE spin" : "Welcome back!", 3.5); };
+$("play").onclick = () => { $("start").style.display = "none"; started = true; setTimeout(() => { addRaceWings(); drawRaceMeter(); }, 500); setTimeout(placeGoldChest, 1000); claimGift(); if (isAdmin) { S.haki = S.instinct = S.instinct2 = S.skyJumps = true; S.boats = Object.keys(BOATS); S.styles = Object.keys(STYLES); S.swords = [...new Set([...(S.swords || []), ...Object.keys(SWORDS)])]; if (!S.sword) S.sword = Object.keys(SWORDS).pop(); S.perm = [...FRUIT_NAMES]; if (!S.fruit) S.fruit = FRUIT_NAMES[FRUIT_NAMES.length - 1]; save(); } dailyReward(); drawSide(); if (!S.side) setTimeout(function ask() { if (modalOpen) return setTimeout(ask, 1000); chooseSide(true); }, 600); S.crew = 0; pvpLabel(); drawHot(); if (S.lvl > 1) sendLevel(); show(S.freeSpin ? "Welcome to Fruit Seas!\nTalk to the Fruit Wheel for a FREE spin" : "Welcome back!", 3.5); };
 
 const collide = (p, rad) => { for (const s of solids) { const dx = p.x - s.x, dz = p.z - s.z, d = Math.hypot(dx, dz), m = s.r + rad; if (d < m && d > 0.001) { p.x = s.x + (dx / d) * m; p.z = s.z + (dz / d) * m; } } };
 
@@ -2610,13 +2627,13 @@ function tick() {
       if (P.boat) { P.pos.y = 2.3 + Math.sin(T * 2) * 0.15; b.g.position.set(P.pos.x, Math.sin(T * 2) * 0.15, P.pos.z); b.g.rotation.y = b.yaw; b.g.rotation.z = Math.sin(T * 1.5) * 0.04; P.faceYaw = b.yaw; }
       P.vel.set(0, 0, 0); P.onGround = true;
     } else {
-      const want = moveDir().multiplyScalar((inWater() ? (S.race === "Shark" ? 18 : 9) : 16) * (S.race === "Rabbit" ? 1.15 : 1) * (P.raceAwake ? 1.2 : 1) * (P.dragon && FORMS[P.dragon] && !FORMS[P.dragon].fly ? FORMS[P.dragon].speed : 1));
-      const k = P.onGround ? 30 : inWater() ? 14 : 9; // start and stop almost at once, like Roblox
+      const want = moveDir().multiplyScalar((inWater() ? (S.race === "Tidefolk" ? 18 : 9) : 16) * (S.race === "Swiftfoot" ? 1.15 : 1) * (P.raceAwake ? 1.2 : 1) * (P.dragon && FORMS[P.dragon] && !FORMS[P.dragon].fly ? FORMS[P.dragon].speed : 1));
+      const k = P.onGround ? 30 : inWater() ? 14 : 9; // start and stop almost at once
       if (P.dashT > 0) { P.dashT -= dt; P.vel.x = P.dashVel.x; P.vel.z = P.dashVel.z; P.vel.y = Math.max(P.vel.y, 0); cubes(P.pos.clone().setY(P.pos.y + 2), 0xffffff, 1, 2); }
       else { P.vel.x += (want.x - P.vel.x) * Math.min(1, k * dt); P.vel.z += (want.z - P.vel.z) * Math.min(1, k * dt); }
       if (keys.Space && P.onGround && !modalOpen) jump();
-      // Roblox-style: strong gravity and a quick jump (snappy, not floaty).
-      if (P.flying && (S.fruit === "Dragon" || (P.dragon && FORMS[P.dragon] && FORMS[P.dragon].fly))) {
+      // strong gravity and a quick jump (snappy, not floaty).
+      if (P.flying && (S.fruit === "Wyrm" || (P.dragon && FORMS[P.dragon] && FORMS[P.dragon].fly))) {
         // flying: no gravity, Space up / Ctrl down, uses a little energy, faster
         P.vel.y = (keys.Space ? 16 : 0) - (keys.KeyR ? 16 : 0);
         P.en -= 10 * dt; if (P.en <= 0) { P.en = 0; P.flying = false; show("Out of energy: landing", 1.5); }
@@ -2630,7 +2647,7 @@ function tick() {
       const g2 = groundAt(P.pos.x, P.pos.z);
       // can't walk up walls taller than a step: push back out
       if (P.pos.y < g2 - 1.6 && g2 > 0) { P.pos.x -= P.vel.x * dt; P.pos.z -= P.vel.z * dt; P.vel.x = P.vel.z = 0; }
-      if ((S.fruit === "Frost" || S.fruit === "Magma") && groundAt(P.pos.x, P.pos.z) < 0 && P.pos.y < 2.5) { freezeAround(P.pos.x, P.pos.z, S.fruit === "Magma"); if (S.fruit === "Magma" && Math.random() < 0.15) cubes(P.pos.clone().setY(0.3), 0xff6d00, 1, 3); }
+      if ((S.fruit === "Frost" || S.fruit === "Lava") && groundAt(P.pos.x, P.pos.z) < 0 && P.pos.y < 2.5) { freezeAround(P.pos.x, P.pos.z, S.fruit === "Lava"); if (S.fruit === "Lava" && Math.random() < 0.15) cubes(P.pos.clone().setY(0.3), 0xff6d00, 1, 3); }
       const gNow = groundAt(P.pos.x, P.pos.z), onIce = gNow < 0 && iceAt(P.pos.x, P.pos.z), deckY = deckAt(P.pos), onDeck = deckY != null && P.pos.y > deckY - 2.5; // also climbs aboard from the water
       if (onDeck && rideShip) { const lp = rideShip.userData.lastPos; if (lp && P.lastRide === rideShip) { P.pos.x += rideShip.position.x - lp.x; P.pos.z += rideShip.position.z - lp.z; } P.lastRide = rideShip; } else P.lastRide = null;
       for (const e of remotes.values()) if (e.ship) e.ship.userData.lastPos = e.ship.position.clone();
@@ -2648,7 +2665,7 @@ function tick() {
     if (P.dashHit) { P.dashHit.t -= dt; for (const e of enemies.slice()) if (!P.dashHit.set.has(e) && e.pos.distanceTo(P.pos) < (e.boss ? 5 : 3.5)) { P.dashHit.set.add(e); hurtEnemy(e, P.dashHit.dmg, P.pos, P.dashHit.fxo); } cubes(P.pos.clone().setY(P.pos.y + 2), P.dashHit.color, 1, 2); if (P.dashHit.t <= 0) P.dashHit = null; }
 
     // fruit users can't swim
-    if (inWater() && S.fruit && !(S.race === "Shark" && raceV() >= 2)) { // Shark V2 can swim even with a fruit
+    if (inWater() && S.fruit && !(S.race === "Tidefolk" && raceV() >= 2)) { // Tidefolk Tier 2 can swim even with a fruit
       P.drownT += dt; P.hp -= maxHp() * 0.18 * dt; $("warn").style.opacity = 0.8; P.vel.y = Math.min(P.vel.y, -2);
       if (P.drownT > 0.3 && msgT <= 0) show("Fruit users can't swim!\nGet out of the water or press B for a boat", 1.2);
       if (P.hp <= 0) die();
@@ -2723,7 +2740,7 @@ function tick() {
       if (aggro && e.freeze <= 0) e.b.g.rotation.y = Math.atan2(to.x, to.z); else if (mv.lengthSq() > 0.01) e.b.g.rotation.y = Math.atan2(mv.x, mv.z);
       if (e.swing > 0) { e.swing += dt * 4; if (e.swing >= 1) e.swing = 0; }
       animBody(e.b, mv.length() * sp, e.t, e.swing, false);
-      const tint = P.ken ? 0x9a9a9a : e.freeze > 0 ? 0x2a7aa0 : e.burn > 0 ? 0x803000 : 0;
+      const tint = P.ken ? 0x0c7a6e : e.freeze > 0 ? 0x2a7aa0 : e.burn > 0 ? 0x803000 : 0;
       e.b.inner.children.forEach((c) => { if (c.material && c.material.emissive && c.userData.tint !== tint) { c.material = c.material.clone(); c.material.emissive.setHex(tint); c.userData.tint = tint; } });
       const top = e.boss ? 11 : 5.2, vis = d < 70 || (P.ken && lastIsl && e.isl === lastIsl && d < 600);
       e.bar.visible = e.label.visible = vis;
@@ -2758,7 +2775,7 @@ function tick() {
     $("prompt").style.display = near ? "block" : "none";
     if (near) $("prompt").innerHTML = `<kbd>E</kbd> ${near.name ? "Talk to " + near.name : "Open chest"}`;
 
-    // camera: Roblox-style orbit
+    // camera: orbit
     const head = P.pos.clone().setY(P.pos.y + 3.2 - (inWater() ? 1.6 : 0));
     const off = V(Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)).multiplyScalar(cam.dist + (sailing() ? myBoat().len * 1.2 : 0)); if (sailing()) off.y += myBoat().len * 0.5; // further back and up on a ship, over the sail
     const cp = head.clone().add(off); cp.y = Math.max(cp.y, groundAt(cp.x, cp.z) + 1, 0.8);
