@@ -74,3 +74,17 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   assert(!/Promo codes give a percentage off at checkout/.test(legal) && /Promo codes can give free credits/.test(legal), "Terms: promo codes can be free credits, not only a discount");
   assert(/can't be used to sign in or to make a new account again/.test(legal), "Terms: declining also blocks making a new account with that email");
 }
+
+// the Terms say what happens when they change (2026-12-22): everyone accepts in the app, "I don't agree" removes the
+// account, and an account that doesn't accept within 30 days may be deleted (Monitor lists it; nothing is automatic).
+{
+  const { readFileSync } = await import("node:fs");
+  const legal = readFileSync(new URL("../src/pages/Legal.jsx", import.meta.url), "utf8").replace(/\s+/g, " ");
+  const gate = readFileSync(new URL("../src/components/TermsGate.jsx", import.meta.url), "utf8");
+  assert(!/continuing to use it means you accept them/.test(legal), "the Terms don't say just using the app accepts changes (everyone is asked)");
+  assert(/we ask everyone to accept the new version in the app, and you can't keep using Nebulux AI until you do/.test(legal), "the Terms say everyone is asked to accept changes in the app");
+  assert(/An account that hasn't accepted within 30 days of being asked counts as inactive, and we may delete it and everything in it\./.test(legal), "the Terms say an account that doesn't accept within 30 days may be deleted");
+  assert(/count as inactive and may be deleted\./.test(gate) && !/are deleted as inactive/.test(gate), "the popup says may be deleted (an admin decides; nothing is automatic)");
+  const fn = readFileSync(new URL("../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/accept-terms.js", import.meta.url), "utf8");
+  assert(/export const GRACE_DAYS = 30;/.test(fn), "the 30 days in the Terms match GRACE_DAYS");
+}

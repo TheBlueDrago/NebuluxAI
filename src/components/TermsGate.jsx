@@ -174,7 +174,7 @@ export default function TermsGate({ user, onDone }) {
         </label>
         {meta.deadline && (
           <p className="mt-3 rounded-lg bg-amber-500/10 border border-amber-400/30 px-3 py-2 text-xs text-amber-200">
-            Please accept by <b>{dayName(meta.deadline)}</b>. Accounts that don't accept within 30 days are deleted as inactive.
+            Please accept by <b>{dayName(meta.deadline)}</b>. Accounts that don't accept within 30 days count as inactive and may be deleted.
           </p>
         )}
         {confirmDelete && (

@@ -195,7 +195,10 @@ export function Terms() {
       <h2>Ending</h2>
       <p>
         You can stop using Nebulux AI and delete your account at any time from your profile. We may update these
-        terms; if the changes are important we'll tell you in the app, and continuing to use it means you accept them.
+        terms and the Privacy Policy. When we do, we ask everyone to accept the new version in the app, and you can't
+        keep using Nebulux AI until you do. If you choose "I don't agree", your account is removed as described at the
+        top. An account that hasn't accepted within 30 days of being asked counts as inactive, and we may delete it
+        and everything in it.
       </p>
 
       <h2>Contact</h2>
