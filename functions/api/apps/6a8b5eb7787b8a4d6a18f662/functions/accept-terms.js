@@ -81,7 +81,6 @@ export async function onRequestPost(context) {
       return json({ removed: true });
     }
 
-    if (exempt(user)) return json({ accepted: true, version });
     const rec = await kv.get(key, "json");
     // 30 days from when this version went out (or from signing up, for newer accounts).
     const since = Math.max(parse(user.created_date), STARTED);

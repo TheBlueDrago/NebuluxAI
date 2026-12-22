@@ -9,16 +9,15 @@ import { LEGAL_UPDATED } from "./legalDate.js";
 // The version is the Terms and Privacy Policy's "Last updated" date (legalDate.js): accepted once, it
 // stays accepted until the Terms or Privacy Policy change, then everyone is asked again.
 export const TERMS_VERSION = LEGAL_UPDATED;
-// The owner's own accounts: not asked again and never listed as inactive (owner's request).
+// The owner's own accounts: asked to accept like everyone (owner 2026-12-22), but never listed as inactive and can't remove themselves by declining.
 export const EXEMPT = new Set(["thebluedragonstriker@gmail.com", "hiuhinarra@gmail.com", "narra.vidish@gmail.com"]);
 export const exempt = (u) => EXEMPT.has(String((u && u.email) || "").trim().toLowerCase());
 
 export const TERMS_MESSAGE = "Please accept the Nebulux AI user agreement first (reload the page to see it).";
 
-// Admins and the owner's accounts are always fine; everyone else needs this version accepted.
+// Everyone needs this version accepted, admins and the owner's own accounts too (owner 2026-12-22).
 export async function termsAccepted(kv, user) {
   if (!user || !user.id) return false;
-  if (user.role === "admin" || exempt(user)) return true;
   if (!kv) return true;
   try {
     const rec = await kv.get(`terms:${user.id}`, "json");

@@ -18,7 +18,7 @@ const now = STARTED + 90 * D;
 assert(!isOverdue({ version: TERMS_VERSION, at: new Date(now - 10 * D).toISOString() }, 0, now), "accepted 10 days ago: fine");
 assert(!isOverdue({ version: TERMS_VERSION, at: new Date(now - 45 * D).toISOString() }, 0, now), "accepted once, long ago: still fine (not asked again)");
 const { EXEMPT } = await import(pathToFileURL(R + "functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/accept-terms.js").href);
-assert(EXEMPT.has("thebluedragonstriker@gmail.com") && EXEMPT.size === 3, "the owner's three accounts aren't asked again");
+assert(EXEMPT.has("thebluedragonstriker@gmail.com") && EXEMPT.size === 3, "the owner's three accounts are known (never listed as inactive, can't remove themselves)");
 assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0, STARTED + 31 * D), "an older version accepted doesn't count once the new one's deadline passes");
 // The server refuses to work for someone who hasn't accepted (skipping the popup gets nothing).
 {
@@ -27,8 +27,9 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   assert(!(await termsAccepted(kv(null), { id: "u1", email: "kid@example.com" })), "not accepted: the AI and publishing refuse");
   assert(!(await termsAccepted(kv({ version: "2026-09" }), { id: "u1" })), "an older version isn't enough");
   assert(await termsAccepted(kv({ version: V }), { id: "u1" }), "accepted: works");
-  assert(await termsAccepted(kv(null), { id: "a", role: "admin" }), "admins always work");
-  assert(await termsAccepted(kv(null), { id: "o", email: "thebluedragonstriker@gmail.com" }), "the owner's accounts always work");
+  assert(!(await termsAccepted(kv(null), { id: "a", role: "admin" })), "admins have to accept too");
+  assert(!(await termsAccepted(kv(null), { id: "o", email: "thebluedragonstriker@gmail.com" })), "the owner's own accounts have to accept too");
+  assert(await termsAccepted(kv({ version: V }), { id: "o", email: "thebluedragonstriker@gmail.com" }), "once the owner accepts, it works for them");
 }
 
 // Changing the Terms or Privacy Policy asks everyone again, saying it was updated; new accounts just
