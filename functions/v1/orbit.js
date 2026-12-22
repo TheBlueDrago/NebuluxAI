@@ -327,28 +327,6 @@ const memoryBlock = (memory) => {
   return m ? `What you know about them (they wrote or approved this):\n${m}\n\n` : "";
 };
 
-// Muse Spark (Meta's Model API, https://dev.meta.ai/docs): used when the MUSE_SPARK_API_KEY secret is set
-// on this project. It's paid per token (Standard mode: $1.25 per 1M sent, $4.25 per 1M written), so
-// replies are kept short. If Muse fails (no key, out of credit, busy) the caller uses the free models.
-async function museGenerate(env, system, user) {
-  const key = env.MUSE_SPARK_API_KEY;
-  if (!key) return null;
-  try {
-    const r = await fetch("https://api.meta.ai/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "muse-spark-1.3", messages: [{ role: "developer", content: system }, { role: "user", content: user }], max_completion_tokens: 1500, reasoning_effort: "low" }),
-      signal: AbortSignal.timeout(12000), // a slow answer falls back to the other model instead of keeping people waiting
-    });
-    if (!r.ok) return null;
-    const d = await r.json();
-    const text = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
-    const u = d && d.usage;
-    return text ? { text: String(text), tokens: u ? { input: u.prompt_tokens || 0, output: u.completion_tokens || 0 } : null } : null;
-  } catch {
-    return null;
-  }
-}
 
 export const onRequestOptions =({ request }) => new Response(null, { status: 204, headers: corsFor(request) });
 
@@ -496,7 +474,7 @@ export async function onRequestPost({ request, env }) {
       const appCount = {}; for (const c of conns) appCount[c.provider] = (appCount[c.provider] || 0) + 1;
       return out(request, {
         totals: { people: people.length, devices: (devices[0] && devices[0].n) || 0, activeThisWeek: people.filter((p) => p.pct > 0).length, tokensThisWeek: usedAll, weeklyLimit: limit, accepted: people.filter((p) => p.terms === "accepted").length, declined: people.filter((p) => p.terms === "declined").length, under13: people.filter((p) => p.age === "under 13").length },
-        apps: appCount, people, termsVersion: ORBIT_TERMS_VERSION, muse: !!env.MUSE_SPARK_API_KEY,
+        apps: appCount, people, termsVersion: ORBIT_TERMS_VERSION,
       });
     }
     if (action === "me") return out(request, { owner: await isMe(), name: me.name || "there", usage: usageView(env, await usageRow(db, me.user_id)), needBirth: !ageRow, under13, needTerms, termsVersion: ORBIT_TERMS_VERSION });
@@ -695,9 +673,7 @@ export async function onRequestPost({ request, env }) {
             const send = (o) => { if (!gone) try { ctl.enqueue(enc.encode(JSON.stringify(o) + "\n")); } catch { gone = true; } };
             let text = "";
             try {
-              const muse = env.MUSE_SPARK_API_KEY ? await museGenerate(env, ORBIT_RULES, prompt.slice(ORBIT_RULES.length + 2)) : null;
-              if (muse) { text = muse.text; send({ d: text }); }
-              const r = muse || (await orbitGenerate(env, prompt, 8000, { onDelta: (t) => { text += t; send({ d: t }); }, shouldStop: () => gone || request.signal?.aborted }));
+              const r = await orbitGenerate(env, prompt, 8000, { onDelta: (t) => { text += t; send({ d: t }); }, shouldStop: () => gone || request.signal?.aborted });
               const used = r.tokens && !r.stopped ? r.tokens.input + r.tokens.output : tokensOf(prompt, r.text || text);
               send({ done: true, stopped: !!r.stopped, usage: usageView(env, await charge(env, db, me.user_id, used)) });
             } catch (e) {
@@ -710,9 +686,9 @@ export async function onRequestPost({ request, env }) {
         });
         return new Response(stream, { headers: { "content-type": "application/x-ndjson", "cache-control": "no-store", ...corsFor(request) } });
       }
-      // Muse Spark first (when its key is set), the free Google models otherwise or if Muse fails.
-      const task = prompt.slice(ORBIT_RULES.length + 2);
-      const r = (await museGenerate(env, ORBIT_RULES, task)) || (await orbitGenerate(env, prompt, 8000));
+      // Google's models, with Cloudflare's Workers AI as the backup (orbitGenerate). Nothing goes to Meta's Muse Spark:
+      // Orbit's Privacy Policy names only Google and Cloudflare for its AI (2026-12-22).
+      const r = await orbitGenerate(env, prompt, 8000);
       const text = String(r.text || "").trim();
       if (!text) return out(request, { error: "Orbit couldn't answer just now. Try again." }, 503);
       const used = r.tokens ? r.tokens.input + r.tokens.output : tokensOf(prompt, text);
