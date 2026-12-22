@@ -88,3 +88,12 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   const fn = readFileSync(new URL("../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/accept-terms.js", import.meta.url), "utf8");
   assert(/export const GRACE_DAYS = 30;/.test(fn), "the 30 days in the Terms match GRACE_DAYS");
 }
+
+// After the free week (2026-12-22): published websites and games stay online; Pro-only features stop.
+{
+  const { readFileSync } = await import("node:fs");
+  const legal = readFileSync(new URL("../src/pages/Legal.jsx", import.meta.url), "utf8").replace(/\s+/g, " ");
+  assert(/Websites and games you published during the week stay online\./.test(legal) && /Pro-only features, such as Nebulux Code, stop when the week ends\./.test(legal), "the Terms say what stays and what stops after the free week");
+  const serve = readFileSync(new URL("../cloudflare-lib/published.js", import.meta.url), "utf8");
+  assert(!/unpublish|take ?down/i.test(serve), "nothing takes published sites down when a plan ends (so 'stay online' is true)");
+}

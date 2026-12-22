@@ -81,6 +81,7 @@ export function Terms() {
       <ul>
         <li>Enjoy a free week of Pro membership until we get our plans set up. Every new account gets a free week of Pro. No credit card is needed and nothing is charged.</li>
         <li>When the week ends, the account goes back to the Free plan, unless you choose to buy Pro.</li>
+        <li>Websites and games you published during the week stay online. While you have more websites than the Free plan allows, you can't publish a new one, and Pro-only features, such as Nebulux Code, stop when the week ends.</li>
         <li>One free week per person. Each email address can get it only once, even if the account is deleted and made again.</li>
         <li>Payments are turned off for now, so paid plans and usage credits can't be bought yet.</li>
       </ul>

@@ -83,3 +83,18 @@ assert(r.status === 200, "a second new game this month publishes too (no game li
 me = { ...me, role: "admin" };
 r = await call(publishSite, { name: "third", html });
 assert(r.status === 200, "admins aren't limited");
+
+// While payments are off, the limit message doesn't say "or upgrade" (nothing can be bought); it does once they're on.
+{
+  const pay = await import(R("cloudflare-lib/payments.js"));
+  const full = [1, 2, 3].map((i) => ({ id: "s" + i, created_date: "2026-09-01T10:00:00" }));
+  assert(pay.PAYMENTS_ON === false && !/upgrade/i.test(limitError("site", "free", full, now)) && /Delete one in Settings → Published Websites\.$/.test(limitError("site", "free", full, now)), "payments off: the website limit message doesn't say upgrade");
+  pay.setPaymentsForTests(true);
+  assert(/Published Websites or upgrade\.$/.test(limitError("site", "free", full, now)), "payments on: it says 'or upgrade' again");
+  pay.setPaymentsForTests(false);
+  const { readFileSync } = await import("node:fs");
+  for (const f of ["src/components/WebsiteDesigner.jsx", "src/pages/chat/GamesDesigner.jsx"]) {
+    const src = readFileSync(new URL("../" + f, import.meta.url), "utf8");
+    assert(!/Published (Websites|Games) or upgrade/.test(src) && /\$\{orUpgrade\(\)\}/.test(src), f + ": the app's limit message follows the payments switch too");
+  }
+}

@@ -20,7 +20,7 @@ import VisualEditor from "@/components/designer/VisualEditor";
 import SiteDashboard from "@/components/designer/SiteDashboard";
 import SheetSelect from "@/components/SheetSelect";
 import ThemeToggle from "@/components/ThemeToggle";
-import { siteLimit } from "@/lib/publishLimits";
+import { siteLimit, orUpgrade } from "@/lib/publishLimits";
 import { withPreviewShim, PREVIEW_SANDBOX } from "@/lib/previewShim";
 import { cutNote } from "@/lib/creditCost";
 import { TIER_OF_AI } from "@/lib/creditRefresh";
@@ -701,7 +701,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
         const lim = siteLimit(plan);
         const owned = await base44.entities.PublishedSite.filter({ created_by_id: user?.id });
         if ((owned || []).length >= lim) {
-          setPublishErr(`Your ${plan} plan allows ${lim} website${lim === 1 ? "" : "s"}. Delete one in Settings → Published Websites or upgrade.`);
+          setPublishErr(`Your ${plan} plan allows ${lim} website${lim === 1 ? "" : "s"}. Delete one in Settings → Published Websites${orUpgrade()}.`);
           return;
         }
       }

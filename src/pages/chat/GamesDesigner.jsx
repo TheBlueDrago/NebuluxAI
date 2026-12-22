@@ -23,7 +23,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { useLocation } from "react-router-dom";
 import { STARTER_GAME_HTML } from "@/lib/gameTemplate";
 import { GAME_TLDS } from "@/lib/blackholeDomain";
-import { gameLimit, inThisMonth } from "@/lib/publishLimits";
+import { gameLimit, inThisMonth, orUpgrade } from "@/lib/publishLimits";
 import PreviewFrame from "@/components/PreviewFrame";
 import { cutNote } from "@/lib/creditCost";
 import { TIER_OF_AI } from "@/lib/creditRefresh";
@@ -570,7 +570,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
         const lim = gameLimit(plan);
         const usedThisMonth = (owned || []).filter((g) => inThisMonth(g.created_date)).length;
         if (usedThisMonth >= lim) {
-          setPublishErr(`Your ${plan} plan allows ${lim} new game${lim === 1 ? "" : "s"} per month. Delete one in Settings → Published Games or upgrade.`);
+          setPublishErr(`Your ${plan} plan allows ${lim} new game${lim === 1 ? "" : "s"} per month. Delete one in Settings → Published Games${orUpgrade()}.`);
           return;
         }
       }
