@@ -56,3 +56,21 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   assert(!/onClose|Escape|aria-label="Close"/.test(gate) && /localStorage\.setItem\(seenKey\(user\.id, need\), "1"\)/.test(gate) && gate.indexOf("localStorage.setItem") > gate.indexOf("const accept = "), "it keeps coming back until it's accepted");
   assert(/root\.inert = true/.test(gate), "the app behind it can't be used while it's open");
 }
+
+// The Privacy Policy names every company the code sends things to (2026-12-22): a new provider in the code
+// without a line in Legal.jsx fails here.
+{
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const legal = readFileSync(R + "src/pages/Legal.jsx", "utf8").replace(/\s+/g, " ");
+  const fn = (n) => readFileSync(R + "functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/" + n, "utf8");
+  const chat = fn("chatCompletion.js");
+  if (/env\.AI\.run|@cf\/meta\/llama/.test(chat)) assert(/Cloudflare's own AI \(Workers AI\) writes the answer instead/.test(legal) && /\(or to Cloudflare's AI when Google's is busy\)/.test(legal) && /\(or to Cloudflare's AI, Workers AI, when Gemini is busy\)/.test(legal), "Privacy: the Workers AI backup is named (in short, prompts, Cloudflare, connected Google apps)");
+  const css = ["src/components/public-type.css", "src/pages/landing-lux.css", "index.html"].map((p) => { try { return readFileSync(R + p, "utf8"); } catch { return ""; } }).join("\n");
+  if (/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(css)) assert(/load a font from Google Fonts, so your browser connects to Google/.test(legal), "Privacy: Google Fonts is named while the app loads a font from it");
+  if (/generativelanguage\.googleapis\.com/.test(readFileSync(R + "functions/api/support-reply.js", "utf8"))) assert(/Emails to support are read by the AI \(Google's Gemini\)/.test(legal), "Privacy: the AI reading support emails is named");
+  if (/scanPage|generativelanguage/.test(fn("file-check.js"))) assert(/Files you upload:.{0,300}the AI \(Google's Gemini\) looks at the rest/.test(legal), "Privacy: the AI check on uploads is named");
+  const v1 = readdirSync(R + "functions/v1").filter((n) => n.endsWith(".js")).map((n) => readFileSync(R + "functions/v1/" + n, "utf8")).join("\n");
+  assert(!/api\.meta\.ai|graph\.meta\.ai|MUSE_SPARK/.test(v1 + chat), "nothing is sent to Meta's AI (the Privacy Policy doesn't name Meta)");
+  assert(!/Promo codes give a percentage off at checkout/.test(legal) && /Promo codes can give free credits/.test(legal), "Terms: promo codes can be free credits, not only a discount");
+  assert(/can't be used to sign in or to make a new account again/.test(legal), "Terms: declining also blocks making a new account with that email");
+}
