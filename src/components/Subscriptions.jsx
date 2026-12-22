@@ -12,6 +12,7 @@ const EnterpriseApply = lazy(() => import("@/pages/Enterprise"));
 import { useNavigate, Link } from "react-router-dom";
 import { savedDiscount, promoPctFor } from "@/lib/promoDiscount";
 import { discountedPrice } from "../../cloudflare-lib/discounts.js";
+import { TRIAL_ON } from "../../cloudflare-lib/offers.js";
 import { openBuyUsage, USAGE_CREDITS_ON_SALE } from "@/lib/usageCredits";
 
 function FreeCard({ onFree }) {
@@ -245,13 +246,15 @@ export default function Subscriptions({ onFree, offer }) {
       <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-center">
         <span className="bh-wordmark bg-gradient-to-r from-white via-indigo-200 to-fuchsia-200 bg-clip-text text-transparent">Plans</span>
       </h1>
-      <p className="text-slate-400 mt-3 text-center">The plans are here! Pick the one that fits you.</p>
+      <p className="text-slate-400 mt-3 text-center">{PLANS_OPEN ? "The plans are here! Pick the one that fits you." : "Payments are turned off for now, so Pro and Team can't be bought yet and nothing can be charged."}</p>
       <PaymentsNotice className="mt-4" />
       <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-400">
-        <span className="inline-flex items-center gap-1.5">
-          <Lock className="w-3.5 h-3.5 text-emerald-400" /> Secure checkout, we never see your card
-        </span>
-        <span>Pay monthly or yearly</span>
+        {PLANS_OPEN && (
+          <span className="inline-flex items-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 text-emerald-400" /> Secure checkout, we never see your card
+          </span>
+        )}
+        {PLANS_OPEN && <span>Pay monthly or yearly</span>}
         <span>Prices in US dollars</span>
         <Link to="/safety" className="inline-block py-2 underline hover:text-slate-200">Trust &amp; safety</Link>
       </p>
@@ -269,7 +272,7 @@ export default function Subscriptions({ onFree, offer }) {
         </div>
       )}
       {!PLANS_OPEN && (
-        <p className="mt-4 px-4 py-2 rounded-full bg-indigo-500/15 border border-indigo-400/40 text-indigo-100 text-sm text-center">{COMING_SOON} For now, everyone gets the Free plan.</p>
+        <p className="mt-4 px-4 py-2 rounded-full bg-indigo-500/15 border border-indigo-400/40 text-indigo-100 text-sm text-center">{COMING_SOON} For now, everyone gets the Free plan{TRIAL_ON ? ", and every new account gets a free week of Pro" : ""}.</p>
       )}
       {pct > 0 && (
         <p className="mt-4 px-4 py-2 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-100 text-sm text-center">

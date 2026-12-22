@@ -13,7 +13,7 @@ const QUESTIONS = [
   ["Is paying safe?", "Yes. Once payments open, you pay on our payment provider's secure checkout page, so we never see or store your card number, and prices are set on our server, not in your browser. Plans are monthly or yearly."],
   ["Can I cancel?", "Yes. Plans are monthly, or yearly with 20% off (yearly plans keep the same usage limits, just at a lower price). If you stop paying you go back to the Free plan when your month or year ends, and keep your account."],
   ["How does the Team plan work?", "The person who buys it can add up to 2 more people by email. Everyone gets the plan's usage limits, and the whole team shares one bill."],
-  ["Do you take a cut when I sell things?", "Yes, 5% of each sale made through Buy buttons on your site, to pay for checkout and hosting. Selling is being upgraded right now."],
+  ["Do you take a cut when I sell things?", "Yes, 5% of each sale made through Buy buttons on your site, to pay for checkout and hosting. Selling is coming soon: buy buttons are switched off for now, so nothing can be sold or charged yet."],
 ];
 
 // Public pricing: the same Free / Pro / Team cards as the welcome page, with answers.

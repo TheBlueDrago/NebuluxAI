@@ -40,14 +40,14 @@ const SECTIONS = [
       "Every published site lives at its own web address, so it can't read your Nebulux AI account.",
       "Previews in the app run in a locked-down frame that can't reach your account either.",
       "Pages with a form that sends passwords or card numbers to another website are refused when they're published, and when they're served.",
-      "Buy buttons on sites people make always go through the same secure checkout. Sites can't collect card numbers themselves.",
+      "Buy buttons on sites people make are switched off for now, so nothing can be charged. Once selling opens, they always go through the same secure checkout, and sites can't collect card numbers themselves.",
     ],
   },
   {
     icon: Store,
     title: "Buying and selling on sites people make",
     points: [
-      "Buy buttons on a site always open the same secure checkout, where you see the seller's site, the price and any tax before you pay.",
+      "Selling is coming soon: buy buttons are switched off for now, so nothing can be sold or charged yet. Once it opens, buy buttons on a site always open the same secure checkout, where you see the seller's site, the price and any tax before you pay.",
       "Only a site's real owner can set its prices and be paid for its sales.",
       "Sellers are paid after a waiting period, so card disputes can come in first, and a sale that looks like fraud is held while we check it.",
       "The seller is responsible for delivering what they sell and for refunds. If something's wrong, report the site.",

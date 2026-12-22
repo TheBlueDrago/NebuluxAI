@@ -1,4 +1,5 @@
 import React from "react";
+import { PLANS_OPEN } from "@/lib/salesOpen";
 import { Link } from "react-router-dom";
 import { Sparkles, ShieldCheck, Heart, Rocket, Mail, Phone, ArrowRight } from "lucide-react";
 import PublicLayout, { START_FREE } from "@/components/PublicLayout";
@@ -9,7 +10,7 @@ import EmailText from "@/components/EmailText";
 const VALUES = [
   { icon: Sparkles, title: "Anyone can make things", text: "You shouldn't need to learn to code to put a website or a game on the internet. Describing it should be enough." },
   { icon: ShieldCheck, title: "Safe by default", text: "Lots of our users are young, so pages are checked before they go live, reports are reviewed, and makers' emails stay private." },
-  { icon: Heart, title: "Cheap and fair", text: "Free to start, $15 a month for Pro. You can download your code on every plan, Free included, and delete your account and everything in it whenever you like." },
+  { icon: Heart, title: "Cheap and fair", text: (PLANS_OPEN ? "Free to start, $15 a month for Pro." : "Free to start, and paid plans can't be bought yet.") + " You can download your code on every plan, Free included, and delete your account and everything in it whenever you like." },
   { icon: Rocket, title: "Always improving", text: "New features ship all the time, often straight from ideas people send us." },
 ];
 

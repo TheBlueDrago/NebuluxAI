@@ -7,6 +7,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { paymentError } from "@/lib/paymentError";
 import { startCheckout as goToCheckout } from "@/lib/startCheckout";
+import { PLANS_OPEN, PAYMENTS_OFF } from "@/lib/salesOpen";
 import { discountedPrice } from "../../cloudflare-lib/discounts.js";
 import { savedDiscount, saveDiscount, promoPctFor } from "@/lib/promoDiscount";
 import MotionPrefs from "@/components/MotionPrefs";
@@ -239,11 +240,13 @@ function Billing() {
 
         <button
           onClick={startCheckout}
-          disabled={loading || !agreed}
+          disabled={loading || !agreed || !PLANS_OPEN}
+          title={PLANS_OPEN ? undefined : PAYMENTS_OFF}
           className={`mt-5 w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-br ${plan.gradient} text-white font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed`}
         >
-          {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : !pct ? plan.button : `Subscribe — ${finalPrice}/mo`}
+          {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : !PLANS_OPEN ? "Coming soon" : !pct ? plan.button : `Subscribe — ${finalPrice}/mo`}
         </button>
+        {!PLANS_OPEN && <p className="mt-2 text-center text-xs text-slate-400">{PAYMENTS_OFF}</p>}
         {/* Why paying here is safe (everything here is what the payment code does; see /safety). */}
         <ul className="mt-4 space-y-1.5 text-xs text-slate-400">
           <li className="flex items-start gap-2">

@@ -9,6 +9,8 @@ const UPDATES = [
   {
     date: "December 2026",
     items: [
+      { icon: Gift, text: "Enjoy a free week of Pro membership until we get our plans set up. Every new account gets one, with no credit card needed, and goes back to the Free plan when the week ends." },
+      { icon: ShieldCheck, text: "Payments are turned off for now: Pro, Team, usage credits and API funds can't be bought, and nothing can be charged, until they're set up." },
       { icon: Globe, text: "The AI can use the browser for you in Nebulux Code (Pro and above, on computers): ask for something on a website and it opens pages, clicks and types, in the Nebulux Browser or in your own browser with Nebulux in Chrome. It asks before it uses a website in Chrome and before it sends, buys, posts or deletes anything, and it never types passwords or card numbers." },
       { icon: Globe, text: "Forms and search boxes on websites now work inside the Nebulux Browser, on every plan, and so do forms in the pages and apps the AI makes for you." },
     ],
