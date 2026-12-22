@@ -132,6 +132,18 @@ assert(g.status === 403, "only admins can change plans");
   assert(!openToAll || (!/ZIP|GitHub|custom domain/i.test(week) && !/part of the free week/i.test(note)), "the Terms and the chat note don't claim the free week leaves out features every plan has");
 }
 
+// The Terms and Privacy: the owner's sentence for the free week, no leftover "no free trial" line,
+// and no promise of the after-trial discount while it's turned off (cloudflare-lib/offers.js DISCOUNT_ON).
+{
+  const legal = readFileSync(new URL("../src/pages/Legal.jsx", import.meta.url), "utf8");
+  const { TRIAL_WORDS, DISCOUNT_ON } = await import("../cloudflare-lib/offers.js");
+  assert(legal.split(TRIAL_WORDS.replace(/^Enjoy/, "")).length >= 3, "the Terms and the Privacy Policy both say: " + TRIAL_WORDS);
+  assert(!/no free trial/i.test(legal) && !/coming soon and can't be bought yet\. There is no/i.test(legal), "the Terms no longer say there is no free trial");
+  assert(/No credit card is needed/.test(legal) && /goes back to the Free plan, unless you choose to buy Pro/.test(legal) && /One free week per person/.test(legal), "the Terms say: no card, back to Free unless you buy, one per person");
+  assert(DISCOUNT_ON || !/20%|new-member discount/i.test(legal), "the Terms don't promise the after-trial discount while it's off");
+  assert(/Payments are turned off for now/.test(legal), "the Terms still say payments are turned off");
+}
+
 if (failed) {
   console.error(failed + " failed");
   process.exit(1);
