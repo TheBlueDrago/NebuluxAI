@@ -243,7 +243,7 @@ export function Privacy() {
         <ul>
           <li>We never sell your information: not your birthday, your password or other sign-in details, your chats, or anything else about you. We don't show ads or use tracking cookies.</li>
           <li>If you're signed in, your chats are saved with your account so they show on all your devices. The website and game you are working on (even before you publish), published websites and games, and game progress are kept on our servers with your account.</li>
-          <li>What you ask the AI goes to Google (or to Cloudflare's AI when Google's is busy) to get an answer. Our team can't see your chats or what you send the AI: our admin tools show only how much you use it.</li>
+          <li>What you ask the AI goes to Google (or to Cloudflare's AI when Google's is busy) to get an answer. Our team doesn't read your chats or what you send the AI, and our admin tools can't show them: they show only how much you use it. If the AI's safety filter refuses a message, we're told who sent it and why, never the words. We only see a chat if you send it to us yourself, by reporting a reply.</li>
           <li>You can download a copy of your data or delete your account at any time.</li>
           <li>If you connect other apps (like Zoom, Slack or Gmail), Nebulux reads them only when you ask, never sells what it reads, and you can disconnect them at any time.</li>
           <li>We store your password, but only scrambled (hashed), so no one can read it, not even us. We never store your card: our payment providers keep it and charge it for renewals.</li>
@@ -266,6 +266,7 @@ export function Privacy() {
         <li><strong>Payments:</strong> payments are turned off right now, so we collect no payment details. Once they open: what you bought, when, and whether it renewed. Your card is entered on our payment provider's checkout page and saved by them, not by us. That page also asks for your name and full billing address, which the payment provider keeps to process your payment. If your plan renews every month or every year, they charge the saved card and only tell us that it was paid. We never see or store your card number, and we don't keep your billing address.</li>
         <li><strong>Sign-in:</strong> your email address, and your password stored scrambled (hashed with a random salt) so it can't be read back, not even by us. We also keep which devices are signed in (as a scrambled token that expires after 60 days), and short-lived codes we email you to confirm your address or reset your password (they expire within an hour). To warn you if someone else signs in, we remember which kinds of devices you use (the browser, system and country, scrambled) and email you when a new one signs in. For two-step verification we keep the secret key for your authenticator app and the devices you chose to remember.</li>
         <li><strong>Messages:</strong> what you send through the contact form or to support@nebuluxai.com, with your email address so we can reply. Emails to support are read by the AI (Google's Gemini) so it can write a first reply, and a person on our team gets a copy too. If you report an AI reply, that reply and the question you asked just before it are sent to us too.</li>
+        <li><strong>Email choices:</strong> if you stop announcement emails with the link in one, we keep your email address on a do-not-send list, so they don't start again, even if you make a new account. Emails about your account, like sign-in codes, still come.</li>
         <li><strong>Voice:</strong> if you use the microphone button, your browser turns what you say into text (Chrome and Edge do this on Google's or Microsoft's servers). We only receive the text you then send.</li>
         <li><strong>Enterprise applications:</strong> your organization's legal name, type, where it's registered, registration number or EIN, website, and your name, role, work email and phone. Only the Nebulux AI team sees them, to check the organization is real and send a quote.</li>
         <li><strong>Admin actions:</strong> when the Nebulux AI team changes an account's plan, credits, access or a promo code, or takes a page down, we record what changed, on which account, which team member did it and roughly where they were (city and country), to catch mistakes and misuse.</li>
@@ -294,14 +295,15 @@ export function Privacy() {
       <h2>What our team can see</h2>
       <ul>
         <li>Our admin tools show your account (email, name, plan, when you joined), how much you use each AI (counts and times, never the words), and the websites and games you publish, so we can keep them safe and remove ones that break the rules.</li>
-        <li>They never show your chats, the messages you send the AI or its answers. People's messages stay private, even from us.</li>
+        <li>They never show your chats, the messages you send the AI or its answers. People's messages stay private, even from us: we don't read them unless the law requires it.</li>
+        <li>If the AI's safety filter refuses a message, we get an email saying who sent it and the reason the filter gave (for example, safety), so we can stop abuse. It never includes the message itself.</li>
         <li>Our team can change a plan you didn't buy, like the Free plan, the free week or a plan we gave you. A plan you paid for can't be changed from our admin tools.</li>
       </ul>
 
       <h2>Who helps us run it</h2>
       <ul>
         <li><strong>Payment providers</strong> — run the checkout and handle your card once payments open (they're turned off right now). We never see or store your card number.</li>
-        <li><strong>Resend</strong> — sends our emails (sign-up codes, a welcome email, password resets, two-step codes, low API balance alerts, support replies).</li>
+        <li><strong>Resend</strong> — sends our emails (sign-up codes, a welcome email, password resets, two-step codes, low API balance alerts, support replies), and now and then an announcement about Nebulux AI, which you can stop with the link at the bottom of each one.</li>
         <li><strong>GitHub</strong> — only if you connect your GitHub account in Nebulux Code. Your GitHub token stays in your browser and is only sent to GitHub; the files you add to a chat are sent to the AI with your question.</li>
         <li><strong>The apps you connect</strong> — only the ones you connect in Settings → Connectors. We use the permission you gave to read what you ask about, or to send something you confirmed, and nothing else. Each app's own privacy policy covers what it does with your data.</li>
         <li><strong>DuckDuckGo and the websites you open</strong> — when you use the Nebulux Browser in Nebulux Code, your searches go to DuckDuckGo and the pages you open are fetched by our server. The AI can see, read and act on whatever you open there, including pages you are signed in to.</li>
@@ -317,6 +319,7 @@ export function Privacy() {
           Cloudflare's AI instead when Google's is busy.{" "}
           <strong>Don't put passwords, health information or other secrets into the AI.</strong>
         </li>
+        <li><strong>When the law requires it</strong> — we share information with police, courts or other authorities only when the law requires it (for example, a valid court order), or when it's needed to protect someone from serious harm.</li>
       </ul>
 
       <h2>Google user data</h2>

@@ -77,12 +77,12 @@ export async function accountNotice(env, to, what) {
   return sendEmail(env, { to, subject: n.subject, text: n.text, kind: "notice" }).catch(() => ({ ok: false }));
 }
 
-export async function sendEmail(env, { to, subject, text, html, kind = "code" }) {
+export async function sendEmail(env, { to, subject, text, html, kind = "code", headers }) {
   if (!env || !env.RESEND_API_KEY) return { ok: false, unset: true };
   const list = (Array.isArray(to) ? to : [to]).filter(Boolean);
   if (!list.length) return { ok: false };
   if (!(await takeRoom(env.DB, kind, list.length))) return { ok: false, full: true };
-  const body = JSON.stringify({ from: "Nebulux AI <support@nebuluxai.com>", to: list, subject, text, ...(html ? { html } : {}) });
+  const body = JSON.stringify({ from: "Nebulux AI <support@nebuluxai.com>", to: list, subject, text, ...(html ? { html } : {}), ...(headers ? { headers } : {}) });
   for (let attempt = 0; attempt < 2; attempt++) {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",

@@ -73,7 +73,7 @@
   /* phones: menus on top, no long move list (the buttons have the moves), smaller everything */
   .modal{z-index:30}
   body.touch #faction{display:none}
-  /* phones, like Blox Fruits: the moves are a list on the right side (tap one to use it), with the mastery above */
+  /* phones: the moves are a list on the right side (tap one to use it), with the mastery above */
   body.touch .tb.sk2{display:none!important}
   body.touch #skills{display:flex!important;top:auto!important;bottom:300px!important;right:8px!important;gap:4px;z-index:3}
   body.touch .sk{min-width:120px!important;height:30px!important;font-size:11px!important;padding:0 6px;pointer-events:auto}
@@ -174,7 +174,7 @@
   <p style="font-weight:700">Fight pirates, find and spin for Sea Fruits with amazing powers, level up your stats and conquer both seas.<br>Careful: once you eat a fruit, <b>the sea is your enemy</b>. You can't swim any more, so use a boat!</p>
   <div class="keys"><kbd>WASD</kbd> move · <kbd>Space</kbd> jump (twice in the air) · <kbd>Shift</kbd> or <kbd>Q</kbd> dash · <kbd>Ctrl</kbd> mouse lock<br>
   <kbd>Right mouse</kbd> drag to turn the camera · <kbd>Wheel</kbd> zoom · <kbd>Click</kbd> attack (aims at your mouse)<br>
-  <kbd>1</kbd> Fists · <kbd>2</kbd> Sword · <kbd>3</kbd> Fruit · <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>F</kbd> skills · <kbd>J</kbd> Aura (Buso) · <kbd>E</kbd> talk, or Instinct · <kbd>B</kbd> boat · <kbd>/</kbd> chat</div>
+  <kbd>1</kbd> Fists · <kbd>2</kbd> Sword · <kbd>3</kbd> Fruit · <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>F</kbd> skills · <kbd>J</kbd> Aura · <kbd>E</kbd> talk, or Instinct · <kbd>B</kbd> boat · <kbd>/</kbd> chat</div>
   <button class="big" id="play">PLAY</button>
 </div></div>
 <div id="dead"><div class="center"><h1 style="color:#ff4d4d">YOU DIED</h1><p style="font-weight:700">You respawn at the island of your sea. You keep your level, stats, money and fruit.</p><button class="big" id="again">RESPAWN</button></div></div>
@@ -570,7 +570,7 @@ function openStyles() {
   $("mb").querySelectorAll("[data-use]").forEach((b) => (b.onclick = () => { S.style = b.dataset.use; save(); drawSkills(); openStyles(); }));
 }
 const SWORD_SK = [["Z", "Spin Slash", 5, 12, 34, "aoe", { r: 6, self: true }], ["X", "Dash Slash", 7, 18, 42, "dash", { dist: 20 }]];
-const STATS = [["melee", "Melee", "Fists damage", 0xffffff], ["defense", "Health", "+20 max health each", 0], ["sword", "Sword", "Sword damage", 0], ["energy", "Energy", "+15 max energy each", 0], ["fruit", "Blox Fruit", "Fruit damage", 0]];
+const STATS = [["melee", "Melee", "Fists damage", 0xffffff], ["defense", "Health", "+20 max health each", 0], ["sword", "Sword", "Sword damage", 0], ["energy", "Energy", "+15 max energy each", 0], ["fruit", "Fruit Power", "Fruit damage", 0]];
 
 // ================= save =================
 const DEF = { lvl: 1, xp: 0, beli: 250, pts: 0, st: { melee: 0, defense: 0, sword: 0, energy: 0, fruit: 0 }, fruit: null, inv: [], swords: [], sword: null, sea: 0, freeSpin: true, seaUnlocked: false, bosses: {}, quest: null, pvp: false, pvpOffUntil: 0, pvpSeen: false, crew: 0 };
@@ -598,14 +598,14 @@ const maxHp = () => Math.round((100 + (S.lvl - 1) * 8 + S.st.defense * 20) * (1 
 const maxEn = () => Math.round((100 + Math.min(S.lvl - 1, 5000) * 4 + S.st.energy * 15) * (S.race === "Cyborg" ? 1.25 : 1));
 const xpNeed = () => Math.floor(60 + S.lvl * 45 + S.lvl * S.lvl * 2);
 const mult = (stat) => (1 + S.st[stat] * 0.05 + (S.lvl - 1) * 0.02) * (P.buso ? 1.15 : 1) * (S.race === "Human" ? 1.08 : 1) * raceBoost() * (stat === "fruit" && (S.awakened || []).includes(S.fruit) ? 1.25 : 1);
-// ---- Haki, like Blox Fruits: J = Buso (Aura: arms turn black, +15% damage, uses a little energy);
+// ---- Aura (saved as S.haki): J = Aura (arms turn black, +15% damage, uses a little energy);
 // E = Observation (Ken: for 6 seconds you dodge half of all hits; 25 s cooldown) ----
-// Haki is bought once from the Haki Teacher (both spawn islands): $1,500,000 for Aura and Observation.
+// Aura is bought once from the Aura Teacher (both spawn islands): $1,500,000.
 const HAKI_PRICE = 1500000;
 const KEN_PRICE = 5000000, KEN2_PRICE = 15000000;
 function openHaki() {
   const row = (name, about, have, id, price) => `<div class="row"><div class="grow"><b>${name}</b><div style="font-size:12px;opacity:.85">${about}</div></div>${have ? '<b style="color:#7dff7d">Learned</b>' : `<button class="btn blue" id="${id}" ${S.beli < price ? "disabled" : ""}>${money(price)}</button>`}</div>`;
-  openModal("Haki Teacher", "<p>Learn Haki, like the strongest pirates.</p>" +
+  openModal("Aura Teacher", "<p>Learn Aura and Instinct, like the strongest pirates.</p>" +
     row("Aura (J)", "Arms turn black: +15% damage. Uses a little energy.", S.haki, "hakib", HAKI_PRICE) +
     row("Instinct (E)", "The screen darkens and you see everyone's names on your island. You dodge hits until your dodges run out, then wait 90 seconds to use it again.", S.instinct, "kenb", KEN_PRICE) +
     (S.instinct ? row("Instinct V2", "Twice the dodges and no waiting when they run out, but every third hit still gets through.", S.instinct2, "ken2b", KEN2_PRICE) : ""));
@@ -613,7 +613,7 @@ function openHaki() {
   const k2 = $("ken2b"); if (k2) k2.onclick = () => { if (S.beli < KEN2_PRICE) return; S.beli -= KEN2_PRICE; S.instinct2 = true; save(); SFX.win(); show("Instinct V2 learned!", 3); openHaki(); };
   const k = $("kenb"); if (k) k.onclick = () => { if (S.beli < KEN_PRICE) return; S.beli -= KEN_PRICE; S.instinct = true; save(); SFX.win(); show("Instinct learned! Press E", 3); openHaki(); };
 }
-const needHaki = () => { if (S.haki) return false; show("Learn Aura from the Haki Teacher first ($1,500,000)", 1.5); return true; };
+const needHaki = () => { if (S.haki) return false; show("Learn Aura from the Aura Teacher first ($1,500,000)", 1.5); return true; };
 function toggleBuso() {
   if (!P.buso && needHaki()) return; P.buso = !P.buso; show(P.buso ? "Aura ON (+15% damage)" : "Aura OFF", 1); SFX.skill(); paintBuso(); }
 function paintBuso() { for (const m of [].concat(P.body.arms || [])) if (m && m.traverse) m.traverse((c) => { if (c.material) { c.userData.base ??= c.material; c.material = P.buso ? mat(0x111111) : c.userData.base; } }); }
@@ -623,12 +623,12 @@ function paintBuso() { for (const m of [].concat(P.body.arms || [])) if (m && m.
 const kenMax = () => (4 + Math.floor(S.lvl / 25)) * (S.instinct2 ? 2 : 1);
 function setKen(on) {
   P.ken = on; $("kenfx").style.opacity = on ? 1 : 0;
-  // Blox Fruits look: the world goes grey and dark, everyone else glows white
+  // Instinct: the world goes grey and dark, everyone else glows white
  $("kenTxt").style.display = on ? "block" : "none"; drawKen();
 }
 function drawKen() { $("kenTxt").textContent = `Instinct${S.instinct2 ? " V2" : ""} · ${P.kenLeft} dodge${P.kenLeft === 1 ? "" : "s"} left`; }
 function useKen() {
-  if (!S.instinct) return show("Learn Instinct from the Haki Teacher first ($5,000,000)", 1.5);
+  if (!S.instinct) return show("Learn Instinct from the Aura Teacher first ($5,000,000)", 1.5);
   if (P.ken) { setKen(false); return; }
   if ((P.kenCd || 0) > T) return show(`Instinct is tired: ${Math.ceil(P.kenCd - T)}s`, 1);
   P.kenLeft = kenMax(); SFX.skill(); ring(P.pos, 0xffffff, 8, 0.5); setKen(true);
@@ -723,7 +723,7 @@ for (const isl of ISLANDS.filter((i) => i.spawn)) {
   addNpc(isl, -4, 10, "Fighting Style Teacher", 0xff7043, () => openStyles(), { hat: "bandana", hatColor: 0xbf360c });
   addNpc(isl, -12, -2, "Pirate Recruiter", 0x212121, () => chooseSide(false), { hat: "tricorn" });
   addNpc(isl, -12, 8, "Marine Recruiter", 0xeceff1, () => chooseSide(false), { hat: "helmet", hatColor: 0x1565c0 });
-  addNpc(isl, 12, -4, "Haki Teacher", 0x37474f, () => openHaki(), { hat: "headphones" });
+  addNpc(isl, 12, -4, "Aura Teacher", 0x37474f, () => openHaki(), { hat: "headphones" });
   addNpc(isl, isl.r - 12, 0, "Boat Dealer", 0x1565c0, () => openBoats(), { hat: "tricorn", exact: true }); // on the shore, by the water
   { const dx = isl.x + isl.r - 6, dz = isl.z; for (let k = 0; k < 4; k++) { const plank = box(3, 0.4, 2.2, 0x8d6e63); plank.position.set(dx + k * 2.4, 1.2, dz); scene.add(plank); } } // a little dock
   addNpc(isl, 4, 10, "Sky Jump Master", 0x90caf9, openSkyJumps, { hat: "halo" });
@@ -1338,7 +1338,7 @@ function tradeDone(who, m) {
 }
 // ---- The Café (Second Sea, Harbor Town): an open building with tables, home of the Fruit Trader ----
 function buildCafe(isl) {
-  // A big walled café like the one in Blox Fruits: front door, windows, a long counter with stools,
+  // A big walled café: front door, windows, a long counter with stools,
   // tables everywhere, an upstairs balcony and a big sign on the roof.
   const OX = -55, OZ = 45, W = 48, D = 34, H = 9;
   const cx = isl.x + OX, cz = isl.z + OZ, y = groundAt(cx, cz), g = new THREE.Group(); g.position.set(cx, y, cz);
@@ -1380,7 +1380,7 @@ function buildCafe(isl) {
   for (let x = -11; x <= 11; x += 1.5) solids.push({ x: cx + x, z: cz + D / 2 - 5, r: 1.1 });
   const sign = makeLabel('CAFÉ', '#ffd23a', 512); sign.scale.set(16, 4, 1); sign.position.set(cx, y + H + 7, cz); scene.add(sign);
   addNpc(isl, OX - 6, OZ + D / 2 - 8, 'Fruit Trader', 0x7cb342, openTrade, { hat: 'tophat', exact: true });
-  addNpc(isl, OX + 6, OZ + D / 2 - 8, 'Café Manager', 0x4e342e, () => openModal('Café Manager', '<p>Welcome to the Café! Trade fruits with other players at the Fruit Trader. Crews, boats, Haki and fighting styles are sold around Harbor Town.</p>'), { hat: 'cap', exact: true });
+  addNpc(isl, OX + 6, OZ + D / 2 - 8, 'Café Manager', 0x4e342e, () => openModal('Café Manager', '<p>Welcome to the Café! Trade fruits with other players at the Fruit Trader. Crews, boats, Aura and fighting styles are sold around Harbor Town.</p>'), { hat: 'cap', exact: true });
 }
 function openCrew() {
   const full = S.crew >= 2;
@@ -1458,7 +1458,7 @@ function addCombo(n) {
 }
 setInterval(() => { if (comboT > 0 && (comboT -= 0.1) <= 0) { comboDmg = 0; if ($("combo")) $("combo").style.opacity = 0; } }, 100);
 function dmgText(pos, n, color) {
-  // big, bold numbers that pop up and fall away (Blox Fruits style); crits are bigger and yellow
+  // big, bold numbers that pop up and fall away; crits are bigger and yellow
   const big = n >= 1000, s = makeLabel(Math.round(n).toLocaleString(), color, 512);
   const k = big ? 1.5 : 1.15; s.scale.set(4.4 * k, 1.1 * k, 1); s.position.copy(pos).add(V(rnd(-1.2, 1.2), 4.5, rnd(-1.2, 1.2)));
   const v = V(rnd(-2, 2), 7, rnd(-2, 2));
@@ -1646,7 +1646,7 @@ function basicAttack() {
   const dir = aimDir(!(P.tool === 3 && S.fruit)); face(dir);
   if (P.tool === 3 && P.dragon) { const dir = aimDir(false); face(dir); P.atkCd = 0.35; shoot({ color: (FORMS[P.dragon] || FORMS.Dragon).color, size: 1.1, speed: 70, range: 60, dmg: 30 * mult("fruit") * 1.6, explode: 4, fxo: { burn: true } }, dir); return; }
   if (P.tool === 3 && S.fruit) {
-    // Like Blox Fruits, only some fruits have a click attack (M1): Frost swings an ice sword, the
+    // Only some fruits have a click attack (M1): Frost swings an ice sword, the
     // elemental ones shoot, and the rest have none (use Z X C V F).
     const f = FRUITS[S.fruit], m1 = FRUIT_M1[S.fruit];
     if (!m1) { P.en += cost; P.atkCd = 0.3; if (T - (P.m1Note || -9) > 4) { P.m1Note = T; show(`${S.fruit} has no click attack: use its moves (Z X C V F)`, 1.5); } return; }
@@ -2078,7 +2078,7 @@ function toggleBoat() {
   P.boat = { g, speed: 0, yaw: P.faceYaw, driving: true, sat: performance.now() }; P.pos.set(spot.x, 0.8, spot.z); P.vel.set(0, 0, 0);
 }
 
-// ================= input (Blox Fruits style) =================
+// ================= input =================
 const keys = {};
 let started = false, dead = false, shiftLock = false, rmb = false, modalOpen = false;
 // ---- chat with the players in your sea (Enter or /), filtered by the server ----
@@ -2263,7 +2263,7 @@ function openGacha() {
     requestAnimationFrame(step);
   };
 }
-// Inventory like Blox Fruits: tabs (Fruits, Swords, Styles, Items) with item tiles in a grid.
+// Inventory: tabs (Fruits, Swords, Styles, Items) with item tiles in a grid.
 let invTab = "fruits";
 function openInventory(tab) {
   invTab = tab || "fruits";
@@ -2279,7 +2279,7 @@ function openInventory(tab) {
     openModal("Inventory", `<div class="invgrid">${list.map((n) => { const st = STYLES[n], m = Math.floor((S.mastery || {})["style:" + n] ?? 50); return `<div class="tile ${(S.style || "Combat") === n ? "on" : ""}" data-st="${n}"><div class="ic" style="background:${hexc(st.color)}">${n[0]}</div>${n}<div class="sub">x${st.mult} · mastery ${m}</div></div>`; }).join("")}</div>`);
   } else {
     const it = [["Fragments", (S.frags || 0).toLocaleString(), "From raids, sea beasts and the Sea King"], ["Money", money(S.beli), "Beli"], [S.side === "Marine" ? "Honor" : "Bounty", (S.side === "Marine" ? S.honor || 0 : S.bounty || 0).toLocaleString(), S.side || "No side yet"],
-      ["Race", `${S.race} V${raceV()}`, RACES[S.race] ? RACES[S.race].perk : ""], ["Aura", S.haki ? "Learned" : "Not yet", "Haki Teacher"], ["Instinct", S.instinct2 ? "V2" : S.instinct ? "V1" : "Not yet", "Haki Teacher"],
+      ["Race", `${S.race} V${raceV()}`, RACES[S.race] ? RACES[S.race].perk : ""], ["Aura", S.haki ? "Learned" : "Not yet", "Aura Teacher"], ["Instinct", S.instinct2 ? "V2" : S.instinct ? "V1" : "Not yet", "Aura Teacher"],
       ["Leviathans beaten", String(S.leviKills || 0), `Next one: Lv. ${300 + 50 * (S.leviKills || 0)}`], ["Sea Kings beaten", String(S.seaKings || 0), ""], ["Awakened fruits", (S.awakened || []).join(", ") || "None", "Awakening Expert"],
       ["Boats", String((S.boats || []).length + 1), S.boatType || "Rowboat"], ["Jumps", String((S.skyJumps ? 12 : 2) + (S.race === "Angel" ? 1 : 0)), ""], ["Sea", seaTitle(), ""]];
     openModal("Inventory", `<div class="stat2">${it.map(([a, b, c]) => `<div><small>${a}</small>${b}${c ? `<small>${c}</small>` : ""}</div>`).join("")}</div>`);

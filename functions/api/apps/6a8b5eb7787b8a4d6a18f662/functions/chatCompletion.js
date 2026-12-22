@@ -128,7 +128,7 @@ const RETRY_PASS_WITHIN_MS = 45000;
 const FAST_HEADERS_MS = 6000;
 const RETRY_PASS_WAITS_MS = [2000, 4000, 7000, 10000];
 
-class GeminiError extends Error {
+export class GeminiError extends Error {
   constructor(message, { status = 0, retryable = false, badConfig = false } = {}) {
     super(message);
     this.status = status;
@@ -434,16 +434,16 @@ const counted = (context, kind, model) => {
   if (model) context.waitUntil(countAi(context.env.DB, "model:" + model));
 };
 
-// A message the AI's safety filter refused: the owner gets an email with who sent it and the
-// end of what they wrote (the newest message is at the end of the prompt).
-function flagged(context, err, user, prompt) {
+// A message the AI's safety filter refused: the owner gets an email with who sent it and the filter's reason
+// (like "blocked: SAFETY"), never the words. The Privacy Policy says our team can't see people's chats or what
+// they send the AI, so the message itself stays out of the email (scripts/test-owner-no-messages.mjs checks it).
+export function flagged(context, err, user) {
   if (!(err instanceof GeminiError && err.status === 451)) return;
-  const said = String(prompt || "").slice(-500).trim();
   const job = (
     alertOwner(context.env, {
       key: `flagged-msg:${(user && user.id) || "anon"}`,
       subject: `Flagged message from ${(user && user.full_name) || "someone"}`,
-      lines: [`User: ${(user && user.full_name) || "(no name)"} <${(user && user.email) || "?"}>`, `User id: ${(user && user.id) || "?"}`, `Why: ${String(err.message).slice(0, 120)}`, "What they wrote (the end of it):", said],
+      lines: [`User: ${(user && user.full_name) || "(no name)"} <${(user && user.email) || "?"}>`, `User id: ${(user && user.id) || "?"}`, `Why: ${String(err.message).slice(0, 120)}`, "What they wrote isn't included: people's messages stay private, even from us."],
     })
   );
   if (context.waitUntil) context.waitUntil(job);
@@ -629,7 +629,7 @@ export async function onRequestPost(context) {
         // 503 rather than 502: Cloudflare replaces 502 bodies on the custom domain with a
         // bare "error code: 502", which hid this message from users.
         counted(context, failKind(err));
-        flagged(context, err, user, prompt);
+        flagged(context, err, user);
         return json(failure(err), 503);
       }
     }
@@ -658,7 +658,7 @@ export async function onRequestPost(context) {
           await send({ done: true, model: r.model, effort, ...readNote, ...(r.more ? { more: true } : {}), ...(await settle(r.text, r.cut, r.stopped, r.tokens)) });
         } catch (err) {
           counted(context, failKind(err));
-          flagged(context, err, user, prompt);
+          flagged(context, err, user);
           await send({ ...failure(err), status: 503 });
         } finally {
           await writer.close().catch(() => {});

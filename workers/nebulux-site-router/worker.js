@@ -329,6 +329,8 @@ async function maintenance(request, env, url) {
   // Keep working while the site is down (they serve people's own websites and code, not the app):
   // "Sign in with Google" on published websites, and the Nebulux API (/v1/, API keys only).
   if ((path.indexOf("/site-auth/") === 0 || path.indexOf("/v1/") === 0) && (url.hostname === "nebuluxai.com" || url.hostname === "www.nebuluxai.com")) return null;
+  // The link at the bottom of an announcement email: the law says it must keep working (functions/unsubscribe.js).
+  if (path === "/unsubscribe" && (url.hostname === "nebuluxai.com" || url.hostname === "www.nebuluxai.com")) return null;
   if (crawlerMayRead(request, url)) return null;
   var main = url.hostname === "nebuluxai.com" || url.hostname === "www.nebuluxai.com";
   var page = DOWN_PAGE;
