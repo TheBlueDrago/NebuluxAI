@@ -57,7 +57,7 @@ export default function ConnectOrbit() {
             {error && <p className="mt-4 text-sm text-red-300">{error}</p>}
             <div className="mt-6 flex gap-3">
               <button onClick={() => (window.location.href = back)} className="flex-1 rounded-xl border border-white/15 py-2.5 text-sm hover:bg-white/5">Cancel</button>
-              <button onClick={allow} disabled={busy} className="flex-1 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+              <button onClick={allow} disabled={busy} className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
                 {busy ? "Connecting…" : "Allow"}
               </button>
             </div>

@@ -49,7 +49,7 @@ export default function TryGame() {
           )}
           <Link to="/arcade" className="tap-area inline-flex items-center px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-sm">More games</Link>
           <span className="flex-1" />
-          <Link to={START_FREE} className="tap-area inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white text-sm font-semibold hover:opacity-90">
+          <Link to={START_FREE} className="tap-area inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white text-sm font-semibold hover:opacity-90">
             <Sparkles className="w-4 h-4" /> Sign up to make your own
           </Link>
         </div>

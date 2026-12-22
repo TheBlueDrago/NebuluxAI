@@ -34,7 +34,7 @@ const AI_SKILLS = [
   { icon: Image, title: "Pictures", text: "Send up to 3 photos or screenshots and ask about them." },
   { icon: Mic, title: "Talk to it", text: "Tap the microphone and ask out loud, and it answers out loud too." },
   { icon: UserRoundPen, title: "Knows you", text: "Tell it about yourself once and every answer fits you, from your grade to how short you like replies." },
-  { icon: Layers, title: "Four AI models", text: "Nebulux AI for everyday help, plus Galaxy, Space and Nebula on Pro." },
+  { icon: Layers, title: "Four AI models", text: "Nebulux AI for everyday help, Space and Nebula for detailed work, and Galaxy for programming on Pro." },
 ];
 
 const FEATURES = [
@@ -94,7 +94,7 @@ const WHY = [
   { icon: Code2, title: "No coding, no hosting bills", text: "Describe a website or game and it's live in minutes at its own free web address. Building it yourself takes months and costs money." },
   { icon: GraduationCap, title: "Made for learning", text: "Study mode tutors you step by step, math shows like a textbook, and it makes quizzes and reads answers aloud." },
   { icon: ShieldCheck, title: "Safe for kids", text: "Every website and game is checked before it goes live, scams and adult content are blocked, and every page has a Report button." },
-  { icon: Sparkles, title: "Free to start, cheap after", text: "The Free plan gives you 100,000 tokens every 5 hours and 1,000,000 a week for all 4 AIs, 3 websites and unlimited games." + (PLANS_OPEN ? " And the paid plans are here." : " Pro and Team can't be bought yet.") },
+  { icon: Sparkles, title: "Free to start, cheap after", text: "The Free plan gives you 100,000 tokens every 5 hours and 1,000,000 a week for Nebulux AI, Space and Nebula, 3 websites and unlimited games." + (PLANS_OPEN ? " And the paid plans are here." : " Pro and Team can't be bought yet.") },
   { icon: Globe, title: "Always getting better", text: "New features almost every week, many from ideas people send us. See What's new." },
 ];
 
@@ -257,7 +257,7 @@ export default function Landing() {
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
             <Link
               to={START_FREE}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white text-lg font-semibold shadow-lg shadow-indigo-500/25 hover:opacity-90"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white text-lg font-semibold shadow-lg shadow-indigo-500/25 hover:opacity-90"
             >
               {from ? "Make your own for free" : "Get started for free"} <ArrowRight className="w-5 h-5" />
             </Link>
@@ -268,7 +268,7 @@ export default function Landing() {
               See how it works <ChevronDown className="w-4 h-4" />
             </a>
           </div>
-          <p className="mt-4 text-xs text-slate-500">Free: all 4 AIs, 3 websites, unlimited games · No credit card needed</p>
+          <p className="mt-4 text-xs text-slate-500">Free: 3 AIs, 3 websites, unlimited games · No credit card needed</p>
         </div>
         <div className="bh-up-late">
           <HeroCollage />
@@ -308,7 +308,7 @@ export default function Landing() {
         <div className="mt-8 text-center">
           <Link
             to={START_FREE}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white font-semibold hover:opacity-90"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white font-semibold hover:opacity-90"
           >
             Start chatting free <ArrowRight className="w-4 h-4" />
           </Link>
@@ -359,7 +359,7 @@ export default function Landing() {
         <ol className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
           {STEPS.map(([title, text], i) => (
             <li key={title} className="rounded-3xl bg-slate-900/50 border border-slate-800 p-6">
-              <span className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white font-bold flex items-center justify-center">{i + 1}</span>
+              <span className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 text-white font-bold flex items-center justify-center">{i + 1}</span>
               <p className="mt-4 text-lg font-semibold text-white">{title}</p>
               <p className="mt-1 text-slate-400">{text}</p>
             </li>

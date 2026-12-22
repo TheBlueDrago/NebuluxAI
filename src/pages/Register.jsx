@@ -184,7 +184,7 @@ export default function Register() {
     <AuthLayout
       icon={UserPlus}
       title="Create your account"
-      subtitle={TRIAL_ON ? `${TRIAL_WORDS} No credit card needed.` : "Free: all 4 AIs, 3 websites and unlimited games · No credit card needed"}
+      subtitle={TRIAL_ON ? `${TRIAL_WORDS} No credit card needed.` : "Free: 3 AIs, 3 websites and unlimited games · No credit card needed"}
       footer={
         <>
           Already have an account?{" "}

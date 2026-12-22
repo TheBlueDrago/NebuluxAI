@@ -201,7 +201,7 @@ function DomainDialog({ siteName, allowed, trial, onUpgrade, initialHost, onClos
                     type="button"
                     disabled={busy || auto.busy}
                     onClick={autoSetup}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-500 to-fuchsia-500 px-4 py-2.5 font-semibold text-[#fff] hover:opacity-90 disabled:opacity-50"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-2.5 font-semibold text-[#fff] hover:opacity-90 disabled:opacity-50"
                   >
                     {auto.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />} Set up automatically
                   </button>

@@ -111,7 +111,7 @@ function SiteCard({ site, onEdit, onToggleHidden, onDelete, inGallery, onToggleG
             <SitePreviewThumb html={site.html} />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-white font-bold text-lg">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-fuchsia-600 flex items-center justify-center text-white font-bold text-lg">
                 {initialOf(site.name)}
               </div>
             </div>
@@ -395,13 +395,13 @@ export default function DesignerDashboard() {
         <ThemeToggle light={lightMode} onToggle={toggleLight} />
         <button
           onClick={() => navigate("/chat/shop")}
-          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
+          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-600 to-fuchsia-600 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
         >
           <Crown className="w-4 h-4" /> Upgrade
         </button>
         <button
           onClick={() => openProfile("main")}
-          className="keep-color w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-sm font-bold text-white"
+          className="keep-color w-9 h-9 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 flex items-center justify-center text-sm font-bold text-white"
           title="Account" aria-label="Your profile and settings"
         >
           {avatarInitial}

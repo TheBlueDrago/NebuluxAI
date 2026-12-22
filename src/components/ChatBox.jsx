@@ -604,7 +604,7 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
                       : "w-full min-w-0 text-[var(--cl-text)] text-[15.5px] leading-[1.7] font-serif"
                     : `max-w-[80%] min-w-0 px-4 py-3 rounded-2xl text-sm leading-relaxed ${
                         m.role === "user"
-                          ? "whitespace-pre-wrap [overflow-wrap:anywhere] bg-gradient-to-br from-indigo-500 to-indigo-600 text-white rounded-br-sm"
+                          ? "whitespace-pre-wrap [overflow-wrap:anywhere] bg-gradient-to-br from-indigo-600 to-indigo-600 text-white rounded-br-sm"
                           : "bg-slate-800 text-slate-100 rounded-bl-sm border border-slate-700/50"
                       }`
                 }
@@ -679,7 +679,7 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
                 </button>
               )}
               {m.role === "user" && !claude && (
-                <div className="keep-color w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-xs font-bold text-white shrink-0">
+                <div className="keep-color w-7 h-7 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
                   {userInitial || "U"}
                 </div>
               )}

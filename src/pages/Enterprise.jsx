@@ -167,7 +167,7 @@ export default function Enterprise({ embedded = false }) {
           <button
             type="submit"
             disabled={busy || !form.confirm}
-            className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 text-white font-semibold hover:opacity-90 disabled:opacity-60"
+            className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold hover:opacity-90 disabled:opacity-60"
           >
             {busy && <Loader2 className="w-4 h-4 animate-spin" />} {mine ? "Send again" : "Send application"}
           </button>

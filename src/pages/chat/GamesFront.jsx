@@ -139,7 +139,7 @@ function EmptyState({ onCreate }) {
       <p className="text-slate-500 text-sm mt-1">Be the first to create a game with AI.</p>
       <button
         onClick={onCreate}
-        className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white text-sm font-semibold hover:opacity-90 transition-opacity"
+        className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-indigo-600 text-white text-sm font-semibold hover:opacity-90 transition-opacity"
       >
         <Plus className="w-4 h-4" /> Create a game
       </button>
@@ -274,7 +274,7 @@ export default function GamesFront() {
         <button
           onClick={goGameDesigner}
           title="Create a game"
-          className="shrink-0 inline-flex items-center gap-1.5 pl-2.5 pr-2.5 sm:pr-3 h-9 rounded-full bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white text-sm font-semibold hover:opacity-90 transition-opacity"
+          className="shrink-0 inline-flex items-center gap-1.5 pl-2.5 pr-2.5 sm:pr-3 h-9 rounded-full bg-gradient-to-br from-fuchsia-600 to-indigo-600 text-white text-sm font-semibold hover:opacity-90 transition-opacity"
         >
           <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Create</span>
@@ -282,7 +282,7 @@ export default function GamesFront() {
         <div className="relative shrink-0">
           <button
             onClick={() => setMenuOpen((o) => !o)}
-            className="keep-color w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-sm font-bold text-white"
+            className="keep-color w-9 h-9 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 flex items-center justify-center text-sm font-bold text-white"
             title="Account" aria-label="Your profile and settings"
           >
             {avatarInitial}

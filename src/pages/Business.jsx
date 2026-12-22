@@ -26,7 +26,7 @@ export default function Business() {
           For shops, cafés, clubs, freelancers and side projects. No designer, no code: describe it and Nebulux AI builds it.
         </p>
         <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
-          <Link to={START_FREE} className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white font-semibold hover:opacity-90">
+          <Link to={START_FREE} className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white font-semibold hover:opacity-90">
             Build my site free <ArrowRight className="w-4 h-4" />
           </Link>
           <Link to="/contact?topic=business" className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-slate-200 font-medium hover:bg-slate-700/70">

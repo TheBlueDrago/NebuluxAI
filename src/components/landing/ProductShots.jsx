@@ -11,7 +11,7 @@ const template = (id) => (SITE_TEMPLATES.find((t) => t.id === id) || SITE_TEMPLA
 
 export function BrowserFrame({ address, children, className = "" }) {
   return (
-    <div className={`rounded-2xl bg-slate-900 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 overflow-hidden ${className}`}>
+    <div role="img" aria-label={`A website made with Nebulux AI, at ${address}`} className={`rounded-2xl bg-slate-900 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 overflow-hidden ${className}`}>
       <div className="flex items-center gap-2 px-3 py-2 bg-slate-800/80 border-b border-slate-700/60">
         <span className="flex gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
@@ -51,7 +51,7 @@ function Bubble({ me, children }) {
 
 export function ChatShot({ className = "" }) {
   return (
-    <div className={`rounded-2xl bg-slate-900/95 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 p-4 space-y-3 ${className}`}>
+    <div role="img" aria-label="A chat with Nebulux AI" className={`rounded-2xl bg-slate-900/95 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 p-4 space-y-3 ${className}`}>
       <div className="flex items-center gap-2 pb-2 border-b border-slate-800">
         <span className="w-7 h-7 rounded-lg overflow-hidden flex items-center justify-center">
           <BlackholeIcon className="w-full h-full" />
@@ -75,7 +75,7 @@ export function ChatShot({ className = "" }) {
 // A little neon jump game on a phone.
 export function GameShot({ className = "" }) {
   return (
-    <div className={`mx-auto w-[220px] rounded-[2.2rem] bg-slate-950 border-[6px] border-slate-700 shadow-2xl shadow-fuchsia-950/50 overflow-hidden ${className}`}>
+    <div role="img" aria-label="A game made with Nebulux AI, on a phone" className={`mx-auto w-[220px] rounded-[2.2rem] bg-slate-950 border-[6px] border-slate-700 shadow-2xl shadow-fuchsia-950/50 overflow-hidden ${className}`}>
       <div className="h-5 flex justify-center items-center">
         <span className="w-16 h-1.5 rounded-full bg-slate-700" />
       </div>
@@ -117,7 +117,7 @@ export function GameShot({ className = "" }) {
 
 export function ShopShot({ className = "" }) {
   return (
-    <div className={`relative ${className}`}>
+    <div role="img" aria-label="A store made with Nebulux AI, with a new order coming in" className={`relative ${className}`}>
       <div className="rounded-2xl bg-white text-slate-900 shadow-2xl shadow-indigo-950/60 p-4 w-full max-w-xs mx-auto">
         <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-amber-200 via-orange-200 to-rose-200 flex items-center justify-center">
           <ShoppingBag className="w-12 h-12 text-orange-500" />
@@ -144,7 +144,7 @@ export function TeamShot({ className = "" }) {
     ["S", "from-emerald-500 to-teal-500", "Sam", "Writing the About page"],
   ];
   return (
-    <div className={`rounded-2xl bg-slate-900/95 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 p-4 ${className}`}>
+    <div role="img" aria-label="A team of three building a website together" className={`rounded-2xl bg-slate-900/95 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 p-4 ${className}`}>
       <div className="flex items-center gap-2">
         <Users className="w-5 h-5 text-sky-300" />
         <span className="text-sm font-semibold text-white">Team · Café website</span>
@@ -183,7 +183,7 @@ export function EnterpriseShot({ className = "" }) {
     ["F", "from-indigo-500 to-sky-500"],
   ];
   return (
-    <div className={`rounded-2xl bg-slate-900/95 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 p-5 ${className}`}>
+    <div role="img" aria-label="An organization with 24 seats" className={`rounded-2xl bg-slate-900/95 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 p-5 ${className}`}>
       <div className="flex items-center gap-3">
         <span className="w-11 h-11 rounded-xl bg-violet-500/15 border border-violet-400/40 flex items-center justify-center">
           <Building2 className="w-6 h-6 text-violet-300" />
@@ -215,7 +215,7 @@ export function EnterpriseShot({ className = "" }) {
 export function SafetyShot({ className = "" }) {
   const checks = ["No adult content", "No scams or fake login forms", "No harmful code", "Emails kept private"];
   return (
-    <div className={`rounded-2xl bg-slate-900/95 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 p-5 ${className}`}>
+    <div role="img" aria-label="A safety check that passed: no adult content, no scams or fake login forms, no harmful code, and emails kept private" className={`rounded-2xl bg-slate-900/95 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 p-5 ${className}`}>
       <div className="flex items-center gap-3">
         <span className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center">
           <ShieldCheck className="w-6 h-6 text-emerald-300" />
@@ -242,7 +242,7 @@ export function SafetyShot({ className = "" }) {
 // The hero picture: a real template in a browser, with the chat and a game floating over it.
 export function HeroCollage() {
   return (
-    <div className="relative mx-auto max-w-2xl pb-10 sm:pb-16">
+    <div role="img" aria-label="A website, a chat and a game made with Nebulux AI" className="relative mx-auto max-w-2xl pb-10 sm:pb-16">
       <SiteShot id="landing" address="my-startup.nebuluxai.com" />
       <div className="absolute -left-3 sm:-left-10 -bottom-2 sm:bottom-0 w-[58%] sm:w-[46%] rounded-2xl bg-slate-900/95 border border-slate-700/70 shadow-2xl p-3 space-y-2">
         <Bubble me>Make a landing page for my app, with pricing</Bubble>

@@ -232,7 +232,7 @@ function AvatarTab({ goShop }) {
             Get it in the Shop first <Star />
           </button>
         ) : (
-          <button onClick={save} disabled={saved === "saving"} className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-white font-semibold hover:opacity-90 disabled:opacity-60">
+          <button onClick={save} disabled={saved === "saving"} className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white font-semibold hover:opacity-90 disabled:opacity-60">
             {saved === "saving" ? "Saving…" : saved === "saved" ? "Saved! Wear it in your games" : saved === "error" ? "Couldn't save, try again" : "Save avatar"}
           </button>
         )}
@@ -361,7 +361,7 @@ function FriendChat({ friend, onBack }) {
       {note && <p className="text-xs text-amber-200 pb-1">{note}</p>}
       <form onSubmit={send} className="flex gap-2">
         <input aria-label={`Message ${friend.name}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={80} placeholder={`Message ${friend.name}`} className="flex-1 min-w-0 rounded-xl bg-white/5 border border-white/10 focus:border-white/40 outline-none px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500" />
-        <button className="px-4 py-2 rounded-xl bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-white text-sm font-semibold">Send</button>
+        <button className="px-4 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white text-sm font-semibold">Send</button>
       </form>
       <p className="mt-2 text-[11px] text-slate-500">No links, phone numbers, emails or other personal info: those messages aren't sent.</p>
     </div>
@@ -415,7 +415,7 @@ function FriendsTab({ onPlay }) {
         className="flex gap-2"
       >
         <input aria-label="Friend code or username" value={who} onChange={(e) => setWho(e.target.value)} placeholder="Friend code or username" maxLength={80} className="flex-1 min-w-0 rounded-xl bg-white/5 border border-white/10 focus:border-white/40 outline-none px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500" />
-        <button className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-white text-sm font-semibold">
+        <button className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white text-sm font-semibold">
           <UserPlus className="w-4 h-4" /> Add
         </button>
       </form>

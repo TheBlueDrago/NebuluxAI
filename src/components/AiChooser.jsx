@@ -24,17 +24,16 @@ export default function AiChooser({ value, onChange, plan, allowFable, labels = 
     return () => document.removeEventListener("mousedown", h);
   }, []);
 
-  // Access follows credits, not plans: an AI is unlocked while you have credits for it
-  // (from a plan, a bought pack, referrals, promo codes or an admin). Before credits load,
-  // allow the basics and fall back to the plan for the others. An AI with no credits can
-  // still be picked: the out-of-credits card then offers to buy its credits (any plan) or upgrade.
+  // Every AI draws from one shared usage pool (useCredits gives Infinity, or 0 once the limit is used up), so an
+  // AI is only off when that limit is reached. Before it loads, allow the basics and fall back to the plan for the
+  // others. Galaxy (the coding AI) is Pro and up whatever the pool says (needsPro below).
   const shell = useAppShell();
   const credits = shell?.credits;
   const REMAINING = { ai: "aiRemaining", code: "aiCodeRemaining", opus5: "galaxy5Remaining", fable: "space5Remaining" };
   const canUse = (id) => {
     if ((id === "opus5" || id === "fable") && !allowFable) return false;
     const left = credits?.[REMAINING[id]];
-    if (typeof left === "number" && Number.isFinite(left)) return left > 0;
+    if (typeof left === "number") return left > 0;
     if (id === "ai" || id === "code") return true;
     return hasProFeatures(plan);
   };
@@ -95,16 +94,13 @@ export default function AiChooser({ value, onChange, plan, allowFable, labels = 
                   {offHere || needsPro ? (
                     <Lock className="w-3.5 h-3.5 text-slate-500" />
                   ) : (
-                    !allowed && <span className="text-[10px] font-semibold text-amber-300">Buy credits</span>
+                    !allowed && <span className="text-[10px] font-semibold text-amber-300">Limit reached</span>
                   )}
                 </button>
               );
             })}
             {!allowFable && (
               <p className="px-2.5 py-1 text-[10px] text-slate-500">Space & Nebula: Website Designer only</p>
-            )}
-            {OPTIONS.some((o) => !canUse(o.id)) && (
-              <p className="px-2.5 py-1 text-[10px] text-slate-500">No credits for an AI? Pick it to buy its credits, whatever your plan, or upgrade.</p>
             )}
           </motion.div>
         )}

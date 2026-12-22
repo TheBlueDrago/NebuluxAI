@@ -108,7 +108,7 @@ export default function Feedback() {
             )}
             <input type="text" name="website" aria-label="Leave this empty" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             {error && <p className="mt-2 text-sm text-red-400" role="alert">{error}</p>}
-            <button type="submit" disabled={busy} className="mt-3 w-full min-h-[48px] rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-2">
+            <button type="submit" disabled={busy} className="mt-3 w-full min-h-[48px] rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-2">
               {busy && <Loader2 className="w-4 h-4 animate-spin" />} Send to the owner
             </button>
           </>

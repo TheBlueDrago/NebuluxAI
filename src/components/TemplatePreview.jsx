@@ -43,7 +43,7 @@ export default function TemplatePreview({ template, onClose, onUse }) {
         </div>
         <button
           onClick={() => onUse(template)}
-          className="shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white text-sm font-semibold hover:opacity-90"
+          className="shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white text-sm font-semibold hover:opacity-90"
         >
           <span className="hidden sm:inline">Use this template</span>
           <span className="sm:hidden">Use it</span>

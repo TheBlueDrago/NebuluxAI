@@ -777,7 +777,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
         <button
           onClick={onOpenProfile}
           title="Account" aria-label="Your profile and settings"
-          className="keep-color w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-xs font-bold text-white hover:opacity-90 transition-opacity shrink-0"
+          className="keep-color w-8 h-8 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 flex items-center justify-center text-xs font-bold text-white hover:opacity-90 transition-opacity shrink-0"
         >
           {ownerInitial}
         </button>
@@ -818,7 +818,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
           <div className="hidden sm:flex items-center -space-x-2">
             <div
-              className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-xs font-bold text-white ring-2 ring-slate-900"
+              className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 flex items-center justify-center text-xs font-bold text-white ring-2 ring-slate-900"
               title="You"
             >
               {ownerInitial}
@@ -845,7 +845,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
 
           <button
             onClick={onUpgrade}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-600 to-fuchsia-600 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
           >
             <Crown className="w-4 h-4" /> Upgrade
           </button>
@@ -932,7 +932,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
               if (m.role === "user") {
                 return (
                   <div key={i} className="flex justify-end">
-                    <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-gradient-to-br from-indigo-500 to-indigo-600 text-white text-sm">
+                    <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-gradient-to-br from-indigo-600 to-indigo-600 text-white text-sm">
                       {m.content}
                     </div>
                   </div>
@@ -1217,7 +1217,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
                     className={`flex-1 min-w-0 rounded-xl px-3 py-2 text-sm outline-none border ${domainAllowed ? "bg-slate-800 border-slate-700/50 focus:border-indigo-500/60 text-white" : "bg-slate-800/40 border-slate-700/30 text-slate-500 placeholder:text-slate-600 cursor-not-allowed"}`}
                   />
                   {!domainAllowed && (
-                    <button type="button" onClick={onUpgrade} className="shrink-0 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 px-3 py-2 text-xs font-semibold text-[#fff] hover:opacity-90">
+                    <button type="button" onClick={onUpgrade} className="shrink-0 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-3 py-2 text-xs font-semibold text-[#fff] hover:opacity-90">
                       Upgrade
                     </button>
                   )}

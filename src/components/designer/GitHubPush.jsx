@@ -128,7 +128,7 @@ export default function GitHubPush({ html, siteName, plan, onUpgrade }) {
                 <p className="text-slate-400 text-xs mb-3">{access.why}</p>
                 <button
                   onClick={onUpgrade}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-br from-indigo-600 to-fuchsia-600 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90"
                 >
                   See plans
                 </button>
@@ -193,7 +193,7 @@ export default function GitHubPush({ html, siteName, plan, onUpgrade }) {
                 <button
                   onClick={handlePush}
                   disabled={!selectedRepo || !!busy || !html}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-br from-indigo-600 to-fuchsia-600 text-white text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
                 >
                   {busy === "push" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                   {busy === "push" ? "Pushing…" : `Push ${path}`}

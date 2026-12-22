@@ -495,7 +495,7 @@ export default function Profile({ open, onClose, onBack, initialView = "main", o
             ) : (
               <>
                 <div className="p-6 flex flex-col items-center text-center">
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-2xl font-bold text-white shadow-lg shadow-indigo-500/20">
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 flex items-center justify-center text-2xl font-bold text-white shadow-lg shadow-indigo-500/20">
                     {loading ? "?" : initials}
                   </div>
                   {loading ? (

@@ -123,7 +123,7 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
         <Card>
           <div className="divide-y divide-slate-800">
             <div className="flex items-center gap-3 py-2.5">
-              <span className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-xs font-bold text-white">{(user?.full_name || user?.email || "Y")[0].toUpperCase()}</span>
+              <span className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 flex items-center justify-center text-xs font-bold text-white">{(user?.full_name || user?.email || "Y")[0].toUpperCase()}</span>
               <span className="flex-1 text-[14px] text-slate-200">{user?.email || "You"}</span>
               <span className="text-[12px] text-slate-400">Owner</span>
             </div>

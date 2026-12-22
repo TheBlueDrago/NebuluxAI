@@ -202,7 +202,7 @@ export default function ApiPlatform() {
           <h1 className="mt-3 text-4xl sm:text-6xl font-bold text-white">Put Nebulux AI in your own app</h1>
           <p className="mt-4 text-lg text-slate-300 max-w-2xl mx-auto">One simple API for chat, writing and code. Make a key, add funds, and call it from any language. You only pay for what you use.</p>
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link to={signup} className="rounded-full px-7 py-3.5 font-semibold text-white bg-gradient-to-r from-indigo-500 to-fuchsia-500 shadow-lg shadow-fuchsia-500/30 hover:brightness-110">Get an API key</Link>
+            <Link to={signup} className="rounded-full px-7 py-3.5 font-semibold text-white bg-gradient-to-r from-indigo-600 to-fuchsia-600 shadow-lg shadow-fuchsia-500/30 hover:brightness-110">Get an API key</Link>
             <Link to={login} className="rounded-full px-7 py-3.5 font-semibold text-white border border-white/15 bg-white/5 hover:bg-white/10">Log in</Link>
           </div>
         </section>

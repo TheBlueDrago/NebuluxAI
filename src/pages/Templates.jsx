@@ -83,7 +83,7 @@ export default function Templates() {
                 </button>
                 <button
                   onClick={() => use(t)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white text-sm font-semibold hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white text-sm font-semibold hover:opacity-90"
                 >
                   Use it <ArrowRight className="w-4 h-4" />
                 </button>
@@ -106,7 +106,7 @@ export default function Templates() {
               <Link to={`/play/${g.name}`} className="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl border border-slate-700 text-slate-200 text-sm font-medium hover:bg-slate-800"><Play className="w-4 h-4" /> Play</Link>
               <button
                 onClick={() => (isAuthenticated ? navigate("/chat/game-designer", { state: { fresh: true, remix: g.name } }) : navigate("/register?returnTo=" + encodeURIComponent(`/play/${g.name}`)))}
-                className="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white text-sm font-semibold hover:opacity-90"
+                className="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white text-sm font-semibold hover:opacity-90"
               >
                 Use it <ArrowRight className="w-4 h-4" />
               </button>

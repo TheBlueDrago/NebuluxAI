@@ -140,7 +140,7 @@ export default function WhatsNew() {
         ))}
       </div>
       <div className="mt-14 text-center">
-        <Link to={START_FREE} className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white font-semibold hover:opacity-90">
+        <Link to={START_FREE} className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white font-semibold hover:opacity-90">
           Try it free
         </Link>
       </div>

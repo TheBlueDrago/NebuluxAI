@@ -110,7 +110,7 @@ export default function Play() {
         ))}
         <Link
           to={makeYourOwn}
-          className="tap-area shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white text-xs font-semibold hover:opacity-90"
+          className="tap-area shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white text-xs font-semibold hover:opacity-90"
         >
           <Sparkles className="w-3.5 h-3.5" /> Make your own
         </Link>

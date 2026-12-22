@@ -624,7 +624,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
         <button
           onClick={onOpenProfile}
           title="Account" aria-label="Your profile and settings"
-          className="keep-color w-8 h-8 rounded-full bg-gradient-to-br from-fuchsia-500 to-indigo-500 flex items-center justify-center text-xs font-bold text-white hover:opacity-90 transition-opacity shrink-0"
+          className="keep-color w-8 h-8 rounded-full bg-gradient-to-br from-fuchsia-600 to-indigo-600 flex items-center justify-center text-xs font-bold text-white hover:opacity-90 transition-opacity shrink-0"
         >
           {ownerInitial}
         </button>
@@ -662,7 +662,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
           <button
             onClick={onUpgrade}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-600 to-fuchsia-600 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
           >
             <Crown className="w-4 h-4" /> Upgrade
           </button>
@@ -706,7 +706,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
               if (m.role === "user") {
                 return (
                   <div key={i} className="flex justify-end">
-                    <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-gradient-to-br from-fuchsia-500 to-indigo-600 text-white text-sm">
+                    <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-gradient-to-br from-fuchsia-600 to-indigo-600 text-white text-sm">
                       {m.content}
                     </div>
                   </div>

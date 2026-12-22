@@ -178,7 +178,7 @@ function EnterpriseCard({ onEnterprise }) {
       </div>
       <button
         onClick={onEnterprise}
-        className="mt-4 w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-500 text-white font-medium hover:opacity-90 transition-opacity"
+        className="mt-4 w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white font-medium hover:opacity-90 transition-opacity"
       >
         Contact sales
         <ArrowRight className="w-4 h-4" />
@@ -323,7 +323,7 @@ export default function Subscriptions({ onFree, offer }) {
       <div className="mt-10 w-full max-w-md mx-auto">
         <button
           onClick={onFree}
-          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white font-medium hover:opacity-90 transition-opacity"
+          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-br from-indigo-600 to-fuchsia-600 text-white font-medium hover:opacity-90 transition-opacity"
         >
           Continue
           <ArrowRight className="w-4 h-4" />
