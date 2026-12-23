@@ -240,13 +240,13 @@ export default function Monitor({ onBack }) {
       transition={{ duration: 0.6, ease: "easeInOut" }}
     >
       <div className="w-full max-w-3xl flex items-center justify-between gap-3">
-        <button onClick={onBack} className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white text-sm">
+        <button onClick={onBack} className="tap-area inline-flex items-center gap-1.5 text-slate-300 hover:text-white text-sm">
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
         <h1 className="text-2xl font-bold text-white inline-flex items-center gap-2">
           <ShieldCheck className="w-6 h-6 text-sky-300" /> Monitor
         </h1>
-        <button onClick={() => refresh("manual")} disabled={refreshing} className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white text-sm disabled:opacity-60">
+        <button onClick={() => refresh("manual")} disabled={refreshing} className="tap-area inline-flex items-center gap-1.5 text-slate-300 hover:text-white text-sm disabled:opacity-60">
           <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} /> Refresh
         </button>
       </div>
