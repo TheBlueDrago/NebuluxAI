@@ -4,6 +4,10 @@
 // Two sets of "hands", with the same look() and step():
 //   Nebulux in Chrome, the extension (nebulux-in-chrome/): the person's own browser, with a yes for each website
 //   the Nebulux Browser panel (components/code/NebuluxBrowser.jsx): pages without their scripts, not signed in anywhere
+// A "search" step is Nebulux Search (Wikipedia and Wikidata, cloudflare-lib/nebuluxsearch.js), never Google or DuckDuckGo:
+// in the panel it shows the results; with Nebulux in Chrome the results come back to the AI as a list and nothing opens.
+// (The app's server client is loaded only when needed, so the tests can run this file in Node.)
+const serverCall = async (name, body) => (await import("@/api/base44Client")).base44.functions.invoke(name, body);
 
 export const MAX_TURNS = 25;
 
@@ -66,10 +70,21 @@ export async function chromeStatus() {
   return { version: r.version, off: !!r.off };
 }
 export const chromeVersion = () => seen;
+// Nebulux Search for the AI in Chrome: -> { ok, note } with the results written out, so it can open the right address.
+export async function searchNote(q, invoke = serverCall) {
+  const words = String(q || "").trim().slice(0, 300);
+  if (!words) return { error: "There were no words to search for." };
+  const r = await invoke("web-browse", { action: "search", q: words }).catch(() => null);
+  const list = r?.data?.results;
+  if (!Array.isArray(list)) return { error: r?.data?.error || "Nebulux Search isn't working right now." };
+  if (!list.length) return { ok: true, note: `Nebulux Search found nothing for "${words.slice(0, 80)}"` };
+  const lines = list.slice(0, 6).map((x, i) => `${i + 1}. ${String(x.title || "").slice(0, 120)}: ${String(x.url || "").slice(0, 300)}`);
+  return { ok: true, note: `Nebulux Search for "${words.slice(0, 80)}":\n${lines.join("\n")}` };
+}
 export const chromeHands = {
   name: "chrome",
   look: (options) => askChrome({ type: "look", options }),
-  step: (step) => askChrome({ type: "step", step }),
+  step: (step) => (step?.do === "search" ? searchNote(step.q) : askChrome({ type: "step", step })),
 };
 
 // Where the AI may work: "chrome", "panel" or "off" (kept in this browser). Until it's picked: Chrome when the extension is here.

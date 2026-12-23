@@ -126,7 +126,6 @@ export async function onRequestPost({ request, env }) {
       if (!(await allow(`avatar:${me}`, 30, 3600))) return json({ error: TOO_MANY }, 429);
       const avatar = cleanAvatar(body.avatar);
       const w = await wallet(db, me);
-      if (user.role === "admin") w.owned = Object.keys(SHOP);
       if (!["hat:" + avatar.hat, "face:" + avatar.face, "design:" + avatar.design, "back:" + avatar.back, "trail:" + avatar.trail, "walk:" + avatar.walk].every((i) => owns(w, i))) return json({ error: "Buy that item in the Shop first." }, 403);
       await db.prepare("INSERT INTO avatars (user_id, data) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data").bind(me, JSON.stringify(avatar)).run();
       return json({ avatar });
@@ -144,8 +143,7 @@ export async function onRequestPost({ request, env }) {
     }
     if (body.action === "shop") {
       const w = await wallet(db, me);
-      // Admins (the owner) have unlimited Stardust and every item.
-      if (user.role === "admin") return json({ nebux: 999999999, owned: Object.keys(SHOP), prices: SHOP, dailyReady: false, dailyAmount: DAILY_NEBUX, playLeft: 0 });
+      // Admins get no free Stardust or items: their wallet works like everyone's (owner 2026-12-23).
       return json({ nebux: w.nebux, owned: w.owned, prices: SHOP, dailyReady: w.daily !== today(), dailyAmount: DAILY_NEBUX, playLeft: Math.max(0, PLAY_CAP - (w.playDay === today() ? w.playEarned : 0)) });
     }
     // Promo codes for the Stardust shop. NEBULUXAIISTUFF: unlimited Stardust (the owner's choice).
@@ -182,7 +180,6 @@ export async function onRequestPost({ request, env }) {
       const game = String(body.game || ""), price = Math.floor(Number(body.price));
       if (!SPEND_GAMES.includes(game)) return json({ error: "This game can't use Stardust." }, 403);
       if (!(price >= 1 && price <= 5000)) return json({ error: "That price doesn't look right." }, 400);
-      if (user.role === "admin") return json({ ok: true, stardust: 999999999 });
       const r = await db.prepare("UPDATE wallets SET nebux = nebux - ? WHERE user_id = ? AND nebux >= ?").bind(price, me, price).run();
       if (!r.meta || !r.meta.changes) return json({ error: "Not enough Stardust.", stardust: (await wallet(db, me)).nebux }, 400);
       return json({ ok: true, stardust: (await wallet(db, me)).nebux });

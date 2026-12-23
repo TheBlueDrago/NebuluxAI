@@ -1,6 +1,6 @@
 // Offline test: what the pages and the Help assistant say about the plans matches what the app does.
-// - Free has Nebulux AI, Space and Nebula; Galaxy (the coding AI) needs Pro or higher (AppShellContext CODE_PLANS,
-//   owner 2026-10-05). No page may say the Free plan has all 4 AIs.
+// - Free has only Nebulux AI; Galaxy, Space and Nebula need Pro or higher (AppShellContext CODE_PLANS, the server's
+//   cloudflare-lib/planTotals.js mayUseTier; owner 2026-12-23). No page may say the Free plan has more than Nebulux AI.
 // - The AI chooser has no "Buy credits" label (per-AI credits are gone; every AI shares one usage pool).
 // - While payments are off, the Help assistant never tells anyone to buy something.
 // - The plan cards promise higher usage limits than Free, so payments can't be turned on before Pro's and Team's
@@ -21,25 +21,29 @@ const files = (dir) =>
     return statSync(new URL("../" + p, import.meta.url)).isDirectory() ? files(p) : /\.(jsx?|html)$/.test(n) ? [p] : [];
   });
 
-// Galaxy is Pro and up, Free isn't.
+// Galaxy, Space and Nebula are Pro and up, Free isn't.
 const shell = read("src/components/AppShellContext.jsx");
 const codePlans = JSON.parse((/const CODE_PLANS = (\[[^\]]*\]);/.exec(shell) || [, "[]"])[1].replace(/'/g, '"'));
 assert(codePlans.includes("pro") && !codePlans.includes("free"), "Galaxy (the coding AI) is Pro and up in the app (" + codePlans.join(", ") + ")");
 const chooser = read("src/components/AiChooser.jsx");
-assert(/const needsPro = o\.id === "code" && shell\?\.codeAllowed === false;/.test(chooser), "the chooser locks Galaxy below Pro");
+assert(/const freeOnly = shell\?\.codeAllowed === false;/.test(chooser) && /const needsPro = o\.id !== "ai" && freeOnly;/.test(chooser), "the chooser locks Galaxy, Space and Nebula below Pro");
+const P = await import(new URL("../cloudflare-lib/planTotals.js", import.meta.url).href);
+assert(JSON.stringify(P.STRONG_AI_PLANS) === JSON.stringify(codePlans), "the server's plans for Galaxy, Space and Nebula are the app's (" + P.STRONG_AI_PLANS.join(", ") + ")");
+assert(P.mayUseTier("free", "ai") && !["aiCode", "galaxy5", "space5"].some((t) => P.mayUseTier("free", t)) && ["aiCode", "galaxy5", "space5"].every((t) => P.mayUseTier("pro", t)), "Free: only Nebulux AI; Pro: all 4");
 
 // No page says Free has all 4 AIs.
-const all4 = /(free[^.<"`]{0,40}all (4|four) AI|all (4|four) AIs?[^.<"`]{0,40}free)/i;
+const all4 = /(free[^.<"`]{0,40}(all (4|four)|3|three) AI|all (4|four) AIs?[^.<"`]{0,40}free)/i;
 const said = files("src").concat(files("public")).filter((f) => all4.test(read(f)));
 assert(said.length === 0, "no page says the Free plan has all 4 AIs " + said.join(", "));
 const landing = read("src/pages/Landing.jsx");
-assert(/Free: 3 AIs, 3 websites, unlimited games · No credit card needed/.test(landing), "home page: 'Free: 3 AIs' under the main button");
-assert(/for Nebulux AI, Space and Nebula, 3 websites and unlimited games/.test(landing), "home page: Free's usage is for Nebulux AI, Space and Nebula");
-assert(/and Galaxy for programming on Pro\./.test(landing) && !/plus Galaxy, Space and Nebula on Pro/.test(landing), "home page: only Galaxy is said to need Pro");
-assert(/It's free: 3 AIs, 3 websites and unlimited games\./.test(read("src/pages/Guide.jsx")), "Guides: 'It's free: 3 AIs'");
-assert(/"Free: 3 AIs, 3 websites and unlimited games · No credit card needed"/.test(read("src/pages/Register.jsx")), "sign-up page: 'Free: 3 AIs' (when there's no free week)");
+assert(/Free: Nebulux AI, 3 websites, unlimited games · No credit card needed/.test(landing), "home page: 'Free: Nebulux AI' under the main button");
+assert(/for Nebulux AI, 3 websites and unlimited games/.test(landing) && !/for Nebulux AI, Space and Nebula/.test(landing), "home page: Free's usage is for Nebulux AI only");
+assert(/plus Galaxy for programming and Space and Nebula for detailed work on Pro and up\./.test(landing), "home page: Galaxy, Space and Nebula are said to need Pro");
+assert(/It's free: Nebulux AI, 3 websites and unlimited games\./.test(read("src/pages/Guide.jsx")), "Guides: 'It's free: Nebulux AI'");
+assert(/"Free: Nebulux AI, 3 websites and unlimited games · No credit card needed"/.test(read("src/pages/Register.jsx")), "sign-up page: 'Free: Nebulux AI' (when there's no free week)");
 const pricing = read("src/pages/Pricing.jsx");
-assert(/Space and Nebula, for more detailed websites and writing, are on every plan, Free included\. Galaxy, for programming, comes with Pro and Team\./.test(pricing) && !/Extra AI models on Pro and Team/.test(pricing), "Pricing FAQ: Space and Nebula on every plan, Galaxy on Pro and Team");
+assert(/They come with Pro, Team and Enterprise, and with the free week of Pro\. On the Free plan you can use Nebulux AI\./.test(pricing) && !/on every plan, Free included\. Galaxy/.test(pricing), "Pricing FAQ: Galaxy, Space and Nebula on Pro and up, Free has Nebulux AI");
+assert(/On the Free plan you can use Nebulux AI\. The stronger AIs, Galaxy, Space and Nebula, come with Pro and above/.test(read("src/pages/Legal.jsx")), "Terms: Free has Nebulux AI, the stronger AIs come with Pro");
 
 // The chooser: no buying, and an AI is only off when the shared limit is used up.
 assert(!/Buy credits|buy its credits/i.test(chooser), "the AI chooser never says to buy credits");
@@ -55,7 +59,7 @@ if (!PAYMENTS_ON) {
   assert(/Payments are turned off for now: Pro \(\$15\/month\) and Team \(\$20\/month, up to 3 people\), usage credits and API funds can't be bought yet, and nothing is charged\./.test(HELP_RULES), "Help assistant (payments off): says nothing can be bought or charged");
   assert(/Promo codes only give a percentage off at checkout, so they can't be used until payments are turned on\./.test(HELP_RULES), "Help assistant (payments off): promo codes wait for payments");
 }
-assert(/Galaxy \(coding, Pro and higher\), Space and Nebula \(the strongest, every plan\)/.test(HELP_RULES) && /- Free plan: those usage limits, Nebulux AI, Space and Nebula, 3 published websites and unlimited games\./.test(HELP_RULES), "Help assistant: which AIs Free has");
+assert(/Galaxy \(coding\), Space and Nebula \(the strongest\), which need Pro or higher/.test(HELP_RULES) && /- Free plan: those usage limits, Nebulux AI only \(not Galaxy, Space or Nebula\)/.test(HELP_RULES), "Help assistant: Free has only Nebulux AI");
 assert(/\$\{PAYMENTS_ON\s*\?/.test(helpSrc) && (helpSrc.match(/PAYMENTS_ON\s*\?/g) || []).length >= 3, "Help assistant: its buying lines follow the payments switch");
 const { TRIAL_ON } = await import(new URL("../cloudflare-lib/offers.js", import.meta.url).href);
 assert(!TRIAL_ON || /New accounts get a free week of Pro, with no credit card, then go back to Free\. One per person\./.test(HELP_RULES), "Help assistant: knows about the free week of Pro");

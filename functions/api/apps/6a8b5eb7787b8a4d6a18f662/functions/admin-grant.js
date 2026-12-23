@@ -4,11 +4,19 @@
 // snapshot every existing user's plan and bonus balance when server-side credits
 // went live. Body: { grants: [{ userId, plan?, planExpiresAt?, seats?, banned?, blockedUntil?, bonus? }] }
 // (Secret can't be granted any more; Enterprise takes the number of seats.)
-// Plans (owner 2026-12-21): Monitor can always change a free, trial or granted plan, but never a plan
-// someone bought: those grants are refused (and so are they while purchases can't be checked).
+// Plans (owner 2026-12-21): Monitor can always change a free or granted plan, but never a plan someone
+// bought: those grants are refused (and so are they while purchases can't be checked). A plan change
+// doesn't end the free week of Pro; { endTrial: "terms" | "abuse" } does, and only for breaking the Terms
+// or abusing the offer (owner + Vidish 2026-12-23).
+// { action: "delete-child", userId }: a parent or guardian asked, or the account is known to be under 13.
+// The account and its information are deleted (cloudflare-lib/accountdelete.js) and the email is kept
+// only as a scrambled code for 12 months (cloudflare-lib/childblock.js). Can't be used on an admin.
 import { json } from "../../../../../cloudflare-lib/published.js";
 import { currentUser, applyGrant, boughtPlanOf } from "../../../../../cloudflare-lib/credits.js";
 import { logAdmin } from "../../../../../cloudflare-lib/audit.js";
+import { getRow } from "../../../../../cloudflare-lib/db.js";
+import { deleteAccountData } from "../../../../../cloudflare-lib/accountdelete.js";
+import { blockChild } from "../../../../../cloudflare-lib/childblock.js";
 
 const PLANS = ["free", "pro", "team", "enterprise"];
 
@@ -31,6 +39,16 @@ export async function onRequestPost(context) {
         removed: (await env.PUBLISHED_HTML.get("removed-users", "json")) || [],
         held: (await env.PUBLISHED_HTML.get("net-held", "json")) || [],
       });
+    if (body.action === "delete-child") {
+      const uid = typeof body.userId === "string" ? body.userId : "";
+      const target = uid && env.DB ? await getRow(env.DB, "User", uid) : null;
+      if (!target) return json({ error: "That account doesn't exist any more." }, 404);
+      if (target.role === "admin") return json({ error: "An admin account can't be deleted this way." }, 400);
+      if (target.email) await blockChild(env.DB, target.email);
+      const r = await deleteAccountData(env, target);
+      await logAdmin(env.PUBLISHED_HTML, user, "delete-child", { userId: uid }, request);
+      return json({ ok: true, ...r });
+    }
     const grants = Array.isArray(body.grants) ? body.grants : [];
     const saved = [];
     const refused = [];
@@ -47,8 +65,8 @@ export async function onRequestPost(context) {
       await applyGrant(env.PUBLISHED_HTML, g.userId, g);
       saved.push(g.userId);
       const changed = {};
-      for (const f of ["plan", "planExpiresAt", "banned", "blockedUntil", "seats", "bonus", "removed", "email"]) if (f in g) changed[f] = g[f];
-      const action = "removed" in g ? (g.removed ? "remove-account" : "restore-account") : "grant";
+      for (const f of ["plan", "planExpiresAt", "banned", "blockedUntil", "seats", "bonus", "removed", "email", "endTrial"]) if (f in g) changed[f] = g[f];
+      const action = "removed" in g ? (g.removed ? "remove-account" : "restore-account") : "endTrial" in g ? "end-free-week" : "grant";
       await logAdmin(env.PUBLISHED_HTML, user, action,{ userId: g.userId, ...changed }, request);
     }
     if (refused.length && !saved.length) return json({ error: refused[0].reason, refused }, 409);

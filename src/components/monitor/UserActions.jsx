@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { askConfirm } from "@/lib/dialogs";
-import { Crown, Clock, ShieldCheck, EyeOff, UserX, RotateCcw, MailWarning } from "lucide-react";
+import { Crown, Clock, ShieldCheck, EyeOff, UserX, RotateCcw, MailWarning, Trash2, CalendarX } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
 const UNIT_MS = { days: 86400000, months: 30 * 86400000, years: 365 * 86400000 };
 
-export default function UserActions({ user, onApply }) {
+const WEEK_MS = 7 * 86400000;
+
+export default function UserActions({ user, onApply, onDeleted }) {
   const [plan, setPlan] = useState(user.plan === "secret" ? "free" : user.plan || "free");
   const [seats, setSeats] = useState(5);
   const [days, setDays] = useState(30);
@@ -38,6 +40,30 @@ export default function UserActions({ user, onApply }) {
   const restoreAccount = () => run({ banned: false, blockedUntil: null, removed: false, email: user.email || "" });
 
   const who = user.email || "this account";
+  // The free week of Pro (owner + Vidish 2026-12-23): a plan change doesn't end it. Only this does, and only
+  // for breaking the Terms or abusing the offer (admin-grant.js endTrial).
+  const trialLive = !user.noTrial && !user.endTrial && user.created_date && Date.now() - new Date(user.created_date).getTime() < WEEK_MS;
+  const [endWhy, setEndWhy] = useState("terms");
+  const endTrial = async () => {
+    const why = endWhy === "abuse" ? "abused the free-week offer" : "broke the Terms";
+    if (!(await askConfirm(`End ${who}'s free week of Pro now because they ${why}? They go back to the Free plan. Only do this for breaking the Terms or abusing the offer.`, { confirmLabel: "End free week", danger: true }))) return;
+    run({ endTrial: endWhy });
+  };
+  // A parent or guardian asked, or the account is known to be under 13: everything is deleted, and the
+  // email is kept only as a scrambled code for 12 months so it can't sign up again (admin-grant.js).
+  const deleteChild = async () => {
+    if (!(await askConfirm(`Delete ${who} because they're under 13? The account and everything in it (chats, sites, games, birthday, Orbit data) are deleted for good. This can't be undone.`, { confirmLabel: "Delete for good", danger: true }))) return;
+    setBusy(true);
+    setErr("");
+    try {
+      await base44.functions.invoke("admin-grant", { action: "delete-child", userId: user.id });
+      onDeleted?.(user.id);
+    } catch (e) {
+      setErr(e?.response?.data?.error || e?.message || "That didn't work. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
   const applyPlan = async () => {
     // Giving away a paid plan is confirmed first (it's worth money, and one click did it).
     if (plan !== "free" && !await askConfirm(`Give ${who} the ${plan} plan ${forever ? "forever" : `for ${days} day${days === 1 ? "" : "s"}`}?`)) return;
@@ -147,6 +173,27 @@ export default function UserActions({ user, onApply }) {
           <Crown className="w-3.5 h-3.5" /> Set membership
         </button>
       </div>
+      {trialLive && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-slate-400">On the free week of Pro. Changing the plan doesn't end it.</span>
+          <select
+            aria-label="Why end the free week"
+            value={endWhy}
+            onChange={(e) => setEndWhy(e.target.value)}
+            className="bg-slate-800 border border-slate-700/60 rounded-lg px-2 py-1.5 text-xs text-white outline-none"
+          >
+            <option value="terms">Broke the Terms</option>
+            <option value="abuse">Abused the offer</option>
+          </select>
+          <button
+            onClick={endTrial}
+            disabled={busy}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-800 text-[#fff] text-xs font-medium hover:bg-orange-700 disabled:opacity-50"
+          >
+            <CalendarX className="w-3.5 h-3.5" /> End free week
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <input
@@ -190,6 +237,15 @@ export default function UserActions({ user, onApply }) {
         >
           <UserX className="w-3.5 h-3.5" /> Remove account
         </button>
+        {user.role !== "admin" && (
+          <button
+            onClick={deleteChild}
+            disabled={busy}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-950 border border-red-700/60 text-red-200 text-xs font-medium hover:bg-red-900 disabled:opacity-50"
+          >
+            <Trash2 className="w-3.5 h-3.5" /> Delete (under 13)
+          </button>
+        )}
       </div>
       <p className="text-[11px] text-slate-500">
         A ban or block stops them using the AI, publishing, promo codes, referral credits and team invites. Pages they already published stay up until you

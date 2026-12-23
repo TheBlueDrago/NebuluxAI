@@ -16,8 +16,8 @@ const seenKey = (id, v) => `nx-terms:${id}:${v}`;
 const FALLBACK_VERSION = LEGAL_UPDATED;
 
 const POINTS = [
-  "Nebulux AI is owned and operated by Nebulux LLC. If you pay for something and it arrives late or not at all, contact support: we'll try to get it to you, but we can't guarantee 100% that you'll get it.",
-  "You're 13 or older. If you're under 18, a parent or guardian agrees to these terms with you.",
+  "Nebulux AI is owned and operated by Nebulux LLC. If you pay for something and it arrives late or not at all, contact support@nebuluxai.com: if we can't deliver something you paid for, we refund what you paid for the part you didn't get. Payments are turned off right now.",
+  "You're 13 or older. If you're under 18, a parent or guardian agrees to these terms with you. An account whose birthday is under 13 is deleted, and entering a false birthday breaks the terms.",
   "Be kind and safe: no bullying, hate, threats, adult content, scams or anything illegal, in chats or in websites and games you make.",
   "Never share passwords, card numbers or private details (your address, school or phone number) with the AI or on pages you publish.",
   "The AI can make mistakes. Check important answers, and don't rely on it for medical, legal or money decisions.",

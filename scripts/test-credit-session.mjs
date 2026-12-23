@@ -81,7 +81,7 @@ up = await S.readPool(db, "u2", "free");
 assert(up.plan === "free" && up.sUsed === 5000 && up.wUsed === 5000, "moving to a smaller plan doesn't reset anything");
 up = await S.readPool(db, "u2", "team");
 assert(up.sUsed === 0 && up.wUsed === 0 && up.plan === "team", "...and upgrading again resets again");
-assert(S.sessionExempt({ email: "hiuhinarra@gmail.com" }) && !S.sessionExempt({ email: "kid@example.com" }), "the owner's accounts have no limits");
+assert(S.sessionExempt === undefined, "no account skips the usage limits, the owner's included (owner 2026-12-23)");
 
 // ---- the AI itself (chatCompletion.js): one pool for every AI ----
 const { TERMS_VERSION } = await import(R + "cloudflare-lib/terms.js");
@@ -114,7 +114,20 @@ const send = async (body) => {
   return [r.status, await r.json().catch(() => ({}))];
 };
 const sUsed = async () => (await S.readPool(db, "u9")).sUsed;
-let [st, b] = await send({});
+// On Free only Nebulux AI answers (owner 2026-12-23): Galaxy, Space and Nebula are for Pro and up,
+// whoever asks, admins included; the free week of Pro (or a plan given in Monitor) unlocks them.
+me = { id: "u8", role: "admin", email: "free8@example.com" };
+let st, b;
+for (const model of ["claude_sonnet_4_6", "claude_opus_4_8", "claude-sonnet-5"]) {
+  asked = 0;
+  [st, b] = await send({ model });
+  assert(st === 403 && b.needsPlan === "pro" && asked === 0 && /Free plan you can use Nebulux AI/.test(b.error), `Free can't use ${model}, admins included (Google isn't asked)`);
+}
+[st, b] = await send({});
+assert(st === 200 && b.content === "Hello!", "...but Free can use Nebulux AI");
+store.set("grant:u9", JSON.stringify({ plan: "pro" }));
+me = { id: "u9", role: "user", email: "kid9@example.com" };
+[st, b] = await send({});
 assert(st === 200 && b.used === 96 && b.credits.limits.session.used === 96 && b.credits.limits.week.used === 96, `a quick answer uses its tokens (1 typed + 60 + 140 thinking/4 = ${b.used}), not the 50,000-token chat history`);
 gwork = { candidatesTokenCount: 3000, thoughtsTokenCount: 6000 };
 [st, b] = await send({ model: "claude_sonnet_4_6" });
@@ -149,9 +162,10 @@ store.set("usage:u9:" + new Date().toISOString().slice(0, 7), JSON.stringify({ a
 gwork = { candidatesTokenCount: 60, thoughtsTokenCount: 140 };
 [st, b] = await send({ model: "claude-sonnet-5" });
 assert(st === 200 && b.content === "Hello!", "the old per-AI monthly credits no longer stop anything (all used up, it still answers)");
-me = { id: "u-owner", role: "user", email: "hiuhinarra@gmail.com" };
+const { EXEMPT } = await import(R + "cloudflare-lib/terms.js");
+me = { id: "u-owner", role: "admin", email: [...EXEMPT][0] };
 [st, b] = await send({});
-assert(st === 200 && b.credits.limits === null && !(await S.readPool(db, "u-owner")), "the owner's accounts have no limits");
+assert(st === 200 && b.credits.limits && b.credits.limits.session.used > 0 && (await S.readPool(db, "u-owner")).sUsed > 0, "the owner's admin account uses its plan's limits like everyone (owner 2026-12-23: 'make my account go with the plan')");
 
 // ---- the app's helpers (src/lib/creditRefresh.js, src/lib/creditCost.js) ----
 const app = await import(R + "src/lib/creditRefresh.js");
@@ -162,7 +176,7 @@ ls = app.limitsState({ session: { pct: 100, left: 0, resetAt: N + 60e3 }, week: 
 assert(ls.out === "session" && ls.resetAt === N + 60e3, "app: a used-up 5-hour limit pauses sending until it resets");
 ls = app.limitsState({ session: { pct: 100, left: 0, resetAt: N - 1000 }, week: { pct: 40, left: 600000, resetAt: N + 864e5 }, out: "session" }, N);
 assert(!ls.out && ls.session.pct === 0, "app: once its time is up, it counts as fresh even before the next check");
-assert(app.limitsState(null, N).out === null, "app: no limits (the owner): nothing is paused");
+assert(app.limitsState(null, N).out === null, "app: no limits sent: nothing is paused");
 assert(app.resetsText(N + (3 * 60 + 12) * 60000, N) === "Resets in 3 hr 12 min" && app.resetsText(N + 45 * 60000, N) === "Resets in 45 min", "app: the 5-hour limit says when it resets like Claude (Resets in 3 hr 12 min)");
 assert(/^Resets \w{3} \d/.test(app.resetsText(N + 3 * 864e5, N, true)), "app: the weekly limit names the day: " + app.resetsText(N + 3 * 864e5, N, true));
 const cc = await import(R + "src/lib/creditCost.js");

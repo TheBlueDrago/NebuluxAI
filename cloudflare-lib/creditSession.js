@@ -16,8 +16,8 @@
 //
 // D1 (token_pool), not KV: KV's free tier allows only 1,000 writes a day for the whole site. A message is
 // checked (and the 5-hour timer started) as it's sent, and charged once its reply is done; a reply that
-// got no answer costs nothing. The owner's own accounts (terms.js EXEMPT) have no limits.
-import { exempt } from "./terms.js";
+// got no answer costs nothing. Every account follows its plan's limits, the owner's own included (owner
+// 2026-12-23: "make my account go with the plan").
 
 export const SESSION_HOURS = 5;
 export const WEEK_DAYS = 7;
@@ -72,8 +72,6 @@ const ensure = (db) =>
     ready = null;
     throw e;
   }));
-
-export const sessionExempt = (user) => exempt(user);
 
 const toks = (s) => Math.ceil(String(s || "").length / 4);
 

@@ -93,7 +93,7 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
 {
   const { readFileSync } = await import("node:fs");
   const legal = readFileSync(new URL("../src/pages/Legal.jsx", import.meta.url), "utf8").replace(/\s+/g, " ");
-  assert(/Websites and games you published during the week stay online\./.test(legal) && /Pro-only features, such as Nebulux Code, stop when the week ends\./.test(legal), "the Terms say what stays and what stops after the free week");
+  assert(/Websites and games you published during the week stay online\./.test(legal) && /Pro-only features stop when the week ends, such as Galaxy, Space, Nebula and Nebulux Code\./.test(legal), "the Terms say what stays and what stops after the free week");
   const serve = readFileSync(new URL("../cloudflare-lib/published.js", import.meta.url), "utf8");
   assert(!/unpublish|take ?down/i.test(serve), "nothing takes published sites down when a plan ends (so 'stay online' is true)");
 }

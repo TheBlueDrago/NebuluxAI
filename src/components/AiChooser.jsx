@@ -26,9 +26,15 @@ export default function AiChooser({ value, onChange, plan, allowFable, labels = 
 
   // Every AI draws from one shared usage pool (useCredits gives Infinity, or 0 once the limit is used up), so an
   // AI is only off when that limit is reached. Before it loads, allow the basics and fall back to the plan for the
-  // others. Galaxy (the coding AI) is Pro and up whatever the pool says (needsPro below).
+  // others. On Free only the first one, Nebulux AI, can be used: Galaxy, Space and Nebula are Pro and up whatever
+  // the pool says (needsPro below; the server refuses them too, cloudflare-lib/planTotals.js mayUseTier).
   const shell = useAppShell();
   const credits = shell?.credits;
+  const freeOnly = shell?.codeAllowed === false;
+  // A plan that ends (like the free week of Pro) moves a locked choice back to Nebulux AI.
+  useEffect(() => {
+    if (freeOnly && value !== "ai") onChange("ai");
+  }, [freeOnly, value, onChange]);
   const REMAINING = { ai: "aiRemaining", code: "aiCodeRemaining", opus5: "galaxy5Remaining", fable: "space5Remaining" };
   const canUse = (id) => {
     if ((id === "opus5" || id === "fable") && !allowFable) return false;
@@ -65,8 +71,8 @@ export default function AiChooser({ value, onChange, plan, allowFable, labels = 
             {OPTIONS.map((o) => {
               const allowed = canUse(o.id);
               const offHere = (o.id === "opus5" || o.id === "fable") && !allowFable;
-              // The coding AI is Pro and up: below that it opens the upgrade popup.
-              const needsPro = o.id === "code" && shell?.codeAllowed === false;
+              // Everything but Nebulux AI is Pro and up: below that it opens the upgrade popup.
+              const needsPro = o.id !== "ai" && freeOnly;
               return (
                 <button
                   key={o.id}
@@ -99,8 +105,10 @@ export default function AiChooser({ value, onChange, plan, allowFable, labels = 
                 </button>
               );
             })}
-            {!allowFable && (
-              <p className="px-2.5 py-1 text-[10px] text-slate-500">Space & Nebula: Website Designer only</p>
+            {freeOnly ? (
+              <p className="px-2.5 py-1 text-[11px] text-slate-400">Free plan: {labels.ai || "Nebulux AI"} only. The others come with Pro.</p>
+            ) : (
+              !allowFable && <p className="px-2.5 py-1 text-[10px] text-slate-500">Space & Nebula: Website Designer only</p>
             )}
           </motion.div>
         )}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { WEB_SEARCH_SETTING } from "@/lib/aiStream";
 import { createPortal } from "react-dom";
 import { X, Search, Settings as Gear, UserCircle, ShieldCheck, CreditCard, Gauge, Briefcase, Brain, Code, Plug, KeyRound, Monitor, Sun, Moon, Github, Globe, Chrome, Check, ChevronRight, ArrowUpRight } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -242,9 +243,11 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
     capabilities: (
       <>
         <H first>Capabilities</H>
-        <Row title="Web search" sub="Let Nebulux AI look things up on the web when a question needs fresh facts.">
-          <Toggle on={web} onChange={(v) => (setWeb(v), lsSet("nx-web", v ? "on" : "off"))} label="Web search" />
-        </Row>
+        {WEB_SEARCH_SETTING && (
+          <Row title="Web search" sub="Let Nebulux AI look things up on the web when a question needs fresh facts.">
+            <Toggle on={web} onChange={(v) => (setWeb(v), lsSet("nx-web", v ? "on" : "off"))} label="Web search" />
+          </Row>
+        )}
         <Row title="Intro animation" sub="Play the Nebulux AI intro when you sign in or open the site. Tap anywhere to skip it.">
           <Toggle on={splash} onChange={(v) => (setSplash(v), lsSet("nx-splash", v ? "on" : "off"))} label="Intro animation" />
         </Row>
@@ -292,7 +295,7 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
             <Globe className="w-6 h-6 text-[var(--cl-text)]" />
             <div className="flex-1 min-w-0">
               <p className="text-[15px] text-[var(--cl-text)]">Nebulux Browser</p>
-              <p className="text-[13px] text-[var(--cl-muted)]">Web search and pages beside your chats, on every plan. In Nebulux Code (Pro and up) the AI can also use it for you.</p>
+              <p className="text-[13px] text-[var(--cl-muted)]">Web pages in tabs beside your chats, with Nebulux Search, on every plan. In Nebulux Code (Pro and up) the AI can also use it for you.</p>
             </div>
             <span className="flex items-center gap-1 text-[13px] text-emerald-400"><Check className="w-4 h-4" /> On</span>
           </div>

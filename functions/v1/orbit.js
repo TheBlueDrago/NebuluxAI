@@ -19,10 +19,13 @@ import { allow } from "../../cloudflare-lib/ratelimit.js";
 import { exempt } from "../../cloudflare-lib/terms.js";
 import { seal, unseal, isSealed } from "../../cloudflare-lib/seal.js";
 import { handleAuth, sha } from "../../cloudflare-lib/auth.js";
-import { update } from "../../cloudflare-lib/db.js";
+import { update, getRow } from "../../cloudflare-lib/db.js";
+import { deleteAccountData } from "../../cloudflare-lib/accountdelete.js";
+import { blockChild } from "../../cloudflare-lib/childblock.js";
 import { turnstileOn } from "../../cloudflare-lib/turnstile.js";
 import { orbitGenerate } from "../api/apps/6a8b5eb7787b8a4d6a18f662/functions/chatCompletion.js";
-import { publicUrl, parseResults, pageText, viewHtml } from "../api/apps/6a8b5eb7787b8a4d6a18f662/functions/web-browse.js";
+import { publicUrl, pageText, viewHtml } from "../api/apps/6a8b5eb7787b8a4d6a18f662/functions/web-browse.js";
+import { nebuluxSearch, SEARCH_CREDIT } from "../../cloudflare-lib/nebuluxsearch.js";
 
 const ORIGINS = [/^https:\/\/nebuluxorbit\.thebluedragonstriker\.workers\.dev$/, /^https:\/\/([a-z0-9-]+\.)?nebulux-orbit\.pages\.dev$/, /^https:\/\/orbit\.nebuluxai\.com$/, /^https:\/\/nebuluxai\.com$/, /^http:\/\/localhost(:\d+)?$/];
 // The weekly allowance in tokens: the ORBIT_WEEKLY_TOKENS setting on Cloudflare, or this.
@@ -419,7 +422,15 @@ export async function onRequestPost({ request, env }) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || isNaN(new Date(birth)) || ageOf(birth) > 120 || ageOf(birth) < 0) return out(request, { error: "Enter your real birthday." }, 400);
       await db.prepare("INSERT INTO orbit_ages (user_id, birth, at) VALUES (?, ?, ?)").bind(me.user_id, birth, Date.now()).run();
       await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS user_ages (user_id TEXT PRIMARY KEY, birth TEXT NOT NULL, at INTEGER NOT NULL)"), db.prepare("INSERT OR IGNORE INTO user_ages (user_id, birth, at) VALUES (?, ?, ?)").bind(me.user_id, birth, Date.now())]).catch(() => {});
-      return out(request, { ok: true, under13: ageOf(birth) < 13 });
+      if (ageOf(birth) >= 13) return out(request, { ok: true, under13: false });
+    }
+    // Under 13 (owner + Vidish 2026-12-23): the account and its information are deleted, Orbit's and the birthday
+    // included, and the email is blocked from signing up for 12 months (scrambled, cloudflare-lib/childblock.js).
+    if (under13 || (action === "setbirth" && !ageRow)) {
+      const user = (await getRow(db, "User", me.user_id).catch(() => null)) || { id: me.user_id };
+      if (user.email) await blockChild(db, user.email).catch(() => {});
+      await deleteAccountData(env, user).catch(() => {});
+      return out(request, { error: "Nebulux Orbit is for people 13 and older, so this account and its information have been deleted. A parent or guardian can contact support@nebuluxai.com with any questions.", under13: true, removed: true }, 403);
     }
     const termsRow = await db.prepare("SELECT version FROM orbit_terms WHERE user_id = ?").bind(me.user_id).first();
     // Looked up only when needed (one more database read).
@@ -519,7 +530,7 @@ export async function onRequestPost({ request, env }) {
     // Everything else needs the current Terms accepted.
     if (needTerms && !["load", "save"].includes(action)) return out(request, { error: "Please accept Orbit's Terms of Service and Privacy Policy first.", needTerms: true, termsVersion: ORBIT_TERMS_VERSION }, 403);
     // Then the birthday (one for Nebulux AI and Orbit), and Orbit is for 13 and up.
-    if (action !== "signout" && (!ageRow || under13)) return out(request, { error: under13 ? "Your account isn't available yet." : "Enter your birthday first.", needBirth: !ageRow, under13 }, 403);
+    if (action !== "signout" && (!ageRow || under13)) return out(request, { error: "Enter your birthday first.", needBirth: !ageRow, under13 }, 403);
     // Tasks, goals, chat and memory kept with the account, so every device shows the same Orbit.
     if (action === "load") {
       const row = await db.prepare("SELECT data, at FROM orbit_data WHERE user_id = ?").bind(me.user_id).first();
@@ -624,7 +635,8 @@ export async function onRequestPost({ request, env }) {
       return (await gmailSend(a, to, subject, text)) ? out(request, { ok: true }) : out(request, { error: "Gmail didn't send it. Try again." }, 502);
     }
 
-    // The browser: search results, or a page (its text for Orbit, and a safe copy to show in a tab).
+    // The browser: Nebulux Search results (Wikipedia and Wikidata, no DuckDuckGo or Google), or a page
+    // (its text for Orbit, and a safe copy to show in a tab).
     if (action === "web_search" || action === "web_open") {
       if (!(await allow(`orbit-web:${me.user_id}`, 60, 60))) return out(request, { error: "Too many pages at once. Wait a minute." }, 429);
       const headers = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36 NebuluxOrbit/1.0", accept: "text/html,application/xhtml+xml", "accept-language": "en-US,en;q=0.9" };
@@ -632,9 +644,9 @@ export async function onRequestPost({ request, env }) {
         if (action === "web_search") {
           const q = String(body.q || "").trim().slice(0, 300);
           if (!q) return out(request, { results: [] });
-          const res = await fetch("https://html.duckduckgo.com/html/?q=" + encodeURIComponent(q), { headers, cf: { cacheTtl: 600, cacheEverything: true } });
-          if (!res.ok) return out(request, { error: "Search isn't working right now." }, 502);
-          return out(request, { results: parseResults(await res.text()) });
+          const found = await nebuluxSearch(q).catch(() => null);
+          if (!found) return out(request, { error: "Search isn't working right now." }, 502);
+          return out(request, { results: found.filter((r) => publicUrl(r.url)), credit: SEARCH_CREDIT });
         }
         const u = publicUrl(body.url);
         if (!u) return out(request, { error: "That address can't be opened." }, 400);

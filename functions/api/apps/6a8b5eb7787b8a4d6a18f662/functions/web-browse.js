@@ -1,11 +1,13 @@
-// The Nebulux Browser in Nebulux Code: web search and reading a page as text, for signed-in people.
-//   { action: "search", q }  -> { results: [{ title, url, snippet }] }   (DuckDuckGo's plain HTML page)
+// The Nebulux Browser in Nebulux Code: Nebulux Search and reading a page as text, for signed-in people.
+//   { action: "search", q }  -> { results: [{ title, url, snippet, source }], credit }
+//                               (Nebulux Search: Wikipedia and Wikidata, cloudflare-lib/nebuluxsearch.js; no DuckDuckGo or Google)
 //   { action: "open", url }  -> { url, title, text }                       (the page's readable text)
 // Only public http(s) addresses are opened: never this server's own network, local addresses or
 // raw IP numbers, so nobody can use it to reach things that aren't on the open web.
 import { json } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { termsAccepted, TERMS_MESSAGE } from "../../../../../cloudflare-lib/terms.js";
+import { nebuluxSearch, SEARCH_CREDIT } from "../../../../../cloudflare-lib/nebuluxsearch.js";
 
 const MAX_TEXT = 20000;
 const PER_MINUTE = 20;
@@ -36,25 +38,6 @@ export function publicUrl(raw) {
   if (/(^|\.)(localhost|local|internal|lan|home|corp|intranet)$/.test(h)) return null;
   if (u.port && !["80", "443"].includes(u.port)) return null;
   return u;
-}
-
-export function parseResults(html) {
-  const out = [];
-  const parts = String(html).split('class="result__a"').slice(1);
-  for (const part of parts) {
-    if (out.length >= 8) break;
-    const href = (part.match(/href="([^"]+)"/) || [])[1];
-    const title = (part.match(/>([\s\S]*?)<\/a>/) || [])[1];
-    const snip = (part.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/a>/) || [])[1];
-    if (!href) continue;
-    let url = href.replace(/&amp;/g, "&");
-    const uddg = url.match(/[?&]uddg=([^&]+)/);
-    if (uddg) url = decodeURIComponent(uddg[1]);
-    if (url.startsWith("//")) url = "https:" + url;
-    if (!publicUrl(url) || /duckduckgo\.com\/y\.js/.test(url)) continue;
-    out.push({ title: decode(title).slice(0, 200), url, snippet: decode(snip).slice(0, 400) });
-  }
-  return out;
 }
 
 export function pageText(html) {
@@ -129,9 +112,10 @@ export async function onRequestPost(context) {
     if (body.action === "search") {
       const q = String(body.q || "").trim().slice(0, 300);
       if (!q) return json({ results: [] });
-      const res = await fetch("https://html.duckduckgo.com/html/?q=" + encodeURIComponent(q), { headers });
-      if (!res.ok) return json({ error: "Search isn't working right now." }, 502);
-      return json({ results: parseResults(await res.text()) });
+      // Only results that are public web addresses (the same rule as opening a page).
+      const found = await nebuluxSearch(q).catch(() => null);
+      if (!found) return json({ error: "Search isn't working right now." }, 502);
+      return json({ results: found.filter((r) => publicUrl(r.url)), credit: SEARCH_CREDIT });
     }
     if (body.action === "open") {
       const u = publicUrl(body.url);

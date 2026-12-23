@@ -1,7 +1,9 @@
 // Replaces Base44's check-email, which sign-up calls first. When the Base44 allowance ran
 // out it failed with 402 and sign-up broke with it. { email } -> { status }
-//   "deleted"   — this address belonged to an account that was deleted (deleted:<email> in KV)
-//   "available" — otherwise; Base44's own register step still refuses an existing account.
+//   "removed"   — an admin removed an account with this address, so it can't sign up again
+//   "available" — otherwise; the register step itself still refuses an existing account, and an address
+//                 blocked after an under-13 birthday (cloudflare-lib/childblock.js) without saying why.
+// (Deleted accounts aren't remembered any more, owner + Vidish 2026-12-23: the address isn't kept.)
 import { json } from "../../../../../cloudflare-lib/published.js";
 import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";
 import { removedEmailKey } from "../../../../../cloudflare-lib/bans.js";
@@ -16,8 +18,6 @@ export async function onRequestPost(context) {
     const body = await request.json().catch(() => ({}));
     const email = String(body.email || "").trim().toLowerCase();
     if (!email) return json({ status: "invalid" }, 400);
-    const deleted = await env.PUBLISHED_HTML.get(`deleted:${email}`);
-    if (deleted) return json({ status: "deleted" });
     // An admin removed an account with this email: it can't sign up again.
     const removed = await env.PUBLISHED_HTML.get(removedEmailKey(email));
     if (removed) return json({ status: "removed" });

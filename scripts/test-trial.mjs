@@ -97,13 +97,27 @@ const grant = async (patch) => {
 let g = await grant({ plan: "free", planExpiresAt: null });
 assert(g.status === 200, "Monitor can change a trial account's plan");
 r = await planOf(u);
-assert(r.plan === "free", "Monitor putting a trial account on Free ends the free week");
+assert(r.plan === "pro" && r.source === "trial", "Monitor putting a trial account on Free doesn't end the free week (owner + Vidish 2026-12-23)");
 g = await grant({ plan: "team", planExpiresAt: null });
 r = await planOf(u);
 assert(g.status === 200 && r.plan === "team" && r.source === "grant", "Monitor can give a plan");
 g = await grant({ plan: "pro" });
 r = await planOf(u);
 assert(g.status === 200 && r.plan === "pro", "Monitor can change a plan it gave");
+g = await grant({ plan: "free", planExpiresAt: null });
+g = await grant({ endTrial: "because" });
+r = await planOf(u);
+assert(r.plan === "pro" && r.source === "trial", "the free week can't be ended without one of the two reasons (broke the Terms, abused the offer)");
+g = await grant({ endTrial: "abuse" });
+r = await planOf(u);
+assert(g.status === 200 && r.plan === "free", "ending the free week because someone abused the offer works");
+await grant({ plan: "pro" });
+{
+  const { TRIAL_END_REASONS } = await import("../cloudflare-lib/credits.js");
+  assert(TRIAL_END_REASONS.join() === "terms,abuse", "the only reasons are breaking the Terms and abusing the offer");
+  const legal = readFileSync(new URL("../src/pages/Legal.jsx", import.meta.url), "utf8");
+  assert(!/can end a free week early/i.test(legal) && /won't end your free week early/.test(legal) && /break these terms or abuse the offer/.test(legal), "the Terms say the free week ends early only for breaking the Terms or abusing the offer");
+}
 
 purchases = [{ appUserId: u.id, productId: "pro", status: "paid" }];
 g = await grant({ plan: "free", planExpiresAt: null });

@@ -16,7 +16,8 @@ export default function UsageLimits({ tone = "cl" }) {
   const text = cl ? "text-[var(--cl-text)]" : "text-slate-200";
   const muted = cl ? "text-[var(--cl-muted)]" : "text-slate-400";
   const track = cl ? "bg-[var(--cl-hover)]" : "bg-slate-800";
-  if (limits === null) return <p className={`text-[14px] ${muted}`}>This account has no usage limits.</p>;
+  // Every account has limits (the owner's too); null only means they couldn't be read just now.
+  if (limits === null) return <p className={`text-[14px] ${muted}`}>Your usage limits couldn't be loaded. Try again in a moment.</p>;
   if (!limits) return <p className={`text-[14px] ${muted}`}>Loading…</p>;
   const s = limitsState(limits);
   const rows = [

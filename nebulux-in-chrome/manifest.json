@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Nebulux in Chrome",
   "short_name": "Nebulux",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lets the AI in your Nebulux Code chats use a browser window of its own: open pages, read them, click and type. You say yes to each website.",
   "homepage_url": "https://nebuluxai.com/",
   "minimum_chrome_version": "116",

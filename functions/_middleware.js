@@ -8,7 +8,9 @@ import { logError } from "../cloudflare-lib/errorlog.js";
 import { hybridKV } from "../cloudflare-lib/hybridkv.js";
 
 // /unsubscribe: the law says the link in an announcement must keep working (functions/unsubscribe.js).
-const ALLOWED = [/^\/unsubscribe$/, /^\/api\/stripe-webhook$/, /^\/v1\/pay$/, /^\/v1\/chat$/, /^\/api\/support-reply$/, /^\/api\/apps\/[^/]+\/functions\/get-(site|game)-html$/];
+// /v1/orbit-ai: Nebulux Orbit's server asking for its AI's answers (only with the private link code).
+// /v1/orbit-child: Nebulux Orbit's server asking to delete an account whose birthday is under 13 (same code).
+const ALLOWED = [/^\/unsubscribe$/, /^\/api\/stripe-webhook$/, /^\/v1\/pay$/, /^\/v1\/chat$/, /^\/v1\/orbit-ai$/, /^\/v1\/orbit-child$/, /^\/api\/support-reply$/, /^\/api\/apps\/[^/]+\/functions\/get-(site|game)-html$/];
 const MAINTENANCE = true;
 
 const DOWN_PAGE =

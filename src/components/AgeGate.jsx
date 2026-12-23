@@ -4,13 +4,14 @@ import { useAuth } from "@/lib/AuthContext";
 import BlackholeIcon from "@/components/BlackholeIcon";
 
 // The birthday, asked once after sign-in (functions/.../age.js, cloudflare-lib/agegate.js). It never
-// says the age it's for. Accounts below the minimum age see a "not available yet" screen until then.
+// says the age it's for. Under 13 (owner + Vidish 2026-12-23): the server deletes the account and its
+// information at once and answers { removed, message }; this shows that and signs out on this device.
 // Not on the public pages people open to play or view something.
 const SKIP = /^\/(login|register|forgot-password|reset-password|site\/|play\/|connect\/|terms|privacy|report|safety)/;
 
 export default function AgeGate() {
-  const { isAuthenticated } = useAuth();
-  const [state, setState] = useState(null); // { needBirth, blocked }
+  const { isAuthenticated, logout } = useAuth();
+  const [state, setState] = useState(null); // { needBirth, blocked } or { removed, message }
   const [birth, setBirth] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -20,7 +21,7 @@ export default function AgeGate() {
     base44.functions.invoke("age", { action: "get" }).then((r) => alive && setState(r?.data || null)).catch(() => {});
     return () => { alive = false; };
   }, [isAuthenticated]);
-  if (!state || (!state.needBirth && !state.blocked)) return null;
+  if (!state || (!state.needBirth && !state.blocked && !state.removed)) return null;
 
   const save = async () => {
     if (!birth) return setErr("Pick your birthday.");
@@ -29,7 +30,7 @@ export default function AgeGate() {
     setErr("");
     try {
       const r = await base44.functions.invoke("age", { action: "set", birth });
-      setState({ needBirth: false, blocked: !!r?.data?.blocked });
+      setState(r?.data?.removed ? r.data : { needBirth: false, blocked: !!r?.data?.blocked });
     } catch (e) {
       setErr(e?.response?.data?.error || "Couldn't save it. Try again.");
     }
@@ -40,10 +41,17 @@ export default function AgeGate() {
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div className="w-full max-w-sm rounded-2xl bg-slate-900 border border-white/10 p-6 text-center text-slate-100 shadow-2xl">
         <BlackholeIcon className="w-14 h-14 mx-auto mb-4" />
-        {state.blocked ? (
+        {state.removed ? (
           <>
-            <h2 className="text-xl font-semibold">Your account isn't available yet</h2>
-            <p className="mt-2 text-sm text-slate-400">Nebulux AI isn't available for your account right now. Check back later!</p>
+            <h2 className="text-xl font-semibold">This account has been deleted</h2>
+            <p className="mt-2 text-sm text-slate-400">{state.message || "Nebulux AI is for people 13 and older, so this account and its information have been deleted."}</p>
+            <button onClick={() => logout(true)} className="mt-5 w-full rounded-xl bg-slate-700 py-2.5 font-semibold text-white hover:bg-slate-600">OK</button>
+          </>
+        ) : state.blocked ? (
+          <>
+            <h2 className="text-xl font-semibold">This account is being deleted</h2>
+            <p className="mt-2 text-sm text-slate-400">Nebulux AI is for people 13 and older, so this account and its information are being deleted. A parent or guardian can contact support@nebuluxai.com with any questions.</p>
+            <button onClick={() => logout(true)} className="mt-5 w-full rounded-xl bg-slate-700 py-2.5 font-semibold text-white hover:bg-slate-600">OK</button>
           </>
         ) : (
           <>

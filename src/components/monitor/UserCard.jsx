@@ -26,7 +26,7 @@ function StatusBadge({ user }) {
   return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">Active</span>;
 }
 
-export default function UserCard({ user, onApply, onOpenDetail }) {
+export default function UserCard({ user, onApply, onOpenDetail, onDeleted }) {
   return (
     <div className="bg-slate-900/70 border border-slate-700/50 rounded-2xl p-4">
       <div className="flex items-center gap-2 flex-wrap">
@@ -46,7 +46,7 @@ export default function UserCard({ user, onApply, onOpenDetail }) {
         {user.planExpiresAt ? ` · plan expires ${new Date(user.planExpiresAt).toLocaleDateString()}` : ""}
         {user.paid ? ` · bought ${user.paid.name}${user.paid.test ? " (test payment)" : ""}` : ""}
       </p>
-      <UserActions user={user} onApply={onApply} />
+      <UserActions user={user} onApply={onApply} onDeleted={onDeleted} />
     </div>
   );
 }

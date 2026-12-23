@@ -72,7 +72,7 @@ const Sub = ({ amount, yearly, pct }) => <p className="mt-1 text-right text-xs t
 const Go = ({ busy }) => (busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Continue <ArrowRight className="w-4 h-4" /></>);
 
 function Plan2Card({ onPro, yearly, busy, pct }) {
-  const features = ["4 AI's (incl. Space and Nebula in Website Designer)", "Higher usage limits than Free, shared by every AI", "Two-way GitHub sync allowed", "Download a ZIP of your website or game in the designers"];
+  const features = ["All 4 AIs: Nebulux AI, Galaxy, Space and Nebula", "Higher usage limits than Free, shared by every AI", "Two-way GitHub sync allowed", "Download a ZIP of your website or game in the designers"];
   return (
     <div className="bg-slate-900/80 backdrop-blur-xl border-2 border-emerald-500/60 rounded-3xl p-6 shadow-2xl shadow-emerald-500/10 flex flex-col">
       <div className="flex items-center justify-between">
@@ -109,7 +109,7 @@ function Plan2Card({ onPro, yearly, busy, pct }) {
 
 function TeamCard({ onTeam, yearly, busy, pct }) {
   const features = [
-    "4 AI's (incl. Space and Nebula in Website Designer)",
+    "All 4 AIs: Nebulux AI, Galaxy, Space and Nebula",
     "Higher usage limits than Pro, shared by every AI",
     "Add up to 2 people — everyone shares the credits",
     "Two-way GitHub sync allowed",

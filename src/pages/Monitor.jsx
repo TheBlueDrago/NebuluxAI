@@ -159,6 +159,8 @@ export default function Monitor({ onBack }) {
       ]);
     }
   };
+  // "Delete (under 13)" removed the account for good: take it off the list.
+  const dropUser = (id) => setUsers((us) => us.filter((u) => u.id !== id));
   // One click: every account back to the Free plan (owner, 2026-10-06).
   const [freeing, setFreeing] = useState(false);
   const allFree = async () => {
@@ -295,7 +297,7 @@ export default function Monitor({ onBack }) {
             {loadingMore && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
           </p>
           {filtered.map((u) => (
-            <UserCard key={u.id} user={withHold(u)} onApply={apply} onOpenDetail={setDetailUser} />
+            <UserCard key={u.id} user={withHold(u)} onApply={apply} onOpenDetail={setDetailUser} onDeleted={dropUser} />
           ))}
         </div>
       ) : (
@@ -303,7 +305,7 @@ export default function Monitor({ onBack }) {
           <p className="text-slate-300 text-sm font-medium">Recently joined</p>
           {recent.length === 0 && <p className="text-slate-500 text-sm">No users yet.</p>}
           {recent.map((u) => (
-            <UserCard key={u.id} user={withHold(u)} onApply={apply} onOpenDetail={setDetailUser} />
+            <UserCard key={u.id} user={withHold(u)} onApply={apply} onOpenDetail={setDetailUser} onDeleted={dropUser} />
           ))}
           {(visible.length > recentCount || (!allLoaded && visible.length >= recentCount)) && (
             <button onClick={() => setRecentCount((n) => n + 50)} className="w-full rounded-lg bg-slate-800 border border-slate-700 py-2.5 text-sm text-slate-200 hover:bg-slate-700">

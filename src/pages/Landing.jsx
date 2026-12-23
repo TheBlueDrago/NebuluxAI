@@ -34,7 +34,7 @@ const AI_SKILLS = [
   { icon: Image, title: "Pictures", text: "Send up to 3 photos or screenshots and ask about them." },
   { icon: Mic, title: "Talk to it", text: "Tap the microphone and ask out loud, and it answers out loud too." },
   { icon: UserRoundPen, title: "Knows you", text: "Tell it about yourself once and every answer fits you, from your grade to how short you like replies." },
-  { icon: Layers, title: "Four AI models", text: "Nebulux AI for everyday help, Space and Nebula for detailed work, and Galaxy for programming on Pro." },
+  { icon: Layers, title: "Four AI models", text: "Nebulux AI for everyday help on every plan, plus Galaxy for programming and Space and Nebula for detailed work on Pro and up." },
 ];
 
 const FEATURES = [
@@ -94,7 +94,7 @@ const WHY = [
   { icon: Code2, title: "No coding, no hosting bills", text: "Describe a website or game and it's live in minutes at its own free web address. Building it yourself takes months and costs money." },
   { icon: GraduationCap, title: "Made for learning", text: "Study mode tutors you step by step, math shows like a textbook, and it makes quizzes and reads answers aloud." },
   { icon: ShieldCheck, title: "Safe for kids", text: "Every website and game is checked before it goes live, scams and adult content are blocked, and every page has a Report button." },
-  { icon: Sparkles, title: "Free to start, cheap after", text: "The Free plan gives you 100,000 tokens every 5 hours and 1,000,000 a week for Nebulux AI, Space and Nebula, 3 websites and unlimited games." + (PLANS_OPEN ? " And the paid plans are here." : " Pro and Team can't be bought yet.") },
+  { icon: Sparkles, title: "Free to start, cheap after", text: "The Free plan gives you 100,000 tokens every 5 hours and 1,000,000 a week for Nebulux AI, 3 websites and unlimited games." + (PLANS_OPEN ? " And the paid plans are here." : " Pro and Team can't be bought yet.") },
   { icon: Globe, title: "Always getting better", text: "New features almost every week, many from ideas people send us. See What's new." },
 ];
 
@@ -268,7 +268,7 @@ export default function Landing() {
               See how it works <ChevronDown className="w-4 h-4" />
             </a>
           </div>
-          <p className="mt-4 text-xs text-slate-500">Free: 3 AIs, 3 websites, unlimited games · No credit card needed</p>
+          <p className="mt-4 text-xs text-slate-500">Free: Nebulux AI, 3 websites, unlimited games · No credit card needed</p>
         </div>
         <div className="bh-up-late">
           <HeroCollage />

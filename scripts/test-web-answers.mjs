@@ -42,30 +42,39 @@ const { wantsSearch } = mod;
 assert(wantsSearch("Who won the Lakers game last night? scores") && wantsSearch("What's the weather in Austin today?") && wantsSearch("latest iPhone news"), "questions about now are searched");
 assert(!wantsSearch("Explain photosynthesis simply") && !wantsSearch("Write a poem about cats"), "everyday questions aren't");
 
+// Google web search for answers is off (owner 2026-12-23: "its not even supposed to be google"): even a question
+// about now goes without it. The checks below the switch are for when it's turned back on.
 let [s, b] = await call("Who won the Lakers game today?");
-const sent = bodies[bodies.length - 1];
-assert(s === 200 && Array.isArray(sent.tools) && sent.tools[0].google_search, "a search is asked for");
-assert(b.content.startsWith("The Lakers won") && b.content.includes("[espn.com](https://vertexaisearch.cloud.google.com/redirect/abc)") && b.content.includes("nba.com"), "the answer ends with its sources");
-assert(!b.content.includes("javascript:"), "only https source links");
+let sent = bodies[bodies.length - 1];
+assert(mod.GOOGLE_WEB_SEARCH_ON === false, "Google web search is switched off");
+assert(s === 200 && bodies.every((x) => !x.tools) && !b.content.includes("Sources"), "a question about now isn't searched on Google");
 assert(/Today's date is \d{4}-\d\d-\d\d\./.test(sent.systemInstruction.parts[0].text), "the AI is told today's date");
+if (mod.GOOGLE_WEB_SEARCH_ON) {
+  [s, b] = await call("Who won the Lakers game today?");
+  sent = bodies[bodies.length - 1];
+  assert(s === 200 && Array.isArray(sent.tools) && sent.tools[0].google_search, "a search is asked for");
+  assert(b.content.startsWith("The Lakers won") && b.content.includes("[espn.com](https://vertexaisearch.cloud.google.com/redirect/abc)") && b.content.includes("nba.com"), "the answer ends with its sources");
+  assert(!b.content.includes("javascript:"), "only https source links");
+  assert(/Today's date is \d{4}-\d\d-\d\d\./.test(sent.systemInstruction.parts[0].text), "the AI is told today's date");
 
-bodies.length = 0;
-[s, b] = await call("Explain photosynthesis simply");
-assert(s === 200 && !bodies[0].tools && !b.content.includes("Sources"), "no search for an everyday question");
+  bodies.length = 0;
+  [s, b] = await call("Explain photosynthesis simply");
+  assert(s === 200 && !bodies[0].tools && !b.content.includes("Sources"), "no search for an everyday question");
 
-bodies.length = 0;
-refuseSearch = true;
-[s, b] = await call("What's the latest news today?");
-assert(s === 200 && bodies.length === 2 && bodies[0].tools && !bodies[1].tools && b.content === "The Lakers won 110-104.", "search refused: answered without it on the same model");
+  bodies.length = 0;
+  refuseSearch = true;
+  [s, b] = await call("What's the latest news today?");
+  assert(s === 200 && bodies.length === 2 && bodies[0].tools && !bodies[1].tools && b.content === "The Lakers won 110-104.", "search refused: answered without it on the same model");
 
-bodies.length = 0;
-[s, b] = await call("Any breaking news today?");
-assert(s === 200 && bodies.length === 1 && !bodies[0].tools, "after a refusal, search is skipped for a while (no wasted call)");
-cache.clear();
-refuseSearch = false;
-bodies.length = 0;
-[s, b] = await call("Any breaking news today?");
-assert(bodies[0].tools && b.content.includes("Sources"), "and comes back once that wears off");
+  bodies.length = 0;
+  [s, b] = await call("Any breaking news today?");
+  assert(s === 200 && bodies.length === 1 && !bodies[0].tools, "after a refusal, search is skipped for a while (no wasted call)");
+  cache.clear();
+  refuseSearch = false;
+  bodies.length = 0;
+  [s, b] = await call("Any breaking news today?");
+  assert(bodies[0].tools && b.content.includes("Sources"), "and comes back once that wears off");
+}
 
 // "Who made you?" gets the identity reminder with the question; other questions don't.
 {

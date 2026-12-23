@@ -33,6 +33,7 @@ export default function Login() {
     const g = new URLSearchParams(window.location.search).get("google");
     if (g === "soon") return "Signing in with Google is coming back soon. For now, log in with your email and password (or tap Forgot password to set one).";
     if (g === "failed" && new URLSearchParams(window.location.search).get("why") === "removed") return "This account was removed, so it can't sign in or sign up again. If you think this is a mistake, contact support@nebuluxai.com.";
+    if (g === "failed" && new URLSearchParams(window.location.search).get("why") === "blocked") return "This email can't be used to sign up right now. If you think this is a mistake, contact support@nebuluxai.com.";
     if (g === "failed") return "Signing in with Google didn't work. Please try again, or log in with your email and password.";
     return "";
   });

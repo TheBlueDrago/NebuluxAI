@@ -1,5 +1,6 @@
-// The age check matches the Terms and Privacy Policy: Nebulux AI is for ages 13 and up, and under-13
-// accounts are locked out (COPPA). Run: node scripts/test-age.mjs
+// The age check matches the Terms and Privacy Policy: Nebulux AI is for ages 13 and up (COPPA). The age
+// itself is worked out here (cloudflare-lib/agegate.js); what happens to an under-13 account (it's deleted,
+// owner + Vidish 2026-12-23) is checked in scripts/test-child.mjs. Run: node scripts/test-age.mjs
 import fs from "node:fs";
 import { MIN_AGE, ageOf, ageStatus, setBirth } from "../cloudflare-lib/agegate.js";
 
@@ -8,10 +9,10 @@ const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++
 
 // the Terms and the Privacy Policy say the same age as the code
 const legal = fs.readFileSync(new URL("../src/pages/Legal.jsx", import.meta.url), "utf8").replace(/\s+/g, " ");
-const terms = /must be at least (\d+) years old/.exec(legal), priv = /isn't for children under (\d+)/.exec(legal);
+const terms = /must be at least (\d+) years old/.exec(legal), priv = /don't knowingly collect information from children under (\d+)/.exec(legal);
 ok(MIN_AGE === 13, `the minimum age is 13 (it is ${MIN_AGE})`);
 ok(terms && Number(terms[1]) === MIN_AGE, `the Terms say "at least ${terms && terms[1]} years old", the same as the code`);
-ok(priv && Number(priv[1]) === MIN_AGE, `the Privacy Policy says "not for children under ${priv && priv[1]}", the same as the code`);
+ok(priv && Number(priv[1]) === MIN_AGE, `the Privacy Policy says "we don't knowingly collect information from children under ${priv && priv[1]}", the same as the code`);
 
 // birthdays counted from today
 const d = (years, days = 0) => {

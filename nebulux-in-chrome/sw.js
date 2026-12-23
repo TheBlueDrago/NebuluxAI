@@ -75,7 +75,8 @@ async function open(url) {
 async function step(s) {
   const what = String((s && s.do) || "");
   if (what === "open") return open(String(s.url || ""));
-  if (what === "search") return open("https://www.google.com/search?q=" + encodeURIComponent(String(s.q || "").slice(0, 300)));
+  // Searching is Nebulux Search, done by the Nebulux Code page (src/lib/browserAgent.js), never Google: nothing opens here.
+  if (what === "search") return { error: "Searching is done by Nebulux Search in the chat, not in this window. Open the website's address instead." };
   if (what === "wait") { await sleep(Math.min(8, Math.max(1, +s.seconds || 2)) * 1000); return { ok: true, note: "Waited" }; }
   const t = await aiTab();
   if (!t) return { error: "Its browser window is closed. Open a page first." };

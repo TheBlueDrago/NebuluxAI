@@ -5,7 +5,8 @@
 // Yearly billing: a small discount on paying for 12 months at once (2026-10-17).
 // Free's limits (owner, 2026-11-03). The paid plans' limits are for the owner to set; until then their
 // cards just say they're higher.
-export const FREE_USAGE = "100,000 tokens every 5 hours and 1,000,000 a week, shared by every AI";
+export const FREE_USAGE = "100,000 tokens every 5 hours and 1,000,000 a week";
+// On Free only Nebulux AI can be used; Galaxy, Space and Nebula are Pro and up (cloudflare-lib/planTotals.js mayUseTier).
 import { YEARLY_OFF, yearlyTotal, yearlyPerMonth } from "../../cloudflare-lib/planPrices.js";
 export { YEARLY_OFF };
 const yearly = (monthly) => ({ price: "$" + yearlyTotal(monthly), period: "/year", perMonth: "$" + yearlyPerMonth(monthly) });
@@ -16,8 +17,8 @@ export const PUBLIC_PLANS = [
     name: "Free",
     price: "$0",
     period: "",
-    blurb: "Try everything and publish your first site and game.",
-    features: [FREE_USAGE.charAt(0).toUpperCase() + FREE_USAGE.slice(1), "3 published websites", "Unlimited games", "ZIP download, two-way GitHub sync and custom domains", "The Nebulux Browser beside your chats", "Free web address"],
+    blurb: "Chat with Nebulux AI and publish your first site and game.",
+    features: ["Nebulux AI, the everyday AI", FREE_USAGE.charAt(0).toUpperCase() + FREE_USAGE.slice(1), "3 published websites", "Unlimited games", "ZIP download, two-way GitHub sync and custom domains", "The Nebulux Browser beside your chats", "Free web address"],
   },
   {
     id: "pro",
@@ -27,6 +28,7 @@ export const PUBLIC_PLANS = [
     yearly: yearly(15),
     blurb: "Higher usage limits, all 4 AI models and your code to keep.",
     features: [
+      "All 4 AIs: Nebulux AI, Galaxy, Space and Nebula",
       "Higher usage limits than Free, shared by every AI",
       "10 published websites",
       "Unlimited games",
@@ -44,6 +46,7 @@ export const PUBLIC_PLANS = [
     blurb: "Build with up to 2 friends or coworkers.",
     features: [
       "Up to 3 people",
+      "All 4 AIs for everyone",
       "Higher usage limits than Pro, shared by every AI",
       "Nebulux Code and Nebulux in Chrome for everyone",
       "10 published websites, unlimited games",
@@ -58,6 +61,7 @@ export const PUBLIC_PLANS = [
     blurb: "For registered businesses and organizations of any size.",
     features: [
       "As many seats as you need",
+      "All 4 AIs for everyone",
       "Usage limits for every seat, shared by every AI",
       "Nebulux Code and Nebulux in Chrome for everyone",
       "Add and remove people yourself",

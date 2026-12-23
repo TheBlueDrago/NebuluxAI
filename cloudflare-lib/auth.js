@@ -12,6 +12,7 @@
 // password (Base44 never gave it out): their first sign-in emails them a link to set one.
 import { create, getRow, all } from "./db.js";
 import { claimTrial } from "./trials.js";
+import { childBlocked, CHILD_SIGNUP_MESSAGE } from "./childblock.js";
 import { passwordProblem } from "../src/lib/passwordCheck.js";
 import { turnstileOk, TURNSTILE_FAILED } from "./turnstile.js";
 import { alertOwner, placeOf, rudeText } from "./ownerAlerts.js";
@@ -195,6 +196,8 @@ async function register(db, env, body) {
   const email = cleanEmail(body.email);
   if (!validEmail(email)) throw new AuthError(400, "Please enter a valid email address.");
   await refuseRemoved(env, email);
+  // an address whose account was deleted for an under-13 birthday, for 12 months (childblock.js)
+  if (await childBlocked(db, email)) throw new AuthError(403, CHILD_SIGNUP_MESSAGE);
   checkPassword(body.password, email);
   const row = await db.prepare("SELECT * FROM logins WHERE email = ?").bind(email).first();
   if (row && row.verified) throw new AuthError(409, "An account with this email already exists. Log in instead.");
@@ -414,6 +417,7 @@ export async function googleCallback(db, env, request) {
   if (await emailRemoved(env.PUBLISHED_HTML, email)) return fail("removed");
   const row = await db.prepare("SELECT * FROM logins WHERE email = ?").bind(email).first();
   let userId = row && row.user_id;
+  if (!userId && (await childBlocked(db, email))) return fail("blocked");
   if (!userId) {
     const existing = await userByEmail(db, email);
     userId = existing

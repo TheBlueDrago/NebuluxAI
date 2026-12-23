@@ -37,7 +37,8 @@ import { allow } from "../../../../../cloudflare-lib/ratelimit.js";
 import { mayBrowse, BROWSER_RULES, BROWSER_PLAN_MESSAGE } from "../../../../../cloudflare-lib/browsercontrol.js";
 import { countAi } from "../../../../../cloudflare-lib/aihealth.js";
 import { ageStatus } from "../../../../../cloudflare-lib/agegate.js";
-import { openPool, chargePool, tokensUsed, maxCharsFor, limitsFor, limitMessage, sessionExempt, AI_MULT } from "../../../../../cloudflare-lib/creditSession.js";
+import { openPool, chargePool, tokensUsed, maxCharsFor, limitsFor, limitMessage, AI_MULT } from "../../../../../cloudflare-lib/creditSession.js";
+import { mayUseTier, FREE_AI_MESSAGE } from "../../../../../cloudflare-lib/planTotals.js";
 import { usageCreditsView, tokensFor, spendUsageCredits } from "../../../../../cloudflare-lib/usageCredits.js";
 
 const MODEL_MAP = {
@@ -257,7 +258,12 @@ async function generate(apiKey, model, prompt, generationConfig, timeoutMs, { on
   return { text: out, cut, stopped, more: finishReason === "MAX_TOKENS" && !cut && !stopped, tokens };
 }
 
-// Questions about now (news, scores, weather, prices, "today", "latest") get a Google search
+// Google web search for answers is OFF (owner 2026-12-23: "since when does the ai look up at google for answers",
+// "its not even supposed to be google"). Nebulux AI answers from what it knows. Turning it back on means setting this
+// to true AND putting the Google web search sentences back in the Terms and Privacy Policy (src/pages/Legal.jsx), and
+// showing Google's "Search Suggestions" with every searched answer, which Google's grounding rules require.
+export const GOOGLE_WEB_SEARCH_ON = false;
+// Questions about now (news, scores, weather, prices, "today", "latest") would get a Google search
 // first, so the answer isn't out of date. Only these, to save the free search quota.
 const NOW_WORDS = /\b(today|tonight|yesterday|tomorrow|this (week|weekend|month|year|season)|right now|currently|latest|newest|recent(ly)?|news|headlines?|breaking|scores?|who won|who is winning|standings|weather|forecast|temperature outside|stock|share price|price of|exchange rate|release date|coming out|election|president|ceo of|trending|live)\b|\b20[2-9]\d\b/i;
 export const wantsSearch = (question) => NOW_WORDS.test(String(question || "").slice(0, 500));
@@ -520,7 +526,7 @@ export async function onRequestPost(context) {
     if (!user) return json({ error: "Please sign in to use the AI." }, 401);
     // Birthday asked after sign-in; accounts below the minimum age wait until they reach it (cloudflare-lib/agegate.js).
     const age = await ageStatus(env.DB, user.id).catch(() => ({}));
-    if (age.blocked) return json({ error: "Your account isn't available yet." }, 403);
+    if (age.blocked) return json({ error: "Nebulux AI is for people 13 and older, so this account is being deleted." }, 403);
     const ent = await entitlement(kv, request, user);
     if (ent.blocked) return json({ error: "Your account can't use the AI right now." }, 403);
 
@@ -550,6 +556,9 @@ export async function onRequestPost(context) {
     // Each turn (a few steps, then a look at the page) is a message of its own, so they have their own pace.
     const browser = !internal && !apiBill && body.browser === true;
     if (browser && !mayBrowse(ent.plan)) return json({ error: BROWSER_PLAN_MESSAGE, needsPlan: "pro" }, 403);
+    // Free uses only Nebulux AI; Galaxy, Space and Nebula are for Pro and above (cloudflare-lib/planTotals.js).
+    // Internal calls always use the basic model, and API calls are billed to their own balance.
+    if (!internal && !apiBill && !mayUseTier(ent.plan, tier)) return json({ error: FREE_AI_MESSAGE, needsPlan: "pro" }, 403);
 
     if (!internal && !apiBill) {
       // Replies started at the same moment all see the same balance and their charges can
@@ -569,7 +578,7 @@ export async function onRequestPost(context) {
     // spending limit). They never extend the week, and what they pay for still counts toward it.
     let pool = null, extra = 0, room = Infinity;
     const limits = limitsFor(ent.plan);
-    if (!internal && !apiBill && env.DB && !sessionExempt(user)) {
+    if (!internal && !apiBill && env.DB) {
       pool = await openPool(env.DB, user.id, limits, Date.now(), ent.plan);
       if (pool.out !== "week") extra = tokensFor(await usageCreditsView(env.DB, user.id).catch(() => null));
       if (pool.out === "week" || (pool.out === "session" && extra <= 0)) return json({ error: limitMessage(pool.view), limit: pool.out, sessionLimit: true, credits: await creditStatus(kv, ent, env.DB) }, 429);
@@ -593,7 +602,7 @@ export async function onRequestPost(context) {
     const forReply = pool ? Math.max(0, room - tokensUsed({ tokens: null, text: "", question, images, effort, tier })) : Infinity;
     const maxChars = internal ? Infinity : apiBill ? Math.max(200, Number(body.apiMaxChars) || 0) : pool ? maxCharsFor(forReply, effort, tier) : Infinity;
     const maxTokens = internal ? 1024 : 0;
-    const search = !internal && body.noWeb !== true && wantsSearch(body.question) && (await searchAllowed());
+    const search = GOOGLE_WEB_SEARCH_ON && !internal && body.noWeb !== true && wantsSearch(body.question) && (await searchAllowed());
 
     // Charge what the message used. A reply cut off by the limits takes all that was left, which
     // pauses the chats until the limit resets.
@@ -676,7 +685,9 @@ export async function onRequestPost(context) {
 // Orbit is billed by the tokens the model really used (input + output, thinking included), from
 // Google's usage data. tokens is null when the answer came from a model that doesn't report it.
 // opts.onDelta streams the answer as it's written; opts.shouldStop ends it early (Stop pressed).
+// opts.effort: how hard it thinks ("low" unless asked; Orbit's link asks by plan, functions/v1/orbit-ai.js).
 export async function orbitGenerate(env, prompt, maxChars = 8000, opts = {}) {
-  const r = await runWithBackup(env, geminiKeys(env), MODELS_BY_STRENGTH, prompt, "low", 0, { maxChars, onDelta: opts.onDelta, shouldStop: opts.shouldStop });
-  return { text: r.text || "", tokens: r.tokens || null };
+  const effort = EFFORT[opts.effort] ? opts.effort : "low";
+  const r = await runWithBackup(env, geminiKeys(env), MODELS_BY_STRENGTH, prompt, effort, 0, { maxChars, onDelta: opts.onDelta, shouldStop: opts.shouldStop });
+  return { text: r.text || "", tokens: r.tokens || null, cut: !!r.cut, stopped: !!r.stopped, model: r.model || "" };
 }

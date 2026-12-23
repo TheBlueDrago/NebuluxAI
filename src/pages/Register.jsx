@@ -64,10 +64,6 @@ export default function Register() {
       // A failed check must never block sign-up (Base44's register refuses existing accounts anyway).
       const check = await base44.functions.invoke("check-email", { email }).catch(() => null);
       const status = check?.data?.status;
-      if (status === "deleted") {
-        setError("This AI email account has been deleted.");
-        return;
-      }
       if (status === "network-limit") {
         setError("Too many accounts have been made on this network recently. Try again later, or contact us if you need an account.");
         return;
@@ -184,7 +180,7 @@ export default function Register() {
     <AuthLayout
       icon={UserPlus}
       title="Create your account"
-      subtitle={TRIAL_ON ? `${TRIAL_WORDS} No credit card needed.` : "Free: 3 AIs, 3 websites and unlimited games · No credit card needed"}
+      subtitle={TRIAL_ON ? `${TRIAL_WORDS} No credit card needed.` : "Free: Nebulux AI, 3 websites and unlimited games · No credit card needed"}
       footer={
         <>
           Already have an account?{" "}

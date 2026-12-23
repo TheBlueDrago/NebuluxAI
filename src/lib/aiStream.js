@@ -1,6 +1,7 @@
 import { appParams } from "@/lib/app-params";
 import { statusNote, serverText } from "@/lib/netError";
-// Settings → Capabilities → Web search.
+// Settings → Capabilities → Web search (hidden while Google web search is off on the server: GOOGLE_WEB_SEARCH_ON).
+export const WEB_SEARCH_SETTING = false;
 const noWeb = () => { try { return localStorage.getItem("nx-web") === "off"; } catch { return false; } };
 import { startActivity, updateActivity, finishActivity } from "@/lib/aiActivity";
 

@@ -29,7 +29,7 @@ import { CREDIT_PACKS } from "./creditPacks.js";
 export { TIERS, TIER_OF_MODEL, TIER_NAMES, PLAN_TOTALS } from "./planTotals.js";
 import { TIERS, PLAN_TOTALS } from "./planTotals.js";
 import { blockedBy, unverified, emailRemoved, removedEmailKey } from "./bans.js";
-import { readPool, poolView, limitsFor, sessionExempt } from "./creditSession.js";
+import { readPool, poolView, limitsFor } from "./creditSession.js";
 import { usageCreditsView } from "./usageCredits.js";
 export const RANK = { free: 0, pro: 1, team: 2, secret: 3, enterprise: 4, admin: 5 };
 
@@ -173,8 +173,9 @@ export async function basePlanOf(kv, request, user, grant, details, purchases) {
     }
   };
   // Admins get their real plan (free until they redeem a code or buy one), owner 2026-10-06.
-  // A plan set in Monitor (a grant) is the owner's choice, so it replaces the free week (owner 2026-12-21:
-  // Monitor can change free, trial and granted plans; a bought plan can't be changed there, admin-grant.js).
+  // A plan set in Monitor (a grant) applies when it's better than the rest; a bought plan can't be changed
+  // there (admin-grant.js). The free week of Pro can't be ended early by a plan change (owner + Vidish
+  // 2026-12-23): only Monitor's "End free week", for breaking the Terms or abusing the offer (grant.trialEnded).
   const granted = !!(grant && grant.plan && !(grant.planExpiresAt && new Date(grant.planExpiresAt) < new Date()));
   if (granted) {
     consider(grant.plan, "grant", grant.planExpiresAt || null);
@@ -182,7 +183,11 @@ export async function basePlanOf(kv, request, user, grant, details, purchases) {
   const paid = await paidPlan(request, user, purchases);
   consider(paid.plan, "paid");
   const offer = offerFor(user);
-  if (offer && offer.trialActive && !granted) consider("pro", "trial", offer.trialEndsAt);
+  if (offer && grant && grant.trialEnded) {
+    offer.trialActive = false;
+    offer.trialEndedEarly = true;
+  }
+  if (offer && offer.trialActive) consider("pro", "trial", offer.trialEndsAt);
   // The discount can be used once.
   if (offer) offer.discountAvailable = offer.discountActive && !paid.discountUsed;
   if (details) Object.assign(details, { source, endsAt, offer });
@@ -267,7 +272,7 @@ export async function creditStatus(kv, ent, db) {
     ...(ent.blocked && ent.blockReason ? { blockReason: ent.blockReason } : {}),
     ...(ent.blocked ? { blockedUntil: ent.blockedUntil || null } : {}),
     tiers,
-    ...(db ? { limits: sessionExempt(ent.user) ? null : poolView(await readPool(db, ent.user.id, ent.plan).catch(() => null), limitsFor(ent.plan)) } : {}),
+    ...(db ? { limits: poolView(await readPool(db, ent.user.id, ent.plan).catch(() => null), limitsFor(ent.plan)) } : {}),
     // Usage credits (usageCredits.js): the balance that can extend the 5-hour limit, and the daily spending limit.
     ...(db ? { usageCredits: await usageCreditsView(db, ent.user.id).catch(() => null) } : {}),
     planSource: ent.planSource || "free",
@@ -383,6 +388,7 @@ export async function giveBonusTo(kv, userId, amounts, once) {
 }
 
 // Admin-only: record plan grants, bans/blocks and (for the one-time snapshot) bonus balances.
+export const TRIAL_END_REASONS = ["terms", "abuse"];
 export async function applyGrant(kv, userId, patch) {
   const key = `grant:${userId}`;
   const grant = await getJSON(kv, key, {});
@@ -407,6 +413,8 @@ export async function applyGrant(kv, userId, patch) {
     if (patch.removed) list.unshift({ userId, email: String(patch.email || ""), at: new Date().toISOString() });
     await putJSON(kv, "removed-users", list.slice(0, 5000));
   }
+  // "End free week" in Monitor: only for breaking the Terms or abusing the offer (owner + Vidish 2026-12-23).
+  if (TRIAL_END_REASONS.includes(patch.endTrial)) grant.trialEnded = { reason: patch.endTrial, at: new Date().toISOString() };
   // Enterprise: how many people the organization pays for (the owner counts as one).
   if ("seats" in patch) grant.seats = Math.max(1, Math.min(10000, Math.trunc(Number(patch.seats)) || 1));
   if (patch.bonus && typeof patch.bonus === "object") {

@@ -1,5 +1,5 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, RotateCw, Home, Plus, X, Search, Loader2, Lock, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCw, Home, Plus, X, Search, Loader2, Lock, ExternalLink, Globe } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import BlackholeIcon from "@/components/BlackholeIcon";
 import { askConfirm } from "@/lib/dialogs";
@@ -55,7 +55,7 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser({ control = false }, r
     try {
       if (kind === "search") {
         const r = await base44.functions.invoke("web-browse", { action: "search", q: value });
-        const e = { type: "search", q: value, results: r.data?.results || [] };
+        const e = { type: "search", q: value, results: r.data?.results || [], credit: r.data?.credit || "" };
         return e;
       }
       const r = await base44.functions.invoke("web-browse", { action: "open", url: value, view: true });
@@ -181,7 +181,7 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser({ control = false }, r
                 t.id === tab.id ? "bg-[var(--cl-card)] text-[var(--cl-text)]" : "text-[var(--cl-faint)] hover:bg-[var(--cl-hover)]"
               }`}
             >
-              {e.type === "home" ? <BlackholeIcon className="w-3.5 h-3.5 shrink-0" /> : e.type === "search" ? <Search className="w-3.5 h-3.5 shrink-0" /> : <img alt="" src={`https://icons.duckduckgo.com/ip3/${(() => { try { return new URL(e.url).hostname; } catch { return "x"; } })()}.ico`} className="w-3.5 h-3.5 shrink-0 rounded-sm" onError={(ev) => (ev.currentTarget.style.visibility = "hidden")} />}
+              {e.type === "home" ? <BlackholeIcon className="w-3.5 h-3.5 shrink-0" /> : e.type === "search" ? <Search className="w-3.5 h-3.5 shrink-0" /> : <Globe className="w-3.5 h-3.5 shrink-0" />}
               <span className="truncate">{titleOf(e)}</span>
               {tabs.length > 1 && (
                 <button
@@ -271,7 +271,7 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser({ control = false }, r
             >
               <div className="relative">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--cl-faint)]" />
-                <input aria-label="Search the web" name="q" autoFocus placeholder="Search the web" className="w-full rounded-full bg-[var(--cl-card)] border border-[var(--cl-border)] focus:border-[var(--cl-focus)] pl-10 pr-4 py-2.5 text-[14px] text-[var(--cl-text)] outline-none placeholder:text-[var(--cl-faint)] shadow-lg" />
+                <input aria-label="Search with Nebulux" name="q" autoFocus placeholder="Search with Nebulux or type an address" className="w-full rounded-full bg-[var(--cl-card)] border border-[var(--cl-border)] focus:border-[var(--cl-focus)] pl-10 pr-4 py-2.5 text-[14px] text-[var(--cl-text)] outline-none placeholder:text-[var(--cl-faint)] shadow-lg" />
               </div>
             </form>
             <p className="mt-4 max-w-sm text-[12px] text-[var(--cl-faint)]">{control ? "Ask for something on a website and the AI can open it here, click and type. This browser isn't signed in to any of your accounts." : "While the browser is open, the AI can read the page you have open here. It can't click, type or change anything on any site."}</p>
@@ -279,7 +279,7 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser({ control = false }, r
         )}
         {entry.type === "search" && (
           <div className="h-full overflow-y-auto px-4 py-3">
-            <p className="text-[12px] text-[var(--cl-faint)] mb-2">Results for "{entry.q}"</p>
+            <p className="text-[12px] text-[var(--cl-faint)] mb-2">Nebulux Search: results for "{entry.q}"</p>
             {entry.results.length === 0 && <p className="text-[13px] text-[var(--cl-muted)]">Nothing found. Try other words.</p>}
             {entry.results.map((r) => (
               <button key={r.url} onClick={() => go(r.url)} className="block w-full text-left rounded-lg px-2 py-2 hover:bg-[var(--cl-card)]">
@@ -288,6 +288,7 @@ const NebuluxBrowser = forwardRef(function NebuluxBrowser({ control = false }, r
                 {r.snippet && <span className="block text-[12.5px] text-[var(--cl-muted)] mt-0.5 line-clamp-2">{r.snippet}</span>}
               </button>
             ))}
+            {entry.results.length > 0 && entry.credit && <p className="mt-3 px-2 text-[11.5px] text-[var(--cl-faint)]">{entry.credit}</p>}
           </div>
         )}
         {entry.type === "page" &&

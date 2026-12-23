@@ -123,10 +123,10 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
   const [loading, setLoading] = useState(false);
   const [focused, setFocused] = useState(false);
   const [selectedAi, setSelectedAi] = useState("ai");
-  // Galaxy (the coding AI) is Pro and up: anyone below that is moved back to the normal AI.
+  // Galaxy, Space and Nebula are Pro and up: on Free only Nebulux AI, so anyone below Pro is moved back to it.
   const codeAllowedHere = useAppShell()?.codeAllowed;
   useEffect(() => {
-    if (codeAllowedHere === false && selectedAi === "code") setSelectedAi("ai");
+    if (codeAllowedHere === false && selectedAi !== "ai") setSelectedAi("ai");
   }, [codeAllowedHere, selectedAi]);
   const [files, setFiles] = useState([]);
   const [dragging, setDragging] = useState(false);

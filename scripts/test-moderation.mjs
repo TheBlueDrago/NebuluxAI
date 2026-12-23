@@ -43,6 +43,26 @@ const serve = await import(R + "functions/published/[kind]/[name].js");
 const { findCredentialForm } = await import(R + "cloudflare-lib/phishing.js");
 const j = async (p) => { const r = await p; return [r.status, await r.json()]; };
 const assert = (c, m) => { if (!c) { console.error("FAIL", m); process.exitCode = 1; } else console.log("ok", m); };
+// Deleting what someone made reads and deletes the records in the database (cloudflare-lib/accountdelete.js):
+// an in-memory SQLite copy of the records above stands in for D1.
+const { DatabaseSync } = await import("node:sqlite");
+function d1From(ents) {
+  const sql = new DatabaseSync(":memory:");
+  sql.exec("CREATE TABLE rows (entity TEXT NOT NULL, id TEXT PRIMARY KEY, created_by_id TEXT, created_date TEXT NOT NULL, updated_date TEXT NOT NULL, data TEXT NOT NULL)");
+  for (const [entity, list] of Object.entries(ents)) for (const r of list) {
+    const when = r.created_date || "2026-01-01T00:00:00.000Z";
+    const { id, created_by_id, created_date, ...data } = r;
+    sql.prepare("INSERT INTO rows VALUES (?, ?, ?, ?, ?, ?)").run(entity, id, created_by_id || null, when, when, JSON.stringify(data));
+  }
+  const stmt = (q, args = []) => ({
+    bind: (...a) => stmt(q, a),
+    first: async (col) => { const r = sql.prepare(q).get(...args); return r === undefined ? null : col ? r[col] : { ...r }; },
+    all: async () => ({ results: sql.prepare(q).all(...args).map((r) => ({ ...r })) }),
+    run: async () => ({ meta: { changes: sql.prepare(q).run(...args).changes } }),
+  });
+  return { prepare: (q) => stmt(q), batch: async (l) => Promise.all(l.map((s) => s.run())), raw: sql };
+}
+const rowIds = (db) => db.raw.prepare("SELECT entity || '/' || id AS k FROM rows").all().map((r) => r.k);
 
 let [s, b] = await j(report.onRequestPost({ request: req({ name: "nova", reason: "phishing", details: "steals pw" }), env }));
 assert(s === 200 && b.ok && !b.duplicate, "report added");
@@ -162,20 +182,10 @@ store.set("game:zap", "<html>game</html>"); store.set("game:other", "<html>their
 store.set("draft:u1", "{}");
 await sc.onRequest({ request: req({ action: "set", name: "cafe", on: true }, "usertok"), env });
 store.set("blocked:site:nova", "x"); // pretend nova is taken down again
-const deletes = [];
-const realFetch = globalThis.fetch;
-globalThis.fetch = async (url, opts = {}) => {
-  const u = new URL(url);
-  if (opts.method === "DELETE") { deletes.push(u.pathname.split("/entities/")[1]); return new Response("{}", { status: 200 }); }
-  if (u.pathname.includes("/entities/Published") && u.searchParams.get("q")?.includes("created_by_id")) {
-    const ent = u.pathname.split("/entities/")[1];
-    const q = JSON.parse(u.searchParams.get("q"));
-    return new Response(JSON.stringify(entities[ent].filter((x) => x.created_by_id === q.created_by_id)));
-  }
-  return realFetch(url, opts);
-};
-[s, b] = await j(del.onRequestPost({ request: req({}, "usertok"), env }));
-globalThis.fetch = realFetch;
+const dbm = d1From(entities);
+const before = rowIds(dbm);
+[s, b] = await j(del.onRequestPost({ request: req({}, "usertok"), env: { ...env, DB: dbm } }));
+const deletes = before.filter((k) => !rowIds(dbm).includes(k));
 assert(s === 200 && b.sites === 2 && b.games === 1, "deleted 2 sites + 1 game: " + JSON.stringify(b));
 assert(deletes.sort().join(",") === "PublishedGame/g1,PublishedSite/s1,PublishedSite/s3", "only the user's own records deleted: " + deletes);
 assert(!store.has("site:cafe") && !store.has("game:zap") && !store.has("draft:u1"), "their HTML and draft removed");
@@ -276,20 +286,10 @@ assert(s === 404, "unknown site 404");
   assert(s === 409 && store.get("site:bakery").includes("Real bakery"), "a copycat row doesn't let someone publish over another person's site");
   [s, b] = await j(pub.onRequestPost({ request: req({ name: "bakery", html: "<h1>Real bakery v2</h1>" }, "usertok"), env: env2 }));
   assert(s === 200 && store.get("site:bakery").includes("Real bakery v2"), "the real owner can still republish");
-  const realFetch2 = globalThis.fetch;
-  globalThis.fetch = async (url, opts = {}) => {
-    const u = new URL(url);
-    if (opts.method === "DELETE") return new Response("{}", { status: 200 });
-    if (u.pathname.includes("/entities/Published") && u.searchParams.get("q")?.includes("created_by_id")) {
-      const ent = u.pathname.split("/entities/")[1];
-      const q = JSON.parse(u.searchParams.get("q"));
-      return new Response(JSON.stringify((entities[ent] || []).filter((x) => x.created_by_id === q.created_by_id)));
-    }
-    return realFetch2(url, opts);
-  };
-  [s, b] = await j(del.onRequestPost({ request: req({}, "badtok"), env: env2 }));
-  globalThis.fetch = realFetch2;
+  const db2 = d1From(entities);
+  [s, b] = await j(del.onRequestPost({ request: req({}, "badtok"), env: { ...env2, DB: db2 } }));
   assert(s === 200 && store.get("site:bakery")?.includes("Real bakery"), "deleting a copycat's content doesn't erase the real owner's site");
+  assert(!rowIds(db2).includes("PublishedSite/b2") && rowIds(db2).includes("PublishedSite/b1"), "the copycat's record is deleted, the real owner's record stays");
 }
 {
 }
