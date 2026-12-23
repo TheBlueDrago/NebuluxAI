@@ -100,10 +100,11 @@ export function Terms() {
         <li>Paying for a plan doesn't protect an account that breaks these terms. Any account, paid or free, can be suspended, banned or removed for the reasons in "Suspension and removal" below.</li>
       </ul>
 
-      <h2>Enterprise (payments are turned off right now)</h2>
+      <h2>Enterprise (paused right now)</h2>
       <ul>
+        <li>Enterprise is paused right now, like payments. Nobody can apply for it, buy it or be given it, and we aren't taking applications, until we turn it back on. When we do, we'll update these terms, and the rest of this section applies.</li>
         <li>The Enterprise plan is only for legally registered organizations. You apply with your organization's details, we check them, and we may decline an application.</li>
-        <li>Enterprise is priced per seat. We send a quote before anything is charged, and turn the plan on once it's paid. Payments are turned off right now, so Enterprise can't be bought yet.</li>
+        <li>Enterprise is priced per seat. We send a quote before anything is charged, and turn the plan on once it's paid.</li>
         <li>The organization's credits are shared by everyone on it. The person who applied manages who is on it and is responsible for how those people use Nebulux AI.</li>
       </ul>
 
@@ -323,7 +324,7 @@ export function Privacy() {
         <li><strong>Messages:</strong> what you send through the contact form or to support@nebuluxai.com, with your email address so we can reply. Emails to support are read by the AI (Google's Gemini) so it can write a first reply, and a person on our team gets a copy too. If you report an AI reply, that reply and the question you asked just before it are sent to us too.</li>
         <li><strong>Email choices:</strong> if you stop announcement emails with the link in one, we keep your email address on a do-not-send list, so they don't start again, even if you make a new account. Emails about your account, like sign-in codes, still come.</li>
         <li><strong>Voice:</strong> if you use the microphone button, your browser turns what you say into text (Chrome and Edge do this on Google's or Microsoft's servers). We only receive the text you then send.</li>
-        <li><strong>Enterprise applications:</strong> your organization's legal name, type, where it's registered, registration number or EIN, website, and your name, role, work email and phone. Only the Nebulux AI team sees them, to check the organization is real and send a quote.</li>
+        <li><strong>Enterprise applications:</strong> Enterprise is paused right now, so we aren't taking applications and collect nothing for it. When it opens again, an application includes your organization's legal name, type, where it's registered, registration number or EIN, website, and your name, role, work email and phone. Only the Nebulux AI team sees them, to check the organization is real and send a quote. Deleting your account deletes your application too.</li>
         <li><strong>Admin actions:</strong> when the Nebulux AI team changes an account's plan, credits, access or a promo code, deletes an under-13 account, or takes a page down, we record what changed, on which account, which team member did it and roughly where they were (city and country), to catch mistakes and misuse.</li>
         <li><strong>Sign-in safety:</strong> to stop people guessing passwords or sign-up codes, we briefly count sign-in tries for each email address and network. The counts are kept for at most an hour and aren't used for anything else.</li>
         <li><strong>Robot check:</strong> when you sign up or ask for a password reset, Cloudflare Turnstile checks that you're a person and not a bot. To do that, Cloudflare looks at your browser and connection (for example your IP address); it isn't used for ads and doesn't track you across websites.</li>
@@ -343,7 +344,7 @@ export function Privacy() {
         <li>To run your account and the features you use, and to count and enforce credits.</li>
         <li>To keep Nebulux AI safe: stopping abuse, reviewing reported content and preventing fraud.</li>
         <li>To handle payments and pay site owners for their sales.</li>
-        <li>To check Enterprise applications.</li>
+        <li>To check Enterprise applications, once Enterprise opens again (it's paused right now).</li>
       </ul>
       <p>We never sell your personal information, including your birthday, your password and other sign-in details (credentials), your connected apps' data, your chats or what you make. We don't rent or trade it either, and we don't show you ads.</p>
 
@@ -412,8 +413,8 @@ export function Privacy() {
         We keep your data while your account is open. You can download a copy of it at any time (Settings → Security →
         Download my data). You can delete your account at any time from your profile;
         that also deletes your published sites and games, your drafts, your game progress and leaderboard places, the chats
-        saved with your account, your birthday, your Nebulux Orbit data, your connected apps, and the chats and projects saved
-        in that browser. We keep records we need for payments, fraud prevention or the law, a copy of any page we took down
+        saved with your account, your birthday, your Nebulux Orbit data, your connected apps, any Enterprise application you
+        sent, and the chats and projects saved in that browser. We keep records we need for payments, fraud prevention or the law, a copy of any page we took down
         for breaking the rules, and the scrambled codes described in this policy (for the free week of Pro, and for 12 months
         after an under-13 account is deleted), which aren't your email address. If we remove an account for breaking the
         Terms, or because someone chose "I don't agree", we keep its email address on a blocked list so it can't be used to

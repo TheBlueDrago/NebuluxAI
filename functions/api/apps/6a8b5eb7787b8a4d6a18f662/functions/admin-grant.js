@@ -13,6 +13,7 @@
 // only as a scrambled code for 12 months (cloudflare-lib/childblock.js). Can't be used on an admin.
 import { json } from "../../../../../cloudflare-lib/published.js";
 import { currentUser, applyGrant, boughtPlanOf } from "../../../../../cloudflare-lib/credits.js";
+import { ENTERPRISE_ON } from "../../../../../cloudflare-lib/payments.js";
 import { logAdmin } from "../../../../../cloudflare-lib/audit.js";
 import { getRow } from "../../../../../cloudflare-lib/db.js";
 import { deleteAccountData } from "../../../../../cloudflare-lib/accountdelete.js";
@@ -55,6 +56,11 @@ export async function onRequestPost(context) {
     for (const g of grants) {
       if (!g || typeof g.userId !== "string" || !g.userId) continue;
       if ("plan" in g && !PLANS.includes(g.plan)) continue;
+      // Enterprise is paused (Vidish 2026-12-23): Monitor can't give it to anyone until it's back on.
+      if (g.plan === "enterprise" && !ENTERPRISE_ON) {
+        refused.push({ userId: g.userId, reason: "Enterprise is paused, so it can't be given from Monitor." });
+        continue;
+      }
       if ("plan" in g || "planExpiresAt" in g || "seats" in g) {
         const bought = await boughtPlanOf(request, g.userId);
         if (bought !== "free") {

@@ -14,7 +14,8 @@ const out = withMeta(index, PAGES.enterprise);
 assert(out.includes("<title>Enterprise · Nebulux AI</title>"), "the tab title names the page");
 assert(out.includes('property="og:title" content="Enterprise · Nebulux AI"'), "the preview title names the page");
 assert(out.includes('property="og:url" content="https://nebuluxai.com/enterprise"'), "the preview points at the page's own address");
-assert(out.includes('name="description" content="Nebulux AI for your whole organization'), "the description is the page's own");
+assert(out.includes('name="description" content="' + PAGES.enterprise.description.slice(0, 40)), "the description is the page's own");
+assert(/Enterprise is paused for now/.test(PAGES.enterprise.description), "while Enterprise is paused, its preview says so (Vidish 2026-12-23)");
 assert(!/\$\d+ ?(a|per) seat/.test(PAGES.enterprise.description + PAGES.pricing.description), "the Enterprise price isn't shown in any preview");
 for (const [k, p] of Object.entries(PAGES)) assert(p.path === "/" + k && p.title && p.description.length > 40, `${k}: has a title, description and address`);
 

@@ -4,6 +4,7 @@ import { Building2, Users, ShieldCheck, Sparkles, Download, BadgeCheck, Loader2,
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import PublicLayout from "@/components/PublicLayout";
+import { ENTERPRISE_ON } from "@/lib/salesOpen";
 
 // Must match ENTITY_TYPES in cloudflare-lib/enterprise.js.
 const ENTITY_TYPES = [
@@ -77,12 +78,13 @@ export default function Enterprise({ embedded = false }) {
   };
 
   const status = mine && STATUS[mine.status];
-  const canApply = isAuthenticated && mine !== undefined && (!mine || mine.status === "new" || mine.status === "rejected");
+  // Enterprise is paused (Vidish 2026-12-23, ENTERPRISE_ON in cloudflare-lib/payments.js): no form at all.
+  const canApply = ENTERPRISE_ON && isAuthenticated && mine !== undefined && (!mine || mine.status === "new" || mine.status === "rejected");
 
   // The application card; the app's Plans screen shows just this (embedded), so people stay put.
   const card = (
     <div className="rounded-3xl bg-slate-900/70 border border-slate-700/60 p-6 sm:p-8 h-fit">
-      {status && (
+      {ENTERPRISE_ON && status && (
         <div className="mb-6 rounded-2xl bg-slate-800/60 border border-slate-700/60 p-4 flex gap-3">
           <status.icon className={`w-6 h-6 shrink-0 ${status.color}`} />
           <div>
@@ -95,7 +97,16 @@ export default function Enterprise({ embedded = false }) {
         </div>
       )}
 
-      {!isAuthenticated ? (
+      {!ENTERPRISE_ON ? (
+        <div className="text-center py-6">
+          <Clock className="mx-auto w-8 h-8 text-amber-300" />
+          <h2 className="mt-3 text-2xl font-bold text-white">Enterprise is paused</h2>
+          <p className="mt-2 text-slate-400">We aren't taking Enterprise applications right now, and the Enterprise plan can't be bought or turned on. We'll open it again later.</p>
+          <p className="mt-4 text-sm text-slate-400">
+            You can still use Nebulux AI for free, or ask us a question on the <Link to="/contact?topic=business" className="text-indigo-300 hover:text-indigo-200">contact page</Link>.
+          </p>
+        </div>
+      ) : !isAuthenticated ? (
         <div className="text-center py-6">
           <h2 className="text-2xl font-bold text-white">Apply for Enterprise</h2>
           <p className="mt-2 text-slate-400">Create a free account first (or log in), then fill in your organization's details.</p>
@@ -194,8 +205,9 @@ export default function Enterprise({ embedded = false }) {
           </p>
           <h1 className="mt-2 text-4xl sm:text-5xl font-bold text-white leading-tight">Nebulux AI for your whole organization</h1>
           <p className="mt-5 text-slate-400 text-lg">
-            Give everyone in your business or organization Nebulux AI, sharing one pool of credits that grows with every seat. Pricing depends on how many people will use it: tell us
-            about your organization and we'll send you a quote.
+            {ENTERPRISE_ON
+              ? "Give everyone in your business or organization Nebulux AI, sharing one pool of credits that grows with every seat. Pricing depends on how many people will use it: tell us about your organization and we'll send you a quote."
+              : "Enterprise gives everyone in a business or organization Nebulux AI, with usage limits for every seat. It's paused for now, so applications are closed."}
           </p>
           <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {POINTS.map(({ icon: Icon, title, text }) => (

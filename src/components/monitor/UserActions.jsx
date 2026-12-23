@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { askConfirm } from "@/lib/dialogs";
 import { Crown, Clock, ShieldCheck, EyeOff, UserX, RotateCcw, MailWarning, Trash2, CalendarX } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { ENTERPRISE_ON } from "@/lib/salesOpen";
 
 const UNIT_MS = { days: 86400000, months: 30 * 86400000, years: 365 * 86400000 };
 
@@ -133,7 +134,8 @@ export default function UserActions({ user, onApply, onDeleted }) {
           <option value="free">Free</option>
           <option value="pro">Pro</option>
           <option value="team">Team</option>
-          <option value="enterprise">Enterprise</option>
+          {/* Enterprise is paused (Vidish 2026-12-23): it can't be given until it's back on (admin-grant.js refuses too). */}
+          <option value="enterprise" disabled={!ENTERPRISE_ON}>{ENTERPRISE_ON ? "Enterprise" : "Enterprise (paused)"}</option>
         </select>
         {plan === "enterprise" && (
           <>

@@ -8,6 +8,7 @@
 export const FREE_USAGE = "100,000 tokens every 5 hours and 1,000,000 a week";
 // On Free only Nebulux AI can be used; Galaxy, Space and Nebula are Pro and up (cloudflare-lib/planTotals.js mayUseTier).
 import { YEARLY_OFF, yearlyTotal, yearlyPerMonth } from "../../cloudflare-lib/planPrices.js";
+import { ENTERPRISE_ON } from "../../cloudflare-lib/payments.js";
 export { YEARLY_OFF };
 const yearly = (monthly) => ({ price: "$" + yearlyTotal(monthly), period: "/year", perMonth: "$" + yearlyPerMonth(monthly) });
 
@@ -58,7 +59,8 @@ export const PUBLIC_PLANS = [
     name: "Enterprise",
     price: "Custom",
     period: "",
-    blurb: "For registered businesses and organizations of any size.",
+    // Enterprise is paused (Vidish 2026-12-23, ENTERPRISE_ON in cloudflare-lib/payments.js).
+    blurb: ENTERPRISE_ON ? "For registered businesses and organizations of any size." : "Paused for now: we aren't taking applications.",
     features: [
       "As many seats as you need",
       "All 4 AIs for everyone",

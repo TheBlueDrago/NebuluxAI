@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { PUBLIC_PLANS, YEARLY_OFF } from "@/lib/publicPlans";
-import { PLANS_OPEN } from "@/lib/salesOpen";
+import { PLANS_OPEN, ENTERPRISE_ON } from "@/lib/salesOpen";
 import { startCheckout } from "@/lib/startCheckout";
 import { paymentError } from "@/lib/paymentError";
 
@@ -55,7 +55,7 @@ export default function PricingCards() {
           ))}
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {PUBLIC_PLANS.map((p) => {
           const y = yearlyOn && p.yearly;
           return (
@@ -84,6 +84,8 @@ export default function PricingCards() {
               </ul>
               {!PLANS_OPEN && (p.id === "pro" || p.id === "team") ? (
                 <span aria-disabled="true" className="mt-6 py-3 rounded-full text-center font-semibold bg-slate-800/60 text-slate-400 cursor-default">Coming soon</span>
+              ) : !ENTERPRISE_ON && p.id === "enterprise" ? (
+                <span aria-disabled="true" className="mt-6 py-3 rounded-full text-center font-semibold bg-slate-800/60 text-slate-400 cursor-default">Paused for now</span>
               ) : isAuthenticated && (p.id === "pro" || p.id === "team") ? (
                 <button
                   type="button"

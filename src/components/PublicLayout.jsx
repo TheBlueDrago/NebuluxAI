@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import BlackholeIcon from "@/components/BlackholeIcon";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_LINK } from "@/lib/company";
 import "./public-type.css";
+import { ENTERPRISE_ON } from "@/lib/salesOpen";
 
 export const START_FREE = "/register?returnTo=" + encodeURIComponent("/chat");
 const LOGIN = "/login?returnTo=" + encodeURIComponent("/chat");
@@ -35,7 +36,8 @@ const FOOTER = [
       ["/about", "About us"],
       ["/contact", "Contact us"],
       ["/business", "For business"],
-      ["/enterprise", "Enterprise"],
+      // Enterprise is paused (Vidish 2026-12-23): no link to it until it's back on.
+      ...(ENTERPRISE_ON ? [["/enterprise", "Enterprise"]] : []),
       ["/contact?topic=partnership", "Partners & investors"],
     ],
   },

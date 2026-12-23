@@ -7,7 +7,8 @@
 // - its chats and shared chats, avatar, friends and messages, wallet, game saves, leaderboard places,
 //   ratings and comments, usage records and plan records (bonus, grant, welcome);
 // - its birthday (user_ages, orbit_ages): a birthday is never kept after its account is deleted;
-// - its Nebulux Orbit data, connected apps, WhatsApp link and API keys.
+// - its Nebulux Orbit data, connected apps, WhatsApp link and API keys;
+// - its Enterprise application (the organization's details), if it sent one.
 // What stays: a page an admin took down keeps its stored HTML as a record of the take-down
 // (reports.js), payment and promo-code records, and the free-week record (trials.js: a scrambled
 // code, not the address). Nothing here keeps the email address.
@@ -17,6 +18,7 @@ import { isBlocked } from "./reports.js";
 import { setShowcase } from "./showcase.js";
 import { forgetReviewer } from "./reviews.js";
 import { removeFromBoards } from "../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/game-board.js";
+import { removeApplicationOf } from "./enterprise.js";
 
 const SYSTEM = { system: true };
 
@@ -77,6 +79,7 @@ export async function deleteAccountData(env, user) {
       for (const k of (list && list.keys) || []) await kv.delete(k.name).catch(() => {});
     }
     await removeFromBoards(kv, uid).catch(() => {});
+    await removeApplicationOf(kv, uid).catch(() => {});
   }
   // Last, the account itself with its sign-in and signed-in devices.
   if (await getRow(db, "User", uid)) await remove(db, "User", SYSTEM, uid);

@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useState } from "react";
 import PaymentsNotice from "@/components/PaymentsNotice";
-import { SALES_OPEN, PLANS_OPEN, COMING_SOON } from "@/lib/salesOpen";
+import { SALES_OPEN, PLANS_OPEN, COMING_SOON, ENTERPRISE_ON } from "@/lib/salesOpen";
 import { YEARLY_OFF, yearlyTotal, yearlyPerMonth } from "../../cloudflare-lib/planPrices.js";
 import { startCheckout } from "@/lib/startCheckout";
 import { paymentError } from "@/lib/paymentError";
@@ -174,15 +174,21 @@ function EnterpriseCard({ onEnterprise }) {
         ))}
       </ul>
       <div className="mt-4 pt-4 border-t border-slate-700/40">
-        <p className="text-xs text-slate-400 leading-relaxed">Price and credits depend on how many people use it. Tell us about your organization and we'll send a quote.</p>
+        <p className="text-xs text-slate-400 leading-relaxed">
+          {ENTERPRISE_ON ? "Price and credits depend on how many people use it. Tell us about your organization and we'll send a quote." : "Enterprise is paused for now, so we aren't taking applications."}
+        </p>
       </div>
-      <button
-        onClick={onEnterprise}
-        className="mt-4 w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white font-medium hover:opacity-90 transition-opacity"
-      >
-        Contact sales
-        <ArrowRight className="w-4 h-4" />
-      </button>
+      {ENTERPRISE_ON ? (
+        <button
+          onClick={onEnterprise}
+          className="mt-4 w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white font-medium hover:opacity-90 transition-opacity"
+        >
+          Contact sales
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      ) : (
+        <span aria-disabled="true" className="mt-4 w-full inline-flex items-center justify-center px-6 py-2.5 rounded-xl bg-slate-800/60 text-slate-400 font-medium cursor-default">Paused for now</span>
+      )}
     </div>
   );
 }
@@ -291,7 +297,7 @@ export default function Subscriptions({ onFree, offer }) {
         <Soon>
           <EnterpriseCard onEnterprise={() => setEnterpriseOpen(true)} />
         </Soon>
-        {enterpriseOpen && (
+        {ENTERPRISE_ON && enterpriseOpen && (
           <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/70 p-4" onMouseDown={(e) => e.target === e.currentTarget && setEnterpriseOpen(false)}>
             <div role="dialog" aria-modal="true" aria-label="Apply for Enterprise" className="relative w-full max-w-xl my-8">
               <button onClick={() => setEnterpriseOpen(false)} aria-label="Close" className="absolute top-3 right-3 z-10 p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">

@@ -3,7 +3,7 @@ import { Check, X } from "lucide-react";
 import { PUBLIC_PLANS, YEARLY_OFF } from "@/lib/publicPlans";
 import { startCheckout } from "@/lib/startCheckout";
 import { paymentError } from "@/lib/paymentError";
-import { PLANS_OPEN } from "@/lib/salesOpen";
+import { PLANS_OPEN, ENTERPRISE_ON } from "@/lib/salesOpen";
 
 // "Upgrade plan" (account menu, and every Upgrade button): the four plans in a popup.
 // No promo codes here: those only go on the Billing page. Pro and Team go straight to Stripe's
@@ -68,6 +68,8 @@ export default function PlansDialog({ open, onClose, plan, onEnterprise }) {
                 </ul>
                 {mine ? (
                   <span className="mt-4 rounded-lg border border-[var(--cl-border)] py-2 text-center text-[14px] text-[var(--cl-muted)]">Your plan</span>
+                ) : p.id === "enterprise" && !ENTERPRISE_ON ? (
+                  <span aria-disabled="true" className="mt-4 rounded-lg border border-[var(--cl-border)] py-2 text-center text-[14px] text-[var(--cl-muted)]">Paused for now</span>
                 ) : p.id === "enterprise" ? (
                   <button onClick={() => { onClose(); onEnterprise(); }} className="mt-4 rounded-lg bg-[var(--cl-text)] py-2 text-[14px] font-medium text-[var(--cl-bg)] hover:opacity-90">Contact us</button>
                 ) : p.id === "free" ? (

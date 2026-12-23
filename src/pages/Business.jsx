@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Store, Wand2, Globe, Users, Download, ShieldCheck, ArrowRight, Handshake, MessageCircle, Inbox } from "lucide-react";
 import PublicLayout, { START_FREE } from "@/components/PublicLayout";
 import PricingCards from "@/components/landing/PricingCards";
-import { PLANS_OPEN } from "@/lib/salesOpen";
+import { PLANS_OPEN, ENTERPRISE_ON } from "@/lib/salesOpen";
 
 const POINTS = [
   { icon: Wand2, title: "Describe it, get a website", text: "Say what your business does. The AI writes the pages, the words and the design, and changes anything you ask." },
@@ -52,7 +52,7 @@ export default function Business() {
         </div>
         <p className="text-center mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
           <Link to="/templates" className="text-sm text-indigo-300 hover:text-indigo-200">Start from a free template →</Link>
-          <Link to="/enterprise" className="text-sm text-violet-300 hover:text-violet-200">Enterprise for registered businesses →</Link>
+          {ENTERPRISE_ON && <Link to="/enterprise" className="text-sm text-violet-300 hover:text-violet-200">Enterprise for registered businesses →</Link>}
         </p>
       </section>
 

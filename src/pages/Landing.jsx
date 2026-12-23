@@ -7,7 +7,7 @@ import { gameThumb } from "@/lib/gameThumbs";
 import PublicLayout, { START_FREE } from "@/components/PublicLayout";
 import PricingCards from "@/components/landing/PricingCards";
 import { USAGE_CREDITS_ON_SALE } from "@/lib/usageCredits";
-import { PLANS_OPEN } from "@/lib/salesOpen";
+import { PLANS_OPEN, ENTERPRISE_ON } from "@/lib/salesOpen";
 import { HeroCollage, ChatShot, SiteShot, GameShot, ShopShot, TeamShot, SafetyShot, EnterpriseShot } from "@/components/landing/ProductShots";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_LINK } from "@/lib/company";
 import { siteUrl } from "@/lib/blackholeDomain";
@@ -78,7 +78,8 @@ const FEATURES = [
     cta: { to: "/pricing", label: "See pricing" },
     Picture: TeamShot,
   },
-  {
+  // Enterprise is paused (Vidish 2026-12-23): this part is left off the page until it's back on.
+  ENTERPRISE_ON && {
     eyebrow: "Enterprise",
     title: "Bring your whole organization.",
     text: "For registered businesses and organizations: a seat for everyone and one shared pool of credits that grows with every seat. The price depends on how many people you have.",
@@ -86,7 +87,7 @@ const FEATURES = [
     cta: { to: "/enterprise", label: "Apply for Enterprise" },
     Picture: EnterpriseShot,
   },
-];
+].filter(Boolean);
 
 // Why here and not another site or building it yourself: every point is a real feature.
 const WHY = [

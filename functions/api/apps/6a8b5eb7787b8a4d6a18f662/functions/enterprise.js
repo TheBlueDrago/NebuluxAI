@@ -6,7 +6,10 @@
 //            { action: "activate", id } -> { applications }  (gives the applicant's account the
 //            Enterprise plan with the application's seats; do it once they've paid)
 //            { action: "count" } -> { open }
+// Enterprise is paused (cloudflare-lib/payments.js ENTERPRISE_ON, Vidish 2026-12-23): "apply" is refused,
+// and admins can't approve an application or turn Enterprise on. They can still see and reject old ones.
 import { json, base44 } from "../../../../../cloudflare-lib/published.js";
+import { ENTERPRISE_ON, ENTERPRISE_PAUSED } from "../../../../../cloudflare-lib/payments.js";
 import { currentUser, applyGrant } from "../../../../../cloudflare-lib/credits.js";
 import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";
 import { logAdmin } from "../../../../../cloudflare-lib/audit.js";
@@ -26,9 +29,10 @@ export async function onRequestPost(context) {
     if (!user) return json({ error: "Please sign in first." }, 401);
     const body = await request.json().catch(() => ({}));
 
-    if (body.action === "mine") return json({ application: publicView(appOf(await readApps(kv), user.id)) });
+    if (body.action === "mine") return json({ application: publicView(appOf(await readApps(kv), user.id)), paused: !ENTERPRISE_ON });
 
     if (body.action === "apply") {
+      if (!ENTERPRISE_ON) return json({ error: ENTERPRISE_PAUSED, paused: true }, 503);
       if (!(await allow(`enterprise:${user.id}`, 5, 3600))) return json({ error: TOO_MANY }, 429);
       const { app, error } = validateApplication(body);
       if (error) return json({ error }, 400);
@@ -40,9 +44,11 @@ export async function onRequestPost(context) {
     if (body.action === "set-status") {
       const status = String(body.status || "");
       if (!["new", "approved", "rejected"].includes(status)) return json({ error: "Unknown status." }, 400);
+      if (status === "approved" && !ENTERPRISE_ON) return json({ error: "Enterprise is paused, so applications can't be approved.", paused: true }, 409);
       await updateApplication(kv, String(body.id || ""), { status, note: String(body.note || "").slice(0, 500) });
       await logAdmin(kv, user, "enterprise-status", { id: String(body.id || ""), status }, request);
     } else if (body.action === "activate") {
+      if (!ENTERPRISE_ON) return json({ error: "Enterprise is paused, so it can't be turned on for anyone.", paused: true }, 409);
       const app = (await readApps(kv)).find((a) => a.id === String(body.id || ""));
       if (!app) return json({ error: "Application not found." }, 404);
       if (app.status !== "approved" && app.status !== "active") return json({ error: "Approve the application first." }, 400);
@@ -54,7 +60,7 @@ export async function onRequestPost(context) {
     } else if (body.action !== "list") {
       return json({ error: "Unknown action." }, 400);
     }
-    return json({ applications: forAdmin(await readApps(kv)) });
+    return json({ applications: forAdmin(await readApps(kv)), paused: !ENTERPRISE_ON });
   } catch (err) {
     return json({ error: (err && err.message) || "Something went wrong." }, 500);
   }

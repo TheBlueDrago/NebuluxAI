@@ -123,5 +123,14 @@ export async function updateApplication(kv, id, patch) {
   return rec;
 }
 
+// Deleting an account deletes its Enterprise application too (cloudflare-lib/accountdelete.js), so the
+// organization's details aren't kept after the account is gone. Writes only when there was one. -> how many went
+export async function removeApplicationOf(kv, userId) {
+  const apps = await readApps(kv);
+  const rest = apps.filter((a) => a.userId !== userId);
+  if (rest.length !== apps.length) await saveApps(kv, rest);
+  return apps.length - rest.length;
+}
+
 // The applicant's own view: no admin notes.
 export const publicView = (a) => a && { status: a.status, orgName: a.orgName, seats: a.seats, at: a.at };

@@ -3,6 +3,7 @@ import { askConfirm, askText } from "@/lib/dialogs";
 import { Building2, Loader2, AlertTriangle, ExternalLink, Search } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useMonitorTick } from "@/lib/monitorTick";
+import { ENTERPRISE_ON } from "@/lib/salesOpen";
 
 const STATUS = {
   new: { label: "New", cls: "bg-amber-500/20 text-amber-200 border-amber-400/40" },
@@ -57,6 +58,11 @@ export default function EnterpriseApps() {
       </div>
       {!apps && (
         <div className="flex justify-center py-6 text-slate-500"><Loader2 className="w-5 h-5 animate-spin" /></div>
+      )}
+      {!ENTERPRISE_ON && (
+        <p className="mt-2 text-amber-200/90 text-sm">
+          Enterprise is paused: nobody can apply, and applications can't be approved or turned on until Enterprise is turned back on (ENTERPRISE_ON in cloudflare-lib/payments.js).
+        </p>
       )}
       {apps && apps.length === 0 && !error && <p className="mt-2 text-slate-500 text-sm">No applications yet. They come from the Enterprise page.</p>}
       <div className="mt-3 space-y-3">
@@ -126,12 +132,12 @@ export default function EnterpriseApps() {
                 >
                   <ExternalLink className="w-3 h-3" /> Search the web
                 </a>
-                {a.status !== "approved" && a.status !== "active" && (
+                {ENTERPRISE_ON && a.status !== "approved" && a.status !== "active" && (
                   <button onClick={() => act(a, { action: "set-status", status: "approved" })} disabled={!!busy} className="px-2.5 py-1 rounded-lg bg-sky-600/80 text-white text-xs hover:bg-sky-500 disabled:opacity-50">
                     Approve
                   </button>
                 )}
-                {a.status === "approved" && (
+                {ENTERPRISE_ON && a.status === "approved" && (
                   <button
                     onClick={() => act(a, { action: "activate" }, `Turn on Enterprise with ${a.seats} seats for ${a.accountEmail}? Only do this once they've paid.`)}
                     disabled={!!busy}
