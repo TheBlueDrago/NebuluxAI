@@ -192,3 +192,22 @@ export async function leave(kv, user) {
   await kv.delete(`teamof:${email}`);
   return { ok: true, role: "member", message: "You've left the team." };
 }
+
+// A deleted account leaves its team, and a deleted owner's team goes with it (accountdelete.js).
+export async function forgetTeams(kv, user) {
+  const own = await readTeam(kv, user.id);
+  if (own) {
+    for (const e of own.memberEmails || []) if ((await kv.get(`teamof:${e}`)) === user.id) await kv.delete(`teamof:${e}`);
+    await kv.delete(`team:${user.id}`);
+  }
+  const email = cleanEmail(user.email);
+  const ownerId = email ? await kv.get(`teamof:${email}`) : null;
+  if (!ownerId) return;
+  const team = await readTeam(kv, ownerId);
+  if (team) {
+    team.memberEmails = (team.memberEmails || []).filter((e) => e !== email);
+    team.pendingRemovalEmails = (team.pendingRemovalEmails || []).filter((e) => e !== email);
+    await saveTeam(kv, team);
+  }
+  await kv.delete(`teamof:${email}`);
+}

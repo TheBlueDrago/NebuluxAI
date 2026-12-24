@@ -183,7 +183,7 @@ export default function Profile({ open, onClose, onBack, initialView = "main", o
     }
   };
   const deleteGame = async (g) => {
-    if (!await askConfirm(`Delete "${g.title || g.name}"? This cannot be undone.`)) return;
+    if (!await askConfirm(`Delete "${g.title || g.name}"? Its ratings, comments and play count are deleted too. This cannot be undone.`)) return;
     try {
       await base44.entities.PublishedGame.delete(g.id);
       loadGames();

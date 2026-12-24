@@ -6,6 +6,7 @@
 import { useOwnDb } from "../cloudflare-lib/published.js";
 import { logError } from "../cloudflare-lib/errorlog.js";
 import { hybridKV } from "../cloudflare-lib/hybridkv.js";
+import { dailyCleanup } from "../cloudflare-lib/cleanup.js";
 
 // /unsubscribe: the law says the link in an announcement must keep working (functions/unsubscribe.js).
 // /v1/orbit-ai: Nebulux Orbit's server asking for its AI's answers (only with the private link code).
@@ -24,6 +25,8 @@ export async function onRequest(context) {
   } catch {
     /* bindings can't be swapped here: KV is used as before */
   }
+  // Once a day: delete what the Privacy Policy says we only keep for a while (cloudflare-lib/cleanup.js).
+  if (context.waitUntil) context.waitUntil(dailyCleanup(context.env).catch(() => {}));
   const url = new URL(context.request.url);
   if (MAINTENANCE && url.hostname.endsWith(".pages.dev") && !ALLOWED.some((r) => r.test(url.pathname))) {
     return new Response(DOWN_PAGE, { status: 503, headers: { "content-type": "text/html;charset=UTF-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });

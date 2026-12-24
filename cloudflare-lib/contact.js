@@ -45,6 +45,16 @@ export async function addMessage(kv, { topic, message, email, userId, name, who 
   return "added";
 }
 
+// A deleted account's messages leave Monitor → Messages (the emailed copies stay in the support mailbox).
+export async function forgetSender(kv, { userId, email }) {
+  const all = await readAll(kv);
+  const e = String(email || "").trim().toLowerCase();
+  const next = all.messages.filter((m) => !(userId && m.userId === userId) && !(e && String(m.email || "").trim().toLowerCase() === e));
+  if (next.length === all.messages.length) return;
+  all.messages = next;
+  await kv.put(KEY, JSON.stringify(all));
+}
+
 export async function removeMessage(kv, id) {
   const all = await readAll(kv);
   const next = all.messages.filter((m) => m.id !== id);

@@ -37,21 +37,22 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
 {
   const { readFileSync } = await import("node:fs");
   const { createHash } = await import("node:crypto");
-  const { LEGAL_UPDATED, LEGAL_HASH, LEGAL_UPDATED_TEXT } = await import(pathToFileURL(R + "cloudflare-lib/legalDate.js").href);
+  const { LEGAL_UPDATED, LEGAL_REV, LEGAL_VERSION, LEGAL_HASH, LEGAL_UPDATED_TEXT } = await import(pathToFileURL(R + "cloudflare-lib/legalDate.js").href);
   const legal = readFileSync(R + "src/pages/Legal.jsx", "utf8").split("\r\n").join("\n");
   const hash = createHash("sha256").update(legal).digest("hex").slice(0, 16);
   if (process.argv.includes("--hash")) console.log("LEGAL_HASH for Legal.jsx as it is now:", hash);
   assert(
     hash === LEGAL_HASH,
-    hash === LEGAL_HASH ? "the Terms' date was updated with the last change (fingerprint matches)" : `the Terms or Privacy Policy changed: set LEGAL_UPDATED in cloudflare-lib/legalDate.js to today and LEGAL_HASH to "${hash}", so everyone is asked to accept the new version`
+    hash === LEGAL_HASH ? "the Terms' date was updated with the last change (fingerprint matches)" : `the Terms or Privacy Policy changed: set LEGAL_UPDATED in cloudflare-lib/legalDate.js to today (or add 1 to LEGAL_REV if it already is) and LEGAL_HASH to "${hash}", so everyone is asked to accept the new version`
   );
-  assert(TERMS_VERSION === LEGAL_UPDATED && /^\d{4}-\d\d-\d\d$/.test(LEGAL_UPDATED), "the agreement's version is the Terms' last-updated date");
+  assert(TERMS_VERSION === LEGAL_VERSION && /^\d{4}-\d\d-\d\d$/.test(LEGAL_UPDATED) && Number.isInteger(LEGAL_REV) && LEGAL_REV >= 1, "the agreement's version is the Terms' last-updated date");
+  assert(LEGAL_VERSION === (LEGAL_REV > 1 ? `${LEGAL_UPDATED}.${LEGAL_REV}` : LEGAL_UPDATED), "a second change on the same day gets its own version, so people who accepted the first are asked again");
   assert(/const UPDATED = LEGAL_UPDATED_TEXT;/.test(legal) && /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(LEGAL_UPDATED_TEXT), "the Terms page shows that same date");
   assert(STARTED === Date.parse(LEGAL_UPDATED + "T00:00:00Z"), "the 30 days before counting anyone inactive start from the new version");
   const gate = readFileSync(R + "src/components/TermsGate.jsx", "utf8");
   assert(/meta\.returning \? "We updated our Terms and Privacy Policy" : "Welcome to Nebulux AI"/.test(gate) && /`Updated \$\{/.test(gate), "people who accepted before see 'Updated'; new accounts see the welcome");
-  assert(/FALLBACK_VERSION = LEGAL_UPDATED/.test(gate) && !/2026-10-21-privacy/.test(gate), "the app's fallback version is the same date");
-  assert(!/LEGAL_|EXEMPT|@gmail/.test(readFileSync(R + "cloudflare-lib/legalDate.js", "utf8").replace(/export const LEGAL_\w+/g, "").replace(/LEGAL_(UPDATED|HASH)/g, "")), "the date file the app loads has no private details");
+  assert(/FALLBACK_VERSION = LEGAL_VERSION;/.test(gate) && /need === LEGAL_VERSION \? LEGAL_UPDATED_TEXT : need/.test(gate), "the app's fallback version is the same one, and the popup shows its date");
+  assert(!/LEGAL_|EXEMPT|@gmail/.test(readFileSync(R + "cloudflare-lib/legalDate.js", "utf8").replace(/export const LEGAL_\w+/g, "").replace(/LEGAL_(UPDATED|HASH|REV|VERSION)/g, "")), "the date file the app loads has no private details");
   // Only accepting closes it: no close button, Escape or clicking outside, and nothing is remembered until accepted.
   assert(!/onClose|Escape|aria-label="Close"/.test(gate) && /localStorage\.setItem\(seenKey\(user\.id, need\), "1"\)/.test(gate) && gate.indexOf("localStorage.setItem") > gate.indexOf("const accept = "), "it keeps coming back until it's accepted");
   assert(/root\.inert = true/.test(gate), "the app behind it can't be used while it's open");
@@ -64,11 +65,14 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   const legal = readFileSync(R + "src/pages/Legal.jsx", "utf8").replace(/\s+/g, " ");
   const fn = (n) => readFileSync(R + "functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/" + n, "utf8");
   const chat = fn("chatCompletion.js");
-  if (/env\.AI\.run|@cf\/meta\/llama/.test(chat)) assert(/Cloudflare's own AI \(Workers AI\) writes the answer instead/.test(legal) && /\(or to Cloudflare's AI when Google's is busy\)/.test(legal) && /\(or to Cloudflare's AI, Workers AI, when Gemini is busy\)/.test(legal), "Privacy: the Workers AI backup is named (in short, prompts, Cloudflare, connected Google apps)");
+  // One wording everywhere (Vidish 2026-12-23): "Google Gemini, or Cloudflare's AI when Gemini is busy".
+  const both = legal.split("Google Gemini, or Cloudflare's AI when Gemini is busy").length - 1;
+  if (/env\.AI\.run|@cf\/meta\/llama/.test(chat)) assert(/Cloudflare's own AI \(Workers AI\) writes the answer instead/.test(legal) && both >= 8, `Privacy: the Workers AI backup is named wherever answers come from the AI (${both} places)`);
+  assert(!/Google's is busy|Google is busy|Google's Gemini|servers to Google to|goes to Google to/.test(legal), "Privacy: no other wording for who writes the answers");
   const css = ["src/components/public-type.css", "src/pages/landing-lux.css", "index.html"].map((p) => { try { return readFileSync(R + p, "utf8"); } catch { return ""; } }).join("\n");
   if (/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(css)) assert(/load a font from Google Fonts, so your browser connects to Google/.test(legal), "Privacy: Google Fonts is named while the app loads a font from it");
-  if (/generativelanguage\.googleapis\.com/.test(readFileSync(R + "functions/api/support-reply.js", "utf8"))) assert(/Emails to support are read by the AI \(Google's Gemini\)/.test(legal), "Privacy: the AI reading support emails is named");
-  if (/scanPage|generativelanguage/.test(fn("file-check.js"))) assert(/Files you upload:.{0,300}the AI \(Google's Gemini\) looks at the rest/.test(legal), "Privacy: the AI check on uploads is named");
+  assert(/shortAnswer\(/.test(readFileSync(R + "functions/api/support-reply.js", "utf8")) && /Emails to support are read by the AI \(Google Gemini, or Cloudflare's AI when Gemini is busy\)/.test(legal), "Privacy: the AI reading support emails is named");
+  if (/scanPage|generativelanguage/.test(fn("file-check.js"))) assert(/Files you upload:.{0,300}the AI \(Google Gemini\) looks at the rest/.test(legal) && !/env\.AI\b/.test(fn("file-check.js")) && /only done by Gemini/.test(legal), "Privacy: the AI check on uploads is named, and it's only Gemini");
   const v1 = readdirSync(R + "functions/v1").filter((n) => n.endsWith(".js")).map((n) => readFileSync(R + "functions/v1/" + n, "utf8")).join("\n");
   assert(!/api\.meta\.ai|graph\.meta\.ai|MUSE_SPARK/.test(v1 + chat), "nothing is sent to Meta's AI (the Privacy Policy doesn't name Meta)");
   assert(!/Promo codes give a percentage off at checkout/.test(legal) && /Promo codes can give free credits/.test(legal), "Terms: promo codes can be free credits, not only a discount");
@@ -119,4 +123,35 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   assert(/copyright: "Copyright or impersonation"/.test(reasons) && /choose "Copyright or impersonation"/.test(legal), "the Report link has the copyright reason the Terms name");
   const admin = readFileSync(R + "functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/admin-reports.js", "utf8");
   assert(/"hide"\s+->/.test(admin) && /"unhide"\s+->/.test(admin), "Monitor can take a page down and put it back, as the Terms say");
+}
+
+// The numbers in the Terms are the ones the code uses, and every Nebulux policy agrees (Vidish 2026-12-23).
+{
+  const { readFileSync, existsSync } = await import("node:fs");
+  const legal = readFileSync(R + "src/pages/Legal.jsx", "utf8").replace(/\s+/g, " ").replace(/<\/?strong>/g, "");
+  const { POOL_LIMITS, limitsFor, SESSION_HOURS, WEEK_RESET, WEEK_TZ, AI_MULT, THINK_WEIGHT } = await import(pathToFileURL(R + "cloudflare-lib/creditSession.js").href);
+  const n = (x) => x.toLocaleString("en-US");
+  const { session, week } = POOL_LIMITS.free;
+  assert(legal.includes(`${n(session)} tokens every ${SESSION_HOURS} hours, counted from your first message, and ${n(week)} tokens a week`), `Terms: the 5-hour limit (${n(session)} tokens) and the weekly limit (${n(week)}) are the code's`);
+  assert(WEEK_RESET.weekday === 4 && WEEK_RESET.hour === 8 && WEEK_TZ === "America/Chicago" && /starts again every Thursday at 8:00 AM Central time/.test(legal), "Terms: when the week starts again");
+  assert(["free", "pro", "team", "enterprise"].every((p) => limitsFor(p) === POOL_LIMITS.free) && /Right now the limits are the same on every plan\./.test(legal), "Terms: the limits are the same on every plan, as in the code");
+  assert(legal.includes(`Galaxy counts ${AI_MULT.aiCode} times, Space ${AI_MULT.galaxy5} times and Nebula ${AI_MULT.space5} times`) && THINK_WEIGHT === 0.25 && /a quarter of its thinking/.test(legal), "Terms: how fast each AI uses the limits up");
+  // Nebulux Orbit's plans, written the same way here as in Orbit's own Terms (its tests check them against its code).
+  const ORBIT = { free: 50, starter: 150, expert: 400, tokens: 2000 };
+  assert(legal.includes(`${ORBIT.free} credits every 5 hours on Orbit Free`) && legal.includes(`Orbit Starter (${ORBIT.starter} credits every 5 hours) and Orbit Expert (${ORBIT.expert} credits every 5 hours)`) && ORBIT.free * ORBIT.tokens === session && legal.includes(`one credit is ${n(ORBIT.tokens)} tokens of what the AI writes and thinks, so ${ORBIT.free} credits are the same ${n(session)} tokens`), "Terms: Orbit's plans, and that its 5-hour limit is the same number of tokens");
+  assert(/Orbit has only a 5-hour limit, not a weekly one/.test(legal) && /Nebulux AI's plans \(Free, Pro, Team and Enterprise\) don't change Orbit's/.test(legal), "Terms: Orbit has no weekly limit, and which plans belong to which");
+  const session_js = R + "../nebulux-orbit/backend/session.js"; // next to this project on the owner's PC
+  if (existsSync(session_js)) {
+    const s = readFileSync(session_js, "utf8");
+    assert(s.includes(`export const SESSION_LIMIT = ${ORBIT.free};`) && s.includes(`{ free: SESSION_LIMIT, starter: ${ORBIT.starter}, expert: ${ORBIT.expert} }`) && s.includes(`export const TOKENS_PER_CREDIT = ${ORBIT.tokens};`) && s.includes("export const SESSION_HOURS = 5;"), "Orbit's own code has those numbers");
+  }
+  // Money that can't be delivered is refunded, everywhere it's written.
+  const api = readFileSync(R + "src/pages/ApiPlatform.jsx", "utf8");
+  assert(!/not refundable/i.test(legal + api) && /If we can't deliver an API balance you paid for, we refund the part you didn't get\./.test(legal) && /If we can't deliver a balance you paid for, we refund the part you didn't get\./.test(api) && api.split("{BALANCE_RULE}").length === 3, "an API balance that can't be delivered is refunded, in the Terms and both API agreements");
+  // Orbit checks two connected apps on its own.
+  assert(/Orbit checks them on its own, up to every 20 minutes, without being asked/.test(legal) && /An email alert keeps the email's sender and subject for 30 days/.test(legal) && /"Orbit can message me first"/.test(legal) && !/never sells what it reads|Nebulux reads them only when you ask/.test(legal), "Privacy: Orbit's own checks of Gmail and Google Calendar, and what an alert keeps");
+  // Ownership, the same in all three Terms.
+  assert(/You own what you make with Nebulux AI, .{0,80}as far as the law allows\. Some parts can belong to others/.test(legal) && /you can use them under their own licenses\./.test(legal), "Terms: people own what they make, except parts that belong to others");
+  // Messages stay private in Orbit too.
+  assert(/They never show your chats, the messages you send the AI or its answers, in Nebulux AI or in Nebulux Orbit\./.test(legal), "Privacy: our admin tools never show chats, in Nebulux AI or Orbit");
 }

@@ -32,10 +32,11 @@ export default function UserActions({ user, onApply, onDeleted }) {
       setBusy(false);
     }
   };
-  // Remove: banned forever, the email can never sign up again, and the account is hidden from
-  // Monitor (listed under "Removed accounts", where Restore undoes it).
+  // Remove: blocked, the email can't sign up again, and the account is hidden from Monitor (listed under
+  // "Removed accounts", where Restore undoes it). After 12 months the account is deleted for good and the
+  // email comes off the blocked list by itself (cloudflare-lib/cleanup.js).
   const removeAccount = async () => {
-    if (!(await askConfirm(`Remove ${who}? They're banned forever, ${user.email ? "this email can't be used to sign up again, " : ""}and the account is hidden from Monitor. You can restore it from "Removed accounts".`, { confirmLabel: "Remove", danger: true }))) return;
+    if (!(await askConfirm(`Remove ${who}? They're blocked${user.email ? ", this email can't be used to sign up again for 12 months," : ""} and the account is hidden from Monitor. You can restore it from "Removed accounts" for 12 months; after that it's deleted for good.`, { confirmLabel: "Remove", danger: true }))) return;
     run({ banned: true, blockedUntil: null, removed: true, email: user.email || "" });
   };
   const restoreAccount = () => run({ banned: false, blockedUntil: null, removed: false, email: user.email || "" });
@@ -98,7 +99,7 @@ export default function UserActions({ user, onApply, onDeleted }) {
   if (user.removed) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-red-300">Removed: banned forever{user.email ? ", email blocked from signing up" : ""}.</span>
+        <span className="text-xs text-red-300">Removed: blocked{user.email ? ", and so is the email" : ""}, for 12 months. Then it's deleted.</span>
         <button
           onClick={restoreAccount}
           disabled={busy}

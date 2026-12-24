@@ -111,7 +111,7 @@ assert(warningsFor({ ...good, workEmail: "sam@other.com" }).some((w) => /doesn't
   assert(/disabled=\{!ENTERPRISE_ON\}/.test(read("src/components/monitor/UserActions.jsx")), "Monitor's plan list greys out Enterprise");
   const apps = read("src/components/monitor/EnterpriseApps.jsx");
   assert(/ENTERPRISE_ON && a\.status !== "approved"/.test(apps) && /ENTERPRISE_ON && a\.status === "approved"/.test(apps), "Monitor hides Approve and Activate");
-  const legal = read("src/pages/Legal.jsx");
+  const legal = read("src/pages/Legal.jsx").replace(/\s+/g, " ");
   assert(/<h2>Enterprise \(paused right now\)<\/h2>/.test(legal) && /Enterprise is paused right now, like payments\. Nobody can apply for it, buy it or be given it/.test(legal), "the Terms say Enterprise is paused");
   assert(/Enterprise is paused right now, so we aren't taking applications and collect nothing for it/.test(legal) && /any Enterprise application you\s+sent/.test(legal), "the Privacy Policy says so too, and that deleting an account deletes the application");
   const help = (await import(R + "cloudflare-lib/helpguide.js"));

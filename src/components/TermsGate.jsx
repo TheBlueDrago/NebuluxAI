@@ -5,15 +5,16 @@ import { ShieldCheck, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import BlackholeIcon from "@/components/BlackholeIcon";
 import { signOut } from "@/lib/signOut";
-import { LEGAL_UPDATED, LEGAL_UPDATED_TEXT } from "../../cloudflare-lib/legalDate.js";
+import { LEGAL_VERSION, LEGAL_UPDATED_TEXT } from "../../cloudflare-lib/legalDate.js";
 
 // The user agreement: the first time an account opens the app (and again if the Terms change a
 // lot), it must be accepted before going further. Recorded on the server
 // (functions/.../accept-terms.js); remembered on this device so it isn't asked for every visit.
 const dayName = (iso) => new Date(iso).toLocaleDateString([], { month: "long", day: "numeric", year: "numeric" });
 const seenKey = (id, v) => `nx-terms:${id}:${v}`;
-// The agreement's version when the server can't be asked: the Terms' "Last updated" date.
-const FALLBACK_VERSION = LEGAL_UPDATED;
+// The agreement's version when the server can't be asked: the Terms' "Last updated" date (with a number when
+// they changed twice that day).
+const FALLBACK_VERSION = LEGAL_VERSION;
 
 const POINTS = [
   "Nebulux AI is owned and operated by Nebulux LLC. If you pay for something and it arrives late or not at all, contact support@nebuluxai.com: if we can't deliver something you paid for, we refund what you paid for the part you didn't get. Payments are turned off right now.",
@@ -87,8 +88,8 @@ export default function TermsGate({ user, onDone }) {
 
   if (!need) return null;
 
-  // Not agreeing removes the account (after one clear warning): it's blocked and signed out, but
-  // nothing is deleted, so only the Nebulux owner can bring it back (Monitor → Removed accounts).
+  // Not agreeing removes the account (after one clear warning): it's blocked and signed out, but nothing is
+  // deleted for 12 months, so only the Nebulux owner can bring it back (Monitor → Removed accounts).
   const decline = async () => {
     if (!confirmDelete) return setConfirmDelete(true); // first press: show the warning
     setBusy(true);
@@ -147,7 +148,7 @@ export default function TermsGate({ user, onDone }) {
           </span>
           <div>
             <h2 id="terms-title" className="text-lg font-semibold text-white">{meta.returning ? "We updated our Terms and Privacy Policy" : "Welcome to Nebulux AI"}</h2>
-            <p className="text-sm text-slate-400">{meta.returning ? `Updated ${need === LEGAL_UPDATED ? LEGAL_UPDATED_TEXT : need}. Please read the new version and accept it to keep using Nebulux AI.` : "Before you start, please read and accept our user agreement."}</p>
+            <p className="text-sm text-slate-400">{meta.returning ? `Updated ${need === LEGAL_VERSION ? LEGAL_UPDATED_TEXT : need}. Please read the new version and accept it to keep using Nebulux AI.` : "Before you start, please read and accept our user agreement."}</p>
           </div>
         </div>
         <ul className="mt-5 space-y-2.5 text-sm">
@@ -181,7 +182,7 @@ export default function TermsGate({ user, onDone }) {
           <div role="alert" className="mt-3 rounded-xl bg-red-500/10 border border-red-500/40 p-3 text-sm text-red-200">
             <p className="font-semibold">Remove your account?</p>
             <p className="mt-1 text-xs">
-              If you don't agree, your Nebulux AI account is removed and you're signed out. You won't be able to sign in again, and only the Nebulux team can bring the account back. Press <b>Yes, remove my account</b> to confirm, or <b>Go back</b>.
+              If you don't agree, your Nebulux AI account is removed and you're signed out. You won't be able to sign in or make a new account with this email address for 12 months, and only the Nebulux team can bring the account back. After 12 months it's deleted. Press <b>Yes, remove my account</b> to confirm, or <b>Go back</b>.
             </p>
             <div className="mt-2 flex gap-2">
               <button type="button" disabled={busy} onClick={decline} className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 hover:bg-red-500 px-3 py-1.5 text-xs font-semibold text-[#fff] disabled:opacity-50">

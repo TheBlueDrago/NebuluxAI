@@ -89,7 +89,7 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
     catch { showNotice("Couldn't change that. Please try again."); }
   };
   const unpublish = async () => {
-    if (!site || !(await askConfirm(`Take ${siteName} offline and delete the published copy? Your project here stays, so you can publish again.`))) return;
+    if (!site || !(await askConfirm(`Take ${siteName} offline and delete the published copy? Its form messages, list of who signed in, variables, connected domain and comments are deleted too. Your project here stays, so you can publish again. To take a break and keep everything, hide it instead.`))) return;
     try { await base44.entities.PublishedSite.delete(site.id); setSite(null); showNotice("Your site is offline now."); }
     catch { showNotice("Couldn't take it offline. Please try again."); }
   };
@@ -211,7 +211,7 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
         </Card>
         <div className="mt-3"><Card><BadgeToggle siteName={siteName} userId={user?.id} /></Card></div>
         <div className="mt-3">
-          <Card title="Take the site offline" sub="Deletes the published copy. Your project stays here." right={<Btn danger onClick={unpublish} disabled={!site}><Trash2 className="w-4 h-4" /> Unpublish</Btn>} />
+          <Card title="Take the site offline" sub="Deletes the published copy, its messages, sign-ins, variables and domain. Your project stays here." right={<Btn danger onClick={unpublish} disabled={!site}><Trash2 className="w-4 h-4" /> Unpublish</Btn>} />
         </div>
       </>
     ),

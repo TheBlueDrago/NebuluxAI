@@ -28,7 +28,7 @@ import { CREDIT_PACKS } from "./creditPacks.js";
 // Plan allowances live in planTotals.js so the app can show them too (out-of-credits card).
 export { TIERS, TIER_OF_MODEL, TIER_NAMES, PLAN_TOTALS } from "./planTotals.js";
 import { TIERS, PLAN_TOTALS } from "./planTotals.js";
-import { blockedBy, unverified, emailRemoved, removedEmailKey } from "./bans.js";
+import { blockedBy, unverified, emailRemoved, removedEmailKey, REMOVED_DAYS } from "./bans.js";
 import { readPool, poolView, limitsFor } from "./creditSession.js";
 import { usageCreditsView } from "./usageCredits.js";
 export const RANK = { free: 0, pro: 1, team: 2, secret: 3, enterprise: 4, admin: 5 };
@@ -395,10 +395,10 @@ export async function applyGrant(kv, userId, patch) {
   for (const f of ["plan", "planExpiresAt", "banned", "blockedUntil", "removed", "networkLimit"]) if (f in patch) grant[f] = patch[f];
   // Unblock / unban in Monitor also lets in an account the accounts-per-network limit stopped.
   if (patch.banned === false && !("networkLimit" in patch)) delete grant.networkLimit;
-  // Removed: new accounts with the same email are blocked as well (bans.js emailRemoved).
+  // Removed: new accounts with the same email are blocked as well, for 12 months (bans.js REMOVED_DAYS).
   if ("removed" in patch && patch.email) {
     const k = removedEmailKey(patch.email);
-    if (patch.removed) await kv.put(k, JSON.stringify({ userId, at: new Date().toISOString() }));
+    if (patch.removed) await kv.put(k, JSON.stringify({ userId, at: new Date().toISOString() }), { expirationTtl: REMOVED_DAYS * 86400 });
     else await kv.delete(k);
   }
   // Accounts the accounts-per-network limit put on hold, for Monitor (Unblock takes them off).

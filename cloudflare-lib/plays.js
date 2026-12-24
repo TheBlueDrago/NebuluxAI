@@ -59,6 +59,27 @@ export async function legacyPlays(kv, loadRows) {
   return snap;
 }
 
+// A deleted game's count goes with it (someone else may use the name next).
+export async function forgetPlays(kv, name) {
+  for (const key of [KEY, LEGACY_KEY]) {
+    const all = await kv.get(key, "json").catch(() => null);
+    if (!all || !(name in all)) continue;
+    delete all[name];
+    await kv.put(key, JSON.stringify(all));
+  }
+}
+// A deleted account comes off the lists of who played (the counts stay).
+export async function forgetPlayer(kv, userId) {
+  const all = await readPlays(kv);
+  let found = false;
+  for (const g of Object.values(all)) {
+    if (!g || !Array.isArray(g.users) || !g.users.includes(userId)) continue;
+    g.users = g.users.filter((u) => u !== userId);
+    found = true;
+  }
+  if (found) await kv.put(KEY, JSON.stringify(all));
+}
+
 // Every game's plays: the frozen Base44 count plus the players counted here. -> { name: n }
 export async function totalPlays(kv, loadRows) {
   const [counted, legacy] = await Promise.all([readPlays(kv), legacyPlays(kv, loadRows)]);

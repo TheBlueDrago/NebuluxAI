@@ -78,7 +78,7 @@ function fakeFetch({ wikiDown = false, wikidataDown = false } = {}) {
   assert(/import \{ nebuluxSearch, SEARCH_CREDIT \}/.test(browse) && !/duckduckgo\.com/i.test(browse), "the Nebulux Browser's search uses Nebulux Search");
   assert(/results: found\.filter\(\(r\) => publicUrl\(r\.url\)\)/.test(browse), "search results are only public web addresses");
   const orbit = read("functions/v1/orbit.js");
-  assert(/nebuluxSearch\(q\)/.test(orbit) && !/duckduckgo\.com/i.test(orbit), "the old Orbit route's browser uses Nebulux Search");
+  assert(!/web_search|web_open|duckduckgo\.com/i.test(orbit), "the old Orbit route no longer searches or opens pages (Orbit's own server does, with Nebulux Search)");
   const agent = read("src/lib/browserAgent.js");
   assert(/step: \(step\) => \(step\?\.do === "search" \? searchNote\(step\.q\) : askChrome/.test(agent), "with Nebulux in Chrome, a search is Nebulux Search in the chat and opens nothing");
   const sw = read("nebulux-in-chrome/sw.js");

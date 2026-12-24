@@ -39,11 +39,17 @@ export async function blockChild(db, email, now = Date.now()) {
   return true;
 }
 
+// Deletes the records whose 12 months are over (also once a day, cleanup.js).
+export async function expireChildBlocks(db, now = Date.now()) {
+  await ensure(db);
+  await db.prepare("DELETE FROM child_blocks WHERE until <= ?").bind(now).run();
+}
+
 // Is this address blocked from signing up? Records older than 12 months are deleted on the way.
 export async function childBlocked(db, email, now = Date.now()) {
   const fp = await childKey(email);
   if (!db || !fp) return false;
   await ensure(db);
-  await db.prepare("DELETE FROM child_blocks WHERE until <= ?").bind(now).run().catch(() => {});
+  await expireChildBlocks(db, now).catch(() => {});
   return !!(await db.prepare("SELECT 1 FROM child_blocks WHERE fp = ? AND until > ?").bind(fp, now).first());
 }

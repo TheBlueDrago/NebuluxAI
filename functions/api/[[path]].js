@@ -20,6 +20,7 @@ import { authLimit } from "../../cloudflare-lib/authlimit.js";
 import { handleEntities } from "../../cloudflare-lib/db.js";
 import { handleAuth, sessionUser, logout, googleStart, googleCallback } from "../../cloudflare-lib/auth.js";
 import { turnstileOn } from "../../cloudflare-lib/turnstile.js";
+import { pageBehind, forgetPublished } from "../../cloudflare-lib/pagecleanup.js";
 
 const APP_ID = "6a8b5eb7787b8a4d6a18f662";
 const jsonRes = (status, body) =>
@@ -58,7 +59,10 @@ async function ownBackend(context, path, url) {
   }
   if (rest.startsWith("entities/")) {
     const user = await sessionUser(db, request);
+    // Deleting a published website or game also deletes what's kept under its name (cloudflare-lib/pagecleanup.js).
+    const page = request.method === "DELETE" ? await pageBehind(env, rest).catch(() => null) : null;
     const r = await handleEntities(db, user, request.method, rest, url.search, body);
+    if (page && r.status === 200) await forgetPublished(env, page);
     return jsonRes(r.status, r.body);
   }
   return null;

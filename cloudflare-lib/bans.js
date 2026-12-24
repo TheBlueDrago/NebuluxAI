@@ -15,7 +15,10 @@ export function blockedBy(user, grant, now = new Date()) {
 // from Google, or without the field, aren't held back); admins are never held back.
 export const unverified = (user) => !!user && user.role !== "admin" && user.is_verified === false;
 
-// An admin removed an account with this email: new accounts with it are blocked too.
+// An admin removed an account with this email: new accounts with it are blocked too, for 12 months (Vidish
+// 2026-12-23; the Terms and Privacy Policy say so). The removed account itself is kept that long as well, so it
+// can be restored; then cleanup.js deletes it. The key ends by itself (credits.js applyGrant sets the time).
+export const REMOVED_DAYS = 365;
 export const removedEmailKey = (email) => `removed-email:${String(email || "").trim().toLowerCase()}`;
 export async function emailRemoved(kv, email) {
   if (!kv || !email) return false;
@@ -23,6 +26,17 @@ export async function emailRemoved(kv, email) {
     return (await kv.get(removedEmailKey(email))) != null;
   } catch {
     return false;
+  }
+}
+
+// Takes an account off the removed list (Monitor → Removed accounts), the on-hold list and the blocked emails:
+// when the account itself is deleted, or its 12 months are over.
+export async function forgetRemoved(kv, { userId, email }) {
+  if (!kv) return;
+  if (email && (await emailRemoved(kv, email))) await kv.delete(removedEmailKey(email));
+  for (const key of ["removed-users", "net-held"]) {
+    const list = await kv.get(key, "json").catch(() => null);
+    if (Array.isArray(list) && list.some((r) => r.userId === userId)) await kv.put(key, JSON.stringify(list.filter((r) => r.userId !== userId)));
   }
 }
 

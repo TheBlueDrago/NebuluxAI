@@ -19,6 +19,8 @@ const MODELS = [
   ["nebula", "Nebula", "The strongest model.", 5],
 ];
 // Who a balance can be for: every API AI, plus Nebulux Orbit (its keys are made in Orbit's Settings).
+// The same rule as the Terms ("The Nebulux API and API billing"): refunded when we can't deliver it.
+const BALANCE_RULE = "Money added to an API balance can't be turned into plan credits or moved between AIs, and requests stop when the balance runs out. We don't refund it just because you changed your mind, unless the law says we have to. If we can't deliver a balance you paid for, we refund the part you didn't get.";
 const FUNDABLE = [...MODELS, ["orbit", "Nebulux Orbit", "Orbit's API.", 1]];
 const fundName = (m) => FUNDABLE.find((x) => x[0] === m)?.[1] || m;
 const NAV = [
@@ -473,7 +475,7 @@ export default function ApiPlatform() {
           <ul className="mt-2 text-[13.5px] text-[var(--cl-muted)] space-y-1.5 list-disc pl-5">
             <li><b className="text-[var(--cl-text)]">You are charged every time</b> an API request is made with one of your keys, <b className="text-[var(--cl-text)]">including every message you send in the Playground</b>, and every answer the AI gives on your websites if you turned on AI for visitors.</li>
             <li>The price depends on the AI (Nebulux AI $0.10 per request plus $0.10 per credit of reply; Galaxy 2x, Space 3x, Nebula 5x) and is taken right away from <b className="text-[var(--cl-text)]">that AI's own prepaid balance</b>. Each AI's balance only pays for that AI.</li>
-            <li>Money added to your API balance is not refundable and can't be turned into plan credits. Requests stop when the balance runs out.</li>
+            <li>{BALANCE_RULE}</li>
             <li>You are responsible for everything done with your keys: keep them secret. If one leaks, delete it; requests already made stay charged.</li>
             <li>You need to be 18 or older, or have a parent or guardian's permission, to add money.</li>
           </ul>
@@ -536,7 +538,7 @@ export default function ApiPlatform() {
           <ul className="mt-3 text-[13.5px] text-[var(--cl-muted)] space-y-1.5 list-disc pl-5">
             <li><b className="text-[var(--cl-text)]">You are charged every time</b> an API request is made with one of your keys, <b className="text-[var(--cl-text)]">including every message you send in the Playground</b>, and every answer the AI gives on your websites if you turned on AI for visitors.</li>
             <li>The price depends on the AI (Nebulux AI $0.10 per request plus $0.10 per credit of reply; Galaxy 2x, Space 3x, Nebula 5x) and is taken right away from <b className="text-[var(--cl-text)]">that AI's own prepaid balance</b>. Each AI's balance only pays for that AI.</li>
-            <li>Money added to your API balance is not refundable and can't be turned into plan credits. Requests stop when the balance runs out.</li>
+            <li>{BALANCE_RULE}</li>
             <li>You are responsible for everything done with your keys: keep them secret. If one leaks, delete it; requests already made stay charged.</li>
             <li>You need to be 18 or older, or have a parent or guardian's permission, to add money.</li>
           </ul>

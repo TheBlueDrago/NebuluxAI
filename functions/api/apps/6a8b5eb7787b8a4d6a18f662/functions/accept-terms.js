@@ -1,11 +1,13 @@
 // The user agreement (components/TermsGate.jsx). Everyone accepts it once before using the app;
 // after that they are not asked again until the Terms or Privacy Policy change (TERMS_VERSION is their
-// "Last updated" date, cloudflare-lib/legalDate.js), then everyone is asked again. An account that never accepted within 30 days counts as inactive: it's listed for
+// "Last updated" date, and a number when they changed twice that day: cloudflare-lib/legalDate.js), then everyone
+// is asked again. An account that never accepted within 30 days counts as inactive: it's listed for
 // admins in Monitor (action "overdue") to delete. Nothing is deleted automatically.
 //
 // { action: "get" }               -> { accepted, version, returning, deadline }
 // { action: "accept", version }   -> { accepted: true }
-// { action: "decline", confirmed } -> { removed: true } (only the owner can restore it, in Monitor)
+// { action: "decline", confirmed } -> { removed: true } (only the owner can restore it, in Monitor, for 12 months;
+//                                     then the account is deleted, cloudflare-lib/cleanup.js)
 // { action: "overdue" } (admins)  -> { users: [{ id, email, name, lastAccepted, created }], checked, accepted }
 //
 // KV (PUBLISHED_HTML): terms:<userId> = { version, at } (the latest acceptance).
@@ -13,13 +15,14 @@ import { json, base44 } from "../../../../../cloudflare-lib/published.js";
 import { currentUser, applyGrant } from "../../../../../cloudflare-lib/credits.js";
 import { logAdmin } from "../../../../../cloudflare-lib/audit.js";
 import { TERMS_VERSION, EXEMPT, exempt } from "../../../../../cloudflare-lib/terms.js";
+import { LEGAL_UPDATED } from "../../../../../cloudflare-lib/legalDate.js";
 
 export { TERMS_VERSION, EXEMPT };
 
 export const termsVersion = () => TERMS_VERSION;
 export const GRACE_DAYS = 30;
 // Nobody is counted overdue before 30 days after this version went out (the Terms' "Last updated" date).
-export const STARTED = Date.parse(TERMS_VERSION + "T00:00:00Z");
+export const STARTED = Date.parse(LEGAL_UPDATED + "T00:00:00Z");
 const DAY = 86400000;
 const parse = (s) => {
   const t = Date.parse(/Z|[+-]\d\d:?\d\d$/.test(String(s || "")) ? s : `${s}Z`);
@@ -69,8 +72,8 @@ export async function onRequestPost(context) {
     }
 
     // "I don't agree": the account is removed the same way an admin removes one in Monitor (blocked,
-    // its email blocked too, listed under "Removed accounts"). Nothing is deleted, so only the owner
-    // can bring it back there (Restore). The owner's and admins' accounts can't be removed this way.
+    // its email blocked too, listed under "Removed accounts"). Nothing is deleted for 12 months, so only the
+    // owner can bring it back there (Restore); then cleanup.js deletes the account. The owner's and admins' accounts can't be removed this way.
     if (body.action === "decline") {
       if (body.confirmed !== true) return json({ error: "Confirm first." }, 400);
       if (user.role === "admin" || exempt(user)) return json({ error: "This account can't be removed." }, 400);

@@ -1,14 +1,18 @@
 // Writes the AI's reply to an email sent to support@nebuluxai.com. Called only by the support
 // email Worker (workers/nebulux-support-mail), which proves it with the SUPPORT_KEY secret.
 // The Worker sends the reply and forwards the email to the owner too, so a person sees everything.
+// Google Gemini writes it, or Cloudflare's AI when Gemini is busy (cloudflare-lib/shortanswer.js).
+import { shortAnswer } from "../../cloudflare-lib/shortanswer.js";
+
 const MAX_IN = 6000;
 const PER_SENDER_PER_DAY = 5;
 
 export const SUPPORT_RULES =
   "You are the support assistant for Nebulux AI (nebuluxai.com), writing a reply to an email sent to support@nebuluxai.com. " +
   "About Nebulux AI: an AI assistant for answers, homework, writing and code that also builds websites and games from a description. " +
-  "Plans: right now everyone is on the Free plan ($0: usage limits like Claude, shared by every AI: 100,000 tokens every 5 hours and 1,000,000 a week; stronger AIs use more, Galaxy 1.5x, Space 2x, Nebula 3x; plus 3 websites and unlimited games), except new accounts during their free week of Pro (see Free week below). Pro ($15 a month or $144 a year) and Team ($20 a month or $192 a year) can't be bought yet: payments are turned off until they're set up, so nothing can be paid for anywhere and nobody from Nebulux will ask for a payment; to cancel or change a card later, open Settings, Subscriptions. Usage credits can't be bought yet either (money from $5 to $500 that extends only the 5-hour limit, never the weekly one; $100 recommended; a daily spending limit can be set in Settings, Usage). Enterprise is paused for now: nobody can apply for it, buy it or be given it until it's turned back on. There are no credit packs or referrals. " +
+  "Plans: right now everyone is on the Free plan ($0: usage limits shared by every AI: 100,000 tokens every 5 hours and 1,000,000 a week; stronger AIs use more, Galaxy 1.5x, Space 2x, Nebula 3x; plus 3 websites and unlimited games), except new accounts during their free week of Pro (see Free week below). Pro ($15 a month or $144 a year) and Team ($20 a month or $192 a year) can't be bought yet: payments are turned off until they're set up, so nothing can be paid for anywhere and nobody from Nebulux will ask for a payment; to cancel or change a card later, open Settings, Subscriptions. Usage credits can't be bought yet either (money from $5 to $500 that extends only the 5-hour limit, never the weekly one; $100 recommended; a daily spending limit can be set in Settings, Usage). Enterprise is paused for now: nobody can apply for it, buy it or be given it until it's turned back on. There are no credit packs or referrals. " +
   "Free week: every new account gets a free week of Pro (no card needed); when it ends the account goes back to Free unless they buy Pro. One free week per person (per email address). " +
+  "Nebulux Orbit (our personal assistant) has its own plans and limits: Orbit Free has 50 credits every 5 hours (the same 100,000 tokens) and no weekly limit. Orbit Starter (150 credits) and Orbit Expert (400 credits) aren't for sale right now. " +
   "Sign-in help: to reset a password, use 'Forgot password' at nebuluxai.com/login. Sign-up codes come by email: check spam, or ask for a new code on the sign-up page. " +
   "Signing in with Google also works; if they never had a password, Google sends them the same choose-a-password email first. " +
   "Safety: people can report a page with the Report link on it, or at nebuluxai.com/report. Guides: nebuluxai.com/guides. " +
@@ -45,28 +49,6 @@ export async function onRequestPost({ request, env }) {
   if (!(await allowSender(from))) return json({ reply: "", limited: true });
 
   const prompt = `Email from: ${from}\nSubject: ${subject}\n\n${text}\n\nWrite the reply.`;
-  for (const model of ["gemini-3.6-flash", "gemini-3.8-flash"]) {
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SUPPORT_RULES }] },
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 700 },
-        }),
-      });
-      if (!res.ok) continue;
-      const j = await res.json();
-      const reply = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [])
-        .filter((p) => p.text && !p.thought)
-        .map((p) => p.text)
-        .join("")
-        .trim();
-      if (reply) return json({ reply });
-    } catch {
-      // Try the next model.
-    }
-  }
-  return json({ reply: "" });
+  const reply = await shortAnswer(env, { system: SUPPORT_RULES, messages: [{ role: "user", content: prompt }] });
+  return json({ reply });
 }

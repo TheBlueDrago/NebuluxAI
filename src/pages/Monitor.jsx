@@ -47,7 +47,7 @@ export default function Monitor({ onBack }) {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [detailUser, setDetailUser] = useState(null);
-  // Accounts an admin removed (banned forever, email blocked): hidden from the lists below.
+  // Accounts an admin removed (blocked with their email for 12 months, then deleted): hidden from the lists below.
   const [removed, setRemoved] = useState([]);
   // Accounts the accounts-per-network limit put on hold (Unblock lets them in).
   const [held, setHeld] = useState([]);

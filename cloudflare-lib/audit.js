@@ -36,6 +36,23 @@ export function adminCountries(entries, days = 30, now = Date.now()) {
   return seen;
 }
 
+// A deleted account's email address leaves the log (accountdelete.js): what was done stays, by account ID.
+// "by" only changes for people who removed their own account by declining the Terms, never for an admin's action.
+export async function forgetInLog(kv, email) {
+  const e = String(email || "").trim().toLowerCase();
+  if (!e) return;
+  const same = (x) => String(x || "").trim().toLowerCase() === e;
+  let found = false;
+  const list = (await readAdminLog(kv)).map((x) => {
+    const about = same(x.details && x.details.email), self = x.what === "decline-terms" && same(x.by);
+    if (!about && !self) return x;
+    found = true;
+    const { email: _gone, ...details } = x.details || {};
+    return { ...x, by: self ? "a deleted account" : x.by, details: about ? details : x.details };
+  });
+  if (found) await kv.put(KEY, JSON.stringify(list));
+}
+
 // `admin` is the signed-in admin (currentUser); `what` a short action name ("grant",
 // "credits", "promo-create", …); `details` a small plain object; `request` the admin's
 // request, for where it came from. Never throws: a failed log write must not undo or block

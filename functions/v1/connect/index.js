@@ -16,6 +16,7 @@ import { currentUser } from "../../../cloudflare-lib/credits.js";
 import { allow } from "../../../cloudflare-lib/ratelimit.js";
 import { APPS, LINK_APPS, GOOGLE_APPS, GITHUB_APP, isReady, startUrl, readApp, writeApp, writesOf, readText, GOOGLE_READ, nameOf } from "../../../cloudflare-lib/apps.js";
 import { waReady, waEnsure, newCode, waNumber, chatLink, sendToOwn, unlink } from "../../../cloudflare-lib/whatsapp.js";
+import { disconnectApp } from "../../../cloudflare-lib/disconnect.js";
 import { orbitEnsure, orbitUserByToken, ORBIT_RETURN, connectAddress, googleAccess, githubAccess } from "../orbit.js";
 
 const ORIGINS = [/^https:\/\/nebuluxorbit\.thebluedragonstriker\.workers\.dev$/, /^https:\/\/orbit\.nebuluxai\.com$/, /^https:\/\/(www\.)?nebuluxai\.com$/, /^https:\/\/([a-z0-9-]+\.)?nebuluxai\.pages\.dev$/, /^http:\/\/localhost(:\d+)?$/];
@@ -112,7 +113,7 @@ export async function onRequestPost({ request, env }) {
     return out(request, r, r.ok ? 200 : 400);
   }
   if (action === "disconnect") {
-    await db.prepare("DELETE FROM orbit_connections WHERE user_id = ? AND provider = ?").bind(uid, k).run();
+    await disconnectApp(env, db, uid, k);
     if (k === "whatsapp") await unlink(db, uid);
     return out(request, { ok: true });
   }

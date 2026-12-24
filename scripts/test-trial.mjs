@@ -3,7 +3,7 @@
 // Run: node scripts/test-trial.mjs
 import { DatabaseSync } from "node:sqlite";
 import { offerFor, TRIAL_WORDS, DISCOUNT_ON, OFFER_START } from "../cloudflare-lib/offers.js";
-import { claimTrial, trialEmail } from "../cloudflare-lib/trials.js";
+import { claimTrial, trialEmail, trialAccountGone, expireTrials, TRIAL_KEEP_DAYS } from "../cloudflare-lib/trials.js";
 import { basePlanOf } from "../cloudflare-lib/credits.js";
 import { create, getRow, query } from "../cloudflare-lib/db.js";
 import { onRequestPost as grantFn } from "../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/admin-grant.js";
@@ -53,6 +53,35 @@ assert(await claimTrial(db, "other@site.com", c.id), "a different person gets th
 assert(trialEmail("A.B+x@GoogleMail.com") === "ab@gmail.com" && trialEmail("a.b@site.com") === "a.b@site.com", "addresses are compared the way the mail provider reads them");
 const keys = sq.prepare("SELECT email_key FROM trial_used").all().map((r) => r.email_key).join();
 assert(!keys.includes("@") && !keys.includes("sam"), "only fingerprints are kept, never the addresses");
+
+// ---- the fingerprint is kept 12 months after its account is deleted, then deleted too
+{
+  const used = (email) => create(db, "User", sys, { email, role: "user" });
+  const t0 = Date.now(), count = () => sq.prepare("SELECT COUNT(*) AS n FROM trial_used").get().n;
+  const d = await used("dana@site.com");
+  await claimTrial(db, "dana@site.com", d.id, t0);
+  await trialAccountGone(db, d.id, t0);
+  sq.prepare("DELETE FROM rows WHERE id = ?").run(d.id);
+  const d2 = await used("dana@site.com");
+  assert(!(await claimTrial(db, "dana@site.com", d2.id, t0 + 364 * DAY)), "deleting the account and making it again within 12 months doesn't give another free week");
+  const d3 = await used("dana@site.com");
+  assert(TRIAL_KEEP_DAYS === 365 && (await claimTrial(db, "dana@site.com", d3.id, t0 + 366 * DAY)), "after 12 months the fingerprint is gone");
+  await trialAccountGone(db, d3.id, t0 + 366 * DAY);
+  sq.prepare("DELETE FROM rows WHERE id = ?").run(d3.id);
+  const before = count();
+  await expireTrials(db, t0 + (366 + 364) * DAY);
+  assert(count() === before, "the daily cleanup keeps it until then");
+  await expireTrials(db, t0 + (366 + 366) * DAY);
+  assert(count() === before - 1 && sq.prepare("SELECT COUNT(*) AS n FROM trial_used WHERE user_id = ?").get(a.id).n === 1, "and deletes it after, while open accounts keep theirs");
+  // An account deleted some other way (its row is just gone) starts its 12 months at the next cleanup.
+  const e = await used("eli@site.com");
+  await claimTrial(db, "eli@site.com", e.id, t0);
+  sq.prepare("DELETE FROM rows WHERE id = ?").run(e.id);
+  await expireTrials(db, t0 + 10 * DAY);
+  assert(sq.prepare("SELECT gone_at FROM trial_used WHERE user_id = ?").get(e.id).gone_at === t0 + 10 * DAY, "an account deleted some other way starts its 12 months at the next cleanup");
+  const words = readFileSync(new URL("../src/pages/Legal.jsx", import.meta.url), "utf8").replace(/\s+/g, " ");
+  assert(/while your account is open and for 12 months after it's deleted\. Then we delete it\./.test(words) && /within 12 months, the new account doesn't get another free week\./.test(words) && !/It stays even if you delete your account/.test(words), "the Terms and Privacy Policy say 12 months");
+}
 
 // ---- Monitor never shows anyone's messages
 await create(db, "AiActivity", sys, { userId: a.id, bucket: "galaxy", prompt: "my secret homework question" });

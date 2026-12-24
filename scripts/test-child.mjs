@@ -11,6 +11,7 @@ import { sha, handleAuth } from "../cloudflare-lib/auth.js";
 import { childKey, blockChild, childBlocked, CHILD_BLOCK_DAYS, CHILD_SIGNUP_MESSAGE, CHILD_REMOVED_MESSAGE } from "../cloudflare-lib/childblock.js";
 import { ACCOUNT_TABLES } from "../cloudflare-lib/accountdelete.js";
 import { linkSecret, LINK_HEADER } from "../cloudflare-lib/servicelink.js";
+import { recordVisitor } from "../cloudflare-lib/siteauth.js";
 import { onRequestPost as ageFn } from "../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/age.js";
 import { onRequestPost as grantFn } from "../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/admin-grant.js";
 import { onRequestPost as orbitChild } from "../functions/v1/orbit-child.js";
@@ -26,6 +27,7 @@ sq.exec("CREATE TABLE user_ages (user_id TEXT PRIMARY KEY, birth TEXT NOT NULL, 
 sq.exec("CREATE TABLE orbit_ages (user_id TEXT PRIMARY KEY, birth TEXT NOT NULL, at INTEGER NOT NULL)");
 for (const [t, col] of ACCOUNT_TABLES) sq.exec(`CREATE TABLE IF NOT EXISTS ${t} (${col} TEXT, note TEXT)`);
 sq.exec("CREATE TABLE dms (a TEXT, b TEXT, note TEXT); CREATE TABLE friends (a TEXT, b TEXT); CREATE TABLE error_log (user_id TEXT, msg TEXT)");
+sq.exec("CREATE TABLE IF NOT EXISTS waitlist (email TEXT, at TEXT)");
 const db = {
   prepare(q) {
     let args = [];
@@ -84,7 +86,20 @@ const fill = async (u) => {
   sq.prepare("INSERT INTO rows VALUES ('PublishedSite', ?, ?, ?, ?, ?)").run("ps-" + u.id, u.id, now, now, JSON.stringify({ name: site }));
   sq.prepare("INSERT INTO rows VALUES ('AiActivity', ?, ?, ?, ?, ?)").run("aa-" + u.id, u.id, now, now, JSON.stringify({ userId: u.id, bucket: "galaxy" }));
   await KV.put(kvKey("site", site), "<html>" + site + "</html>", { metadata: { owner: u.id } });
-  for (const k of [`grant:${u.id}`, `bonus:${u.id}`, `welcome:${u.id}`, `gamesave:${u.id}:g1`, `usage:${u.id}:2026-12`]) await KV.put(k, "{}");
+  for (const k of [`grant:${u.id}`, `bonus:${u.id}`, `welcome:${u.id}`, `terms:${u.id}`, `twofa:${u.id}`, `twofa-dev:${u.id}:abc`, `gamesave:${u.id}:g1`, `usage:${u.id}:2026-12`, `seen:${u.email}`]) await KV.put(k, "{}");
+  // Kept under their website's name: form messages, its own Google app, variables, AI settings, who signed in.
+  for (const k of ["inbox", "siteauth", "sitevars", "siteai"]) await KV.put(`${k}:${site}`, "{}");
+  await recordVisitor(db, site, { email: "visitor@site.com", name: "Vi" });
+  await recordVisitor(db, "bakery", { email: u.email.toUpperCase(), name: "Me" }); // they signed in on someone else's website
+  sq.prepare("INSERT INTO rows VALUES ('SiteProduct', ?, ?, ?, ?, ?)").run("sp-" + u.id, u.id, now, now, JSON.stringify({ siteName: site, name: "Mug", creatorEmail: u.email }));
+  sq.prepare("INSERT INTO waitlist (email, at) VALUES (?, 'x')").run(u.email);
+  // Lists that many accounts share.
+  const add = async (key, fn, empty) => KV.put(key, JSON.stringify(fn((await KV.get(key, "json")) || empty)));
+  await add("plays", (p) => ({ ...p, pong: { count: 9, users: [...((p.pong && p.pong.users) || []), u.id] } }), {});
+  await add("contact", (c) => ({ messages: [...c.messages, { id: "m" + u.id, message: "help", email: u.email, userId: "" }] }), { messages: [] });
+  await add("adminlog", (l) => [{ at: now, by: "boss@site.com", what: "remove-account", details: { userId: "x", email: u.email } }, ...l], []);
+  await KV.put(`teamof:${u.email}`, "team-owner");
+  await add("team:team-owner", (t) => ({ ...t, memberEmails: [...t.memberEmails, u.email] }), { ownerId: "team-owner", memberEmails: [], pendingRemovalEmails: [] });
   return site;
 };
 const gone = async (u, site) => {
@@ -97,7 +112,12 @@ const gone = async (u, site) => {
   if (count("SELECT COUNT(*) AS n FROM error_log WHERE user_id = ?", u.id)) left.push("error log id");
   if (count("SELECT COUNT(*) AS n FROM rows WHERE created_by_id = ?", u.id)) left.push("published/AI records");
   if (store.has(kvKey("site", site))) left.push("stored website");
-  for (const k of store.keys()) if (k.includes(u.id)) left.push("kv " + k.replace(u.id, "<id>"));
+  for (const [k, v] of store) {
+    if (k.includes(u.id) || k.includes(u.email) || k.endsWith(":" + site)) left.push("kv " + k.replace(u.id, "<id>"));
+    else if (v.toLowerCase().includes(u.email) || (k !== "adminlog" && v.includes(u.id))) left.push("kv inside " + k);
+  }
+  if (count("SELECT COUNT(*) AS n FROM site_users WHERE site = ? OR lower(email) = ?", site, u.email)) left.push("Google sign-ins on websites");
+  if (count("SELECT COUNT(*) AS n FROM waitlist WHERE email = ?", u.email)) left.push("waitlist");
   return left;
 };
 
@@ -129,6 +149,9 @@ r = await call(ageFn, kidTok, { action: "get" });
 assert(r.status === 401, "their old sign-in no longer works");
 left = await gone(grown, grownSite);
 assert(left.length >= 8 && store.has(kvKey("site", grownSite)) && (await getRow(db, "User", grown.id)), "someone else's account and website are untouched");
+const kept = [["inbox", "siteauth", "sitevars", "siteai"].every((k) => store.has(`${k}:${grownSite}`)), count("SELECT COUNT(*) AS n FROM site_users WHERE site = ?", grownSite) === 1, count("SELECT COUNT(*) AS n FROM site_users WHERE site = 'bakery'") === 1, (await KV.get("plays", "json")).pong.users.join() === grown.id, (await KV.get("plays", "json")).pong.count === 9, (await KV.get("contact", "json")).messages.length === 1, (await KV.get("team:team-owner", "json")).memberEmails.join() === grown.email, store.has(`teamof:${grown.email}`), store.has(`twofa:${grown.id}`)];
+assert(kept.every(Boolean), "so is what's kept for them: messages, sign-ins, secrets, team, two-step setup (and the game's play count)" + (kept.every(Boolean) ? "" : " " + JSON.stringify(kept)));
+assert((await KV.get("adminlog", "json")).length === 2 && (await KV.get("adminlog", "json")).every((e) => e.by === "boss@site.com" && e.details.userId), "the admin log keeps every action and who did it, only the deleted address is gone");
 
 // ---- signing up again with the same address
 let a = await handleAuth(db, env, new Request("https://nebuluxai.com/api/auth/register", { method: "POST" }), "auth/register", { email: "KidOne@gmail.com", password: "Violet-Harbor-58-x" });

@@ -107,6 +107,17 @@ export async function removeVisitor(db, site, email) {
   await db.prepare("DELETE FROM site_users WHERE site = ? AND email = ?").bind(site, String(email || "")).run();
 }
 
+// The website was deleted: the list of who signed in to it goes too (pagecleanup.js).
+export async function forgetVisitors(db, site) {
+  await ensureTable(db);
+  await db.prepare("DELETE FROM site_users WHERE site = ?").bind(site).run();
+}
+// Someone deleted their Nebulux AI account: they come off the list of every website they signed in to.
+export async function forgetVisitor(db, email) {
+  await ensureTable(db);
+  await db.prepare("DELETE FROM site_users WHERE lower(email) = ?").bind(String(email || "").trim().toLowerCase()).run();
+}
+
 // The script every published website gets (put at the start of <head>, so the page's own code can
 // use NebuluxAuth right away).
 export function siteAuthScript(site) {

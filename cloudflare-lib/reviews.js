@@ -82,6 +82,17 @@ export async function keepComment(db, id) {
   await ensureReviews(db);
   await db.batch([db.prepare("UPDATE comments SET reports = 0, hidden = 0 WHERE id = ?").bind(Number(id) || 0), db.prepare("DELETE FROM comment_reports WHERE comment_id = ?").bind(Number(id) || 0)]);
 }
+// When a game or website is deleted, its ratings and comments go too: someone else may use the name next.
+export async function forgetItem(db, kind, item) {
+  const it = itemOf(kind, item);
+  if (!it) return;
+  await ensureReviews(db);
+  await db.batch([
+    db.prepare("DELETE FROM comment_reports WHERE comment_id IN (SELECT id FROM comments WHERE kind = ? AND item = ?)").bind(kind, it),
+    db.prepare("DELETE FROM comments WHERE kind = ? AND item = ?").bind(kind, it),
+    db.prepare("DELETE FROM ratings WHERE kind = ? AND item = ?").bind(kind, it),
+  ]);
+}
 // When an account is deleted, its ratings, comments and reports go too.
 export async function forgetReviewer(db, userId) {
   await ensureReviews(db);

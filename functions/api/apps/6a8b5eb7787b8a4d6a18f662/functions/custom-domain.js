@@ -57,6 +57,20 @@ function describe(hostname, result) {
   };
 }
 
+// Takes a website's domain off, at Cloudflare and in our records: "remove" below, and when the website is
+// deleted (cloudflare-lib/pagecleanup.js), so the domain can't show whoever uses the site's name next.
+export async function dropDomain(env, site) {
+  const kv = env.PUBLISHED_HTML;
+  const current = await kv.get(`sitedomain:${site}`, "json");
+  if (!current) return false;
+  if ((current.id || current.cfId) && env.CF_ZONE_ID && env.CF_API_TOKEN) await cf(env, "DELETE", `/${current.id || current.cfId}`).catch(() => null);
+  await kv.delete(`domain:${current.hostname}`);
+  await kv.delete(`sitedomain:${site}`);
+  const list = ((await kv.get("customdomains", "json")) || []).filter((h) => h !== current.hostname);
+  await kv.put("customdomains", JSON.stringify(list));
+  return true;
+}
+
 // Ownership check: a TXT record at _nebulux-verify.<domain> with a secret value we hand out.
 export const txtName = (hostname) => `_nebulux-verify.${hostname}`;
 export const txtValue = (token) => `nebulux-verify=${token}`;
@@ -212,11 +226,7 @@ export async function onRequestPost(context) {
     if (body.action === "remove") {
       if (current) {
         if (await tooMany()) return json({ error: "Too many changes. Try again in an hour." }, 429);
-        if (current.id || current.cfId) await cf(env, "DELETE", `/${current.id || current.cfId}`).catch(() => null);
-        await kv.delete(`domain:${current.hostname}`);
-        await kv.delete(`sitedomain:${site}`);
-        const list = ((await kv.get("customdomains", "json")) || []).filter((h) => h !== current.hostname);
-        await kv.put("customdomains", JSON.stringify(list));
+        await dropDomain(env, site);
       }
       return json({ ok: true, domain: null, target: CNAME_TARGET });
     }

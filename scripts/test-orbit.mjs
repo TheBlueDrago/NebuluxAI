@@ -1,47 +1,37 @@
-// Offline test for Nebulux Orbit's server logic (functions/v1/orbit.js): plan steps from the AI's
-// list (no lost numbers, no stray markdown markers splitting steps), and syncing that merges devices
-// (deletions and "Clear activity" stick, a device with less can't wipe anything).
+// Offline test for what nebuluxai.com does for Nebulux Orbit (functions/v1/orbit.js): the connected apps' permissions
+// (sealed, least scopes, "Needs reconnect"), disconnecting them (cloudflare-lib/disconnect.js), and that the old Orbit
+// chat that used to answer at nebuluxai.com/v1/orbit is closed. Sign-up is in test-orbit-signup.mjs.
 // Run: node scripts/test-orbit.mjs
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 const assert = (c, m) => {
   if (!c) {
     console.error("FAIL", m);
     process.exitCode = 1;
   } else console.log("ok", m);
 };
-const { planSteps, mergeOrbit } = await import(new URL("../functions/v1/orbit.js", import.meta.url).href);
 
-// ---- plan steps (QA, Oct 21: "short runs of.1-0.2 miles") ----
-let s = planSteps("Here's your plan:\n- Start with short runs of.1-0.2 miles and walk breaks\n- Create a **consistent weekly schedule**\n2. Run 3-4 times a week");
-assert(s.length === 3, "an intro line isn't a step; three steps");
-assert(s[0] === "Start with short runs of 0.1–0.2 miles and walk breaks", "a number that lost its 0 and space is put right, with an en dash: " + s[0]);
-assert(s[1] === "Create a **consistent weekly schedule**", "markdown is kept for the page to show as bold (it isn't stripped into stray asterisks)");
-assert(s[2] === "Run 3–4 times a week", "numbered steps work too");
-s = planSteps("- Start with short runs of\n0.1-0.2 miles each\n- Rest on Sundays");
-assert(s.length === 2 && s[0] === "Start with short runs of 0.1–0.2 miles each", "a wrapped line joins its step instead of losing its number");
-s = planSteps("Read for 20 minutes\nWrite a summary");
-assert(s.length === 2, "a list without markers: one step per line");
-assert(planSteps("- a\n- b\n- c\n- d\n- e\n- f\n- g\n- h\n- i\n- j").length === 8, "at most 8 steps");
-
-// ---- sync merging ----
-const cloud = { chats: [{ id: "a", at: 5, msgs: [1] }, { id: "b", at: 5, msgs: [1] }], tasks: [{ id: "t1", text: "x" }], memory: "I like soccer", memAt: 10, activity: [{ t: 100, text: "old" }] };
-let r = mergeOrbit(cloud, { chats: [], tasks: [], memory: "", memAt: 0, activity: [] });
-assert(r.chats.length === 2 && r.tasks.length === 1 && r.memory === "I like soccer", "a device with nothing saved can't wipe the account");
-r = mergeOrbit(cloud, { deleted: ["b"] });
-assert(r.chats.map((c) => c.id).join() === "a", "a deleted chat stays deleted");
-r = mergeOrbit(cloud, { chats: cloud.chats.map((c) => c.id), deleted: ["a", "b"] });
-assert(r.chats.length === 0, "delete all chats: none come back");
-r = mergeOrbit(cloud, { activity: [], activityCleared: 150 });
-assert(r.activity.length === 0 && r.activityCleared === 150, "Clear activity: older entries don't come back from another device");
-r = mergeOrbit(r, { activity: [{ t: 100, text: "old" }, { t: 200, text: "new" }] });
-assert(r.activity.length === 1 && r.activity[0].text === "new", "after a clear, only newer activity is kept, even from a device that still has the old list");
-
-// ---- the agent's name and SOUL file ----
-const { agentName, selfBlock } = await import(new URL("../functions/v1/orbit.js", import.meta.url).href);
-assert(agentName({}) === "Orbit" && agentName({ agentName: "Nova <b>" }) === "Nova b", "the agent is Orbit unless renamed (names are cleaned)");
-assert(selfBlock({}) === "", "nothing extra by default");
-const sb = selfBlock({ agentName: "Nova", soul: "Be playful and short." });
-assert(/your name is Nova/.test(sb) && /SOUL file/.test(sb) && /Be playful and short\./.test(sb) && /can't change the rules/.test(sb), "a rename and the SOUL file go to the AI, below the rules");
-assert(selfBlock({ soul: "x".repeat(5000) }).length < 2300, "the SOUL file is capped");
+// ---- the old chat address is closed (Vidish 2026-12-23) ----
+// It counted a weekly allowance and asked for older Terms, so it disagreed with Orbit's own server (50 credits every 5
+// hours, no weekly limit) and with both Terms of Service.
+{
+  const { onRequestPost } = await import(new URL("../functions/v1/orbit.js", import.meta.url).href);
+  const sq = new DatabaseSync(":memory:");
+  const stmt = (q, args = []) => ({ bind: (...x) => stmt(q, x), all: async () => ({ results: sq.prepare(q).all(...args) }), first: async () => sq.prepare(q).get(...args) || null, run: async () => (/^\s*(select|pragma)/i.test(q) ? { results: sq.prepare(q).all(...args) } : sq.prepare(q).run(...args)) });
+  const D = { prepare: (q) => stmt(q), batch: async (l) => { for (const x of l) await x.run(); } };
+  const ask = async (body, token) => { const r = await onRequestPost({ request: new Request("https://nebuluxai.com/v1/orbit", { method: "POST", headers: { "content-type": "application/json", ...(token ? { authorization: "Orbit " + token } : {}) }, body: JSON.stringify(body) }), env: { DB: D } }); return [r.status, await r.json()]; };
+  await ask({ action: "signup_settings" });
+  const token = "a".repeat(48);
+  sq.prepare("INSERT INTO orbit_tokens (token, user_id, name, at) VALUES (?, 'u1', 'Test', 1)").run(token);
+  const old = ["chat", "plan", "me", "usage", "load", "save", "monitor", "monitor_act", "accept_terms", "decline_terms", "delete_data", "setbirth", "connections", "connect_url", "gmail_list", "gmail_send", "calendar_add", "drive_read", "web_search", "web_open", "exchange", "email_check", "sessions", ""];
+  const answers = [];
+  for (const action of old) answers.push(await ask({ action, confirmed: true, messages: [{ role: "user", content: "hi" }] }, token));
+  assert(answers.every(([s, b]) => s === 410 && b.moved === true && /nebuluxorbit\.thebluedragonstriker\.workers\.dev/.test(b.error)), "every old action says Orbit has its own address, even with a real Orbit sign-in: " + old.filter((x, i) => answers[i][0] !== 410).join());
+  const [st] = await ask({ action: "link" });
+  assert(st === 401, "Sign in with Nebulux still works here (it needs the Nebulux sign-in)");
+  const src = readFileSync(new URL("../functions/v1/orbit.js", import.meta.url), "utf8");
+  assert(!/orbitGenerate|weeklyOf|orbit_usage|weekly limit|ORBIT_TERMS_VERSION|gmailSend/.test(src), "no chat, weekly allowance or old Terms are left in it");
+}
 
 // ---- connected apps: sealed permissions, least scopes, "Needs reconnect" (Oct 22 review) ----
 const { seal, unseal, isSealed } = await import(new URL("../cloudflare-lib/seal.js", import.meta.url).href);
@@ -99,3 +89,30 @@ u = new URL(await connectAddress(env, sdb, "https://nebuluxai.com", "u1", "gmail
 assert(/gmail\.send/.test(u.searchParams.get("scope")) && u.searchParams.get("include_granted_scopes") === "true", "Allow sending asks for gmail.send, keeping what was granted");
 u = new URL(await connectAddress({ GITHUB_CLIENT_ID: "gh" }, sdb, "https://nebuluxai.com", "u1", "github", "", "https://nebuluxorbit.thebluedragonstriker.workers.dev/"));
 assert(u.host === "github.com" && states[2][2].startsWith("github ") && u.searchParams.get("redirect_uri") === "https://nebuluxai.com/github/callback/orbit", "GitHub uses its own screen and return address");
+
+// ---- disconnecting: Google hears about it only when the last Google app goes (cloudflare-lib/disconnect.js) ----
+{
+  const { disconnectApp, withdrawAllGoogle } = await import(new URL("../cloudflare-lib/disconnect.js", import.meta.url).href);
+  const sq = new DatabaseSync(":memory:");
+  sq.exec("CREATE TABLE orbit_connections (user_id TEXT, provider TEXT, refresh TEXT, PRIMARY KEY (user_id, provider))");
+  const D = { prepare: (q) => { let args = []; const s = { bind: (...x) => ((args = x), s), all: async () => ({ results: sq.prepare(q).all(...args) }), run: async () => sq.prepare(q).run(...args) }; return s; } };
+  const kept = () => sq.prepare("SELECT provider FROM orbit_connections WHERE user_id = 'u1' ORDER BY provider").all().map((x) => x.provider).join();
+  const put = async (provider, value) => sq.prepare("INSERT INTO orbit_connections VALUES ('u1', ?, ?)").run(provider, await seal(env, value, "u1|" + provider));
+  const told = [], real = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { told.push(url + " " + init.body); return new Response("{}"); };
+  await put("gmail", "1//gmail"); await put("calendar", "1//calendar"); await put("slack", '{"access":"xoxp-secret"}');
+  let d = await disconnectApp(env, D, "u1", "gmail");
+  assert(d.ok && !d.withdrawn && kept() === "calendar,slack" && !told.length, "disconnecting Gmail deletes its permission and leaves Google Calendar working");
+  d = await disconnectApp(env, D, "u1", "slack");
+  assert(d.ok && kept() === "calendar" && !told.length, "disconnecting Slack tells Google nothing");
+  d = await disconnectApp(env, D, "u1", "calendar");
+  assert(d.withdrawn && kept() === "" && told.join() === "https://oauth2.googleapis.com/revoke token=1%2F%2Fcalendar", "disconnecting the last Google app ends the permission with Google");
+  assert((await disconnectApp(env, D, "u1", "calendar")).ok && told.length === 1, "disconnecting something that isn't connected is fine");
+  await put("drive", "1//drive"); await put("notion", '{"access":"ntn-secret"}'); told.length = 0;
+  assert((await withdrawAllGoogle(env, D, "u1")) === 1 && told.length === 1 && /drive/.test(told[0]), "deleting an account ends Google's permission, and no other app's permission goes to Google");
+  globalThis.fetch = async () => { throw new Error("offline"); };
+  assert((await disconnectApp(env, D, "u1", "drive")).ok && kept() === "notion", "with Google unreachable, our copy is still deleted");
+  globalThis.fetch = real;
+  const route = readFileSync(new URL("../functions/v1/connect/index.js", import.meta.url), "utf8"), del = readFileSync(new URL("../cloudflare-lib/accountdelete.js", import.meta.url), "utf8");
+  assert(/await disconnectApp\(env, db, uid, k\)/.test(route) && del.indexOf("await withdrawAllGoogle(env, db, uid)") > 0 && del.indexOf("await withdrawAllGoogle(env, db, uid)") < del.indexOf("for (const [table, col] of ACCOUNT_TABLES)"), "Connectors and account deletion both use it (deletion before the permissions are gone)");
+}

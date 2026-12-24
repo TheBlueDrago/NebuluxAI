@@ -1,7 +1,7 @@
 // Deletes the signed-in user's own account and what belongs to it (cloudflare-lib/accountdelete.js): the
 // account, its sign-in and every signed-in device, its sites and games, chats, birthday, Orbit data,
 // connected apps, game saves and the rest. The email address isn't kept, so the person can make a new
-// account later (the free week stays used: cloudflare-lib/trials.js keeps only a scrambled code).
+// account later (the free week stays used for 12 months: cloudflare-lib/trials.js keeps only a scrambled code).
 import { json } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";
