@@ -42,6 +42,7 @@ import useReplyAnnouncer from "@/hooks/useReplyAnnouncer";
 import { appParams } from "@/lib/app-params";
 import { Cloud, Monitor, ChevronDown, Check, Plus } from "lucide-react";
 import { notifyDone } from "@/lib/prefs";
+import { waitForJob, cloudBroke, LOST_NOTE } from "@/lib/cloudSession";
 import CodeStats, { recordSession, recordMessage, readStats } from "@/components/code/CodeStats";
 
 // Ideas for someone who hasn't asked Nebulux Code anything yet: tapping one puts it in the box.
@@ -176,18 +177,6 @@ const callJob = async (payload) => {
   const data = await res.json().catch(() => ({}));
   if (!res.ok && !data.status) throw Object.assign(new Error(data.error || "Cloud session failed"), { response: { status: res.status, data } });
   return data;
-};
-const waitForJob = async (id, signal) => {
-  for (;;) {
-    if (signal?.aborted) throw Object.assign(new Error("stopped"), { name: "AbortError" });
-    try {
-      const j = await callJob({ action: "get", id });
-      if (j.status === "done" || j.status === "error" || j.status === "missing") return j;
-    } catch {
-      // Offline or a blip: the job keeps running on the server, so just try again.
-    }
-    await new Promise((r) => setTimeout(r, 2500));
-  }
 };
 
 function PanelButton({ icon: Icon, label, on, onClick }) {
@@ -509,19 +498,29 @@ export default function CodePage({ userInitial }) {
           page = r.page;
           setWork({ ...workRef.current, did });
         }
-      } else if (session === "cloud") {
-        const id = (crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^a-zA-Z0-9-]/g, "");
-        // the live time under the answer (cloud answers arrive all at once, so it counts time)
-        startActivity("code:live", { where: "code", label: "Nebulux Code", question: text, ai: whichAi });
-        await callJob({ action: "start", id, body: req }).catch((e) => { finishActivity("code:live", "error"); throw e; });
-        try { localStorage.setItem(PENDING_KEY, JSON.stringify({ id, text })); } catch { /* fine */ }
-        const j = await waitForJob(id, abort.signal).finally(() => finishActivity("code:live", "done"));
-        try { localStorage.removeItem(PENDING_KEY); } catch { /* fine */ }
-        if (j.status !== "done") throw Object.assign(new Error(j.error || "Cloud session failed"), { response: { data: { error: j.error || "The cloud session lost this reply. Please try again.", credits: j.credits } } });
-        res = j;
       } else {
-        res = await streamChat(req, (soFar) => {
-          if (reqIdRef.current === myId) setLive(soFar);
+        let j = null;
+        if (session === "cloud") {
+          const id = (crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^a-zA-Z0-9-]/g, "");
+          // the live time under the answer (cloud answers arrive all at once, so it counts time)
+          startActivity("code:live", { where: "code", label: "Nebulux Code", question: text, ai: whichAi });
+          try {
+            await callJob({ action: "start", id, body: req });
+            try { localStorage.setItem(PENDING_KEY, JSON.stringify({ id, text })); } catch { /* fine */ }
+            j = await waitForJob(callJob, id, { signal: abort.signal });
+          } catch (e) {
+            // Stopped, offline or signed out: said as it is. Any other "no" means the cloud part is down.
+            if (!e?.response || e.response.status === 401) { finishActivity("code:live", "error"); throw e; }
+            j = { status: "missing", error: e.response.data?.error };
+          }
+          finishActivity("code:live", "done");
+          try { localStorage.removeItem(PENDING_KEY); } catch { /* fine */ }
+          if (stopped()) return;
+          if (j.status !== "done" && !cloudBroke(j)) throw Object.assign(new Error(j.error || LOST_NOTE), { response: { data: { error: j.error || LOST_NOTE, credits: j.credits } } });
+        }
+        // A local session, or the cloud part itself is down: ask the AI directly, so there's an answer either way.
+        res = j?.status === "done" ? j : await streamChat(req, (soFar) => {
+          if (!stopped()) setLive(soFar);
         }, { signal: abort.signal, activity: { key: "code:live", where: "code", label: "Nebulux Code", question: text, ai: whichAi } });
       }
       if (reqIdRef.current !== myId) return;
@@ -561,10 +560,10 @@ export default function CodePage({ userInitial }) {
     if (!p?.id) return;
     setMessages((m) => (m.length ? m : [{ role: "user", content: p.text || "" }]));
     setLoading(true);
-    waitForJob(p.id).then((j) => {
+    waitForJob(callJob, p.id).then((j) => {
       try { localStorage.removeItem(PENDING_KEY); } catch { /* fine */ }
       if (j.credits) spend(j.credits);
-      setMessages((m) => [...m, j.status === "done" ? { role: "ai", content: j.content || "" } : { role: "ai", err: true, content: j.error || "The cloud session lost this reply. Please try again." }]);
+      setMessages((m) => [...m, j.status === "done" ? { role: "ai", content: j.content || "" } : { role: "ai", err: true, content: cloudBroke(j) ? LOST_NOTE : j.error }]);
     }).finally(() => setLoading(false));
      
   }, []);
