@@ -188,19 +188,28 @@
 .light .games-home .bg-\[\#191b1d\] { background-color: #ffffff; }
 .light .games-home .border-black\/40 { border-color: rgb(15 23 42 / 0.1); }
 
-.sidebar-scroll::-webkit-scrollbar {
-  width: 6px;
+/* Scrollbars match the theme everywhere: the page itself, the menus, lists, text boxes and Settings (owner
+   2026-12-25; browsers draw them white unless they're told the page is dark). index.html says the same in its
+   head, so they're right before this file has loaded. */
+:root {
+  color-scheme: dark;
+  --nx-thumb: rgb(140 133 184 / 0.45);
+  scrollbar-color: var(--nx-thumb) #020617;
 }
-.sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.5);
-  border-radius: 9999px;
+:root.light {
+  color-scheme: light;
+  --nx-thumb: rgb(120 109 163 / 0.45);
+  scrollbar-color: var(--nx-thumb) #f8fafc;
 }
-.sidebar-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-.sidebar-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.5) transparent;
+/* Pages shown inside ours (websites, games) keep their own look, with nothing white behind them. */
+iframe { color-scheme: light; }
+body, body * { scrollbar-color: var(--nx-thumb) transparent; }
+body * { scrollbar-width: thin; }
+/* Browsers without scrollbar-color (older Safari). */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--nx-thumb); border-radius: 9999px; }
+  ::-webkit-scrollbar-track { background: transparent; }
 }
 /* Headings drawn as a white-to-pastel gradient (Browser wordmark, Subscriptions, Promo
    Codes) need darker stops on the light theme's pale background to stay readable. */

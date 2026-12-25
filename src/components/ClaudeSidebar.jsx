@@ -16,7 +16,7 @@ import { downloadChat } from "@/lib/downloadChat";
 
 // The app's left sidebar, laid out like Claude's: logo and collapse button, New chat, the tools,
 // the recent chats, and the account at the bottom. Collapsed, it's a thin strip of icons.
-const PLAN_NAMES = { free: "Free plan", pro: "Pro plan", team: "Team plan", enterprise: "Enterprise plan", max: "Max plan" };
+const PLAN_NAMES = { free: "Free plan", pro: "Pro plan", team: "Team plan", enterprise: "Enterprise plan", secret: "Secret plan" };
 
 function NavRow({ icon: Icon, label, onClick, collapsed, active, accent }) {
   return (
@@ -41,7 +41,7 @@ function NavRow({ icon: Icon, label, onClick, collapsed, active, accent }) {
 }
 
 export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onClose, path }) {
-  const { conv, currentUser, effPlan, isAdmin, avatarInitial, openProfile, credits = {} } = shell;
+  const { conv, currentUser, planShown, isAdmin, avatarInitial, openProfile, credits = {} } = shell;
   const activity = useAiActivity();
   const [search, setSearch] = useState("");
   const [searching, setSearching] = useState(false);
@@ -312,7 +312,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
             <>
               <span className="flex-1 min-w-0">
                 <span className="block text-[13.5px] text-[var(--cl-text)] truncate">{name}</span>
-                <span className="block text-[12px] text-[var(--cl-faint)] truncate">{PLAN_NAMES[effPlan] || "Free plan"}</span>
+                <span className="block text-[12px] text-[var(--cl-faint)] truncate">{planShown ? PLAN_NAMES[planShown] || "Free plan" : "\u00a0"}</span>
               </span>
               <ChevronUp className="w-4 h-4 text-[var(--cl-faint)]" />
             </>

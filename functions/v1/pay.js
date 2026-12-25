@@ -14,7 +14,7 @@ const EXPIRED = "That payment link has expired. Go back to Orbit and press Add f
 
 const page = (text, status) =>
   new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Nebulux</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0a12;color:#f2f0fa;font:16px/1.5 system-ui,sans-serif;padding:24px;text-align:center}main{max-width:420px}a{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:999px;background:#f2f0fa;color:#0b0a12;text-decoration:none;font-weight:600}</style></head><body><main><p>${text}</p><a href="${ORBIT}">Back to Orbit</a></main></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Nebulux</title><style>:root{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0a12;color:#f2f0fa;font:16px/1.5 system-ui,sans-serif;padding:24px;text-align:center}main{max-width:420px}a{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:999px;background:#f2f0fa;color:#0b0a12;text-decoration:none;font-weight:600}</style></head><body><main><p>${text}</p><a href="${ORBIT}">Back to Orbit</a></main></body></html>`,
     { status, headers: { "content-type": "text/html;charset=UTF-8", "cache-control": "no-store", "x-robots-tag": "noindex" } }
   );
 

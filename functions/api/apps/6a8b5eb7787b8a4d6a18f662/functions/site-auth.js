@@ -5,7 +5,7 @@
 //   { action: "set-config", site, clientId, clientSecret } -> { own: true, clientId }  (Pro and up)
 //   { action: "clear-config", site }                  -> { own: false }
 // The client secret is kept on the server and never sent back.
-import { json, badName, ownerOf } from "../../../../../cloudflare-lib/published.js";
+import { json, badName, siteOwner } from "../../../../../cloudflare-lib/published.js";
 import { currentUser, entitlement } from "../../../../../cloudflare-lib/credits.js";
 import { listVisitors, removeVisitor, configKey, OWN_SCREEN_PLANS } from "../../../../../cloudflare-lib/siteauth.js";
 
@@ -17,8 +17,8 @@ export async function onRequestPost({ request, env }) {
     const body = await request.json().catch(() => ({}));
     const site = String(body.site || "").trim().toLowerCase();
     if (!site || badName("site", site)) return json({ error: "Unknown site." }, 400);
-    const owner = await ownerOf(request, kv, "site", site);
-    if (owner !== user.id && user.role !== "admin") return json({ error: "Only the site's owner can see this. Publish the site first." }, 403);
+    const { refuse, status } = await siteOwner(request, kv, site, user);
+    if (refuse) return json({ error: refuse }, status);
     const action = String(body.action || "users");
 
     if (action === "users") return json({ users: env.DB ? await listVisitors(env.DB, site) : [] });

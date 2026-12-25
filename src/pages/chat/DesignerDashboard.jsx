@@ -16,6 +16,7 @@ import { siteUrl } from "@/lib/blackholeDomain";
 import { resetDesignerProject, loadDesignerHtmlIntoProject } from "@/lib/designerStore";
 import { SITE_TEMPLATES } from "@/lib/siteTemplates";
 import { zipToSite } from "@/lib/zipSite";
+import { siteAddress } from "@/lib/siteNaming";
 import { checkUpload } from "@/lib/fileCheck";
 import { hasProFeatures, hasSpace } from "@/lib/plans";
 
@@ -216,7 +217,7 @@ function SiteCard({ site, onEdit, onToggleHidden, onDelete, inGallery, onToggleG
 
 export default function DesignerDashboard() {
   const shell = useAppShell();
-  const { sidebarOpen, setSidebarOpen, openProfile, avatarInitial, lightMode, toggleLight, navigate, effPlan, currentUser, conv, credits, isAdmin } = shell;
+  const { sidebarOpen, setSidebarOpen, openProfile, avatarInitial, lightMode, toggleLight, navigate, effPlan, planShown, currentUser, conv, credits, isAdmin } = shell;
   const [sites, setSites] = useState([]);
   const [qrUrl, setQrUrl] = useState("");
   const [messagesFor, setMessagesFor] = useState(null); // site name whose form messages are open
@@ -291,8 +292,8 @@ export default function DesignerDashboard() {
     };
   }, [sites]);
 
-  const lim = siteLimit(effPlan);
-  const atLimit = sites.length >= lim;
+  const lim = siteLimit(planShown || "free");
+  const atLimit = !!planShown && sites.length >= lim;
 
   const createSite = (text) => {
     resetDesignerProject();
@@ -313,7 +314,7 @@ export default function DesignerDashboard() {
       const site = await zipToSite(f);
       // Only the main page is used: say so before anything is lost, so a multi-page site can go to another host instead.
       if (site.otherPages && !window.confirm(`This ZIP has ${site.otherPages} more page${site.otherPages > 1 ? "s" : ""} besides the main one. Nebulux AI uses only the main page (index.html). Continue with just that page?`)) return;
-      loadDesignerHtmlIntoProject(site.name, site.html);
+      loadDesignerHtmlIntoProject(siteAddress(site.name), site.html, "zip");
       navigate("/chat/designer/build");
     } catch (e) {
       setZipErr(e?.message || "Couldn't open that ZIP.");
@@ -333,13 +334,13 @@ export default function DesignerDashboard() {
         .then((r) => r.data?.html || "")
         .catch(() => "");
     }
-    loadDesignerHtmlIntoProject(s.name, html);
+    loadDesignerHtmlIntoProject(s.name, html, "published");
     navigate("/chat/designer/build");
   };
 
   // Opens a ready-made page in the builder; no AI call, so it costs no credits.
   const openTemplate = (t) => {
-    loadDesignerHtmlIntoProject(`my-${t.id}`, t.html);
+    loadDesignerHtmlIntoProject(`my-${t.id}`, t.html, "template");
     navigate("/chat/designer/build");
   };
 
@@ -348,7 +349,7 @@ export default function DesignerDashboard() {
   useEffect(() => {
     const t = SITE_TEMPLATES.find((x) => x.id === new URLSearchParams(window.location.search).get("template"));
     if (!t) return;
-    loadDesignerHtmlIntoProject(`my-${t.id}`, t.html);
+    loadDesignerHtmlIntoProject(`my-${t.id}`, t.html, "template");
     navigate("/chat/designer/build", { replace: true });
      
   }, []);
@@ -478,8 +479,11 @@ export default function DesignerDashboard() {
           {/* Usage */}
           <div className="max-w-2xl mx-auto mt-8 flex items-center justify-between gap-3 px-1">
             <p className="text-xs text-slate-500">
-              <span className="text-slate-300 font-medium">{sites.length}/{lim}</span> websites published on your{" "}
-              <span className="capitalize text-slate-300">{effPlan}</span> plan
+              {planShown ? (
+                <><span className="text-slate-300 font-medium">{sites.length}/{lim}</span> websites published on your <span className="capitalize text-slate-300">{planShown}</span> plan</>
+              ) : (
+                <><span className="text-slate-300 font-medium">{sites.length}</span> website{sites.length === 1 ? "" : "s"} published</>
+              )}
             </p>
             {atLimit && (
               <button onClick={() => navigate("/chat/shop")} className="text-xs text-amber-400 hover:text-amber-300 font-medium">

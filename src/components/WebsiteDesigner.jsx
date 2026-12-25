@@ -35,13 +35,14 @@ import { EXPLAIN_NOTE, splitBuildReply, introBeforeCode, looksCut, CONTINUE_NOTE
 import { syncSiteProducts } from "@/lib/siteProducts";
 import SaveStatus from "@/components/designer/SaveStatus";
 import ShareLink from "@/components/designer/ShareLink";
-import { isPlaceholderName, withTitle } from "@/lib/siteNaming";
+import { isPlaceholderName, withTitle, siteAddress, typingAddress } from "@/lib/siteNaming";
+import { versionLabel } from "@/lib/siteVersions";
 import QrDialog, { QrButton } from "@/components/designer/QrDialog";
 import { editNote } from "@/lib/htmlEdits";
 import { smallEdit } from "@/lib/exactEdit";
 import { finishEdit, wantsRebuild } from "@/lib/designerEdit";
 import { DESIGNER_STORE_KEY } from "@/lib/designerStore";
-import { saveBuilds, loadBuilds } from "@/lib/buildHistory";
+import { saveBuilds, loadBuilds, trimForStorage } from "@/lib/buildHistory";
 import { loadImages, onImagesChange, addImageFile, expandImages, packImages } from "@/lib/siteImages";
 import { hasProFeatures, hasSpace } from "@/lib/plans";
 import { useAppShell } from "@/components/AppShellContext";
@@ -141,22 +142,6 @@ function detectSections(html) {
   return ["", ...Array.from(ids)];
 }
 
-// Only the newest HTML version is worth keeping — older copies are huge and blow the
-// browser storage quota, which is what made saves silently fail. Older builds keep
-// just their explanation so the chat history still reads correctly.
-function trimForStorage(messages) {
-  let keptHtml = false;
-  return [...messages]
-    .reverse()
-    .map((m) => {
-      if (!isHtmlMsg(m)) return m;
-      if (keptHtml) return { role: "ai", content: "", note: m.note || "", built: true };
-      keptHtml = true;
-      return m;
-    })
-    .reverse();
-}
-
 function loadState() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
@@ -202,10 +187,6 @@ function suggestNames(n, projectId) {
   return out;
 }
 
-function sanitizeSite(s) {
-  return s.toLowerCase().replace(/[^a-z-]+/g, "-").replace(/^-+|-+$/g, "");
-}
-
 function capFor(plan) {
   if (plan === "secret" || plan === "enterprise") return 5;
   if (plan === "team" || plan === "pro") return 3;
@@ -236,6 +217,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
   useEscape(showPublish, () => setShowPublish(false));
   const dialogRef = useDialogFocus(showPublish);
   const [published, setPublished] = useState(false);
+  const [publishedAt, setPublishedAt] = useState(0); // the dashboard reads the published site again when this changes
   const [publishing, setPublishing] = useState(false);
   const [publishErr, setPublishErr] = useState("");
   const [publishUrl, setPublishUrl] = useState("");
@@ -336,7 +318,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
     setSaveState("saving");
     const save = () => {
       try {
-        localStorage.setItem(STORE_KEY, JSON.stringify({ siteName, messages: trimForStorage(messages), members, projectId }));
+        localStorage.setItem(STORE_KEY, JSON.stringify({ siteName, messages: trimForStorage(messages, isHtmlMsg), members, projectId }));
       } catch {}
     };
     const t = setTimeout(() => {
@@ -375,7 +357,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
         const d = r.data?.draft;
         if (!alive || !d || !d.html || messagesRef.current.length) return;
         if (d.siteName) setSiteName(d.siteName);
-        const next = [...(d.userTurns || []).map((t) => ({ role: "user", content: t })), { role: "ai", content: d.html }];
+        const next = [...(d.userTurns || []).map((t) => ({ role: "user", content: t })), { role: "ai", content: d.html, made: "draft" }];
         messagesRef.current = next;
         setMessages(next);
       })
@@ -415,7 +397,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
         const next = cur.map((m) => {
           if (!(isHtmlMsg(m) || m.built)) return m;
           const html = h.get(k++);
-          return m.built && html ? { role: "ai", content: html, note: m.note || "" } : m;
+          return m.built && html ? { ...m, content: html, built: undefined } : m;
         });
         messagesRef.current = next;
         setMessages(next);
@@ -436,7 +418,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
   }, [messages, projectId]);
 
   const restoreBuild = (m) => {
-    pushMsg({ role: "ai", content: m.content, note: "Restored an earlier version." });
+    pushMsg({ role: "ai", content: m.content, note: "Restored an earlier version.", made: "restore" });
   };
 
   useEffect(() => {
@@ -445,7 +427,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
 
   // A published name is claimed forever, unless it's your own site being republished.
   useEffect(() => {
-    const n = sanitizeSite(siteName || "");
+    const n = siteAddress(siteName);
     if (!showPublish || !n) {
       setNameTaken(false);
       setIsRepublish(false);
@@ -707,7 +689,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
   };
 
   const confirmPublish = async () => {
-    const n = sanitizeSite(siteName).toLowerCase();
+    const n = siteAddress(siteName);
     if (!n) { setPublishErr("Enter a website name."); return; }
     if (isPlaceholderName(n)) { setPublishErr("Give your website its own name first. It becomes its web address."); return; }
     if (!previewHtml) { setPublishErr("Generate a website first."); return; }
@@ -743,6 +725,8 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
       // Typed a custom domain in the publish box (Pro and up): connect it now and show the DNS steps.
       if (domainAllowed && domainInput.trim()) setDomainOpen({ key: Date.now(), host: domainInput.trim() });
       setShowPublish(false);
+      setSiteName(n); // the project goes by its address from now on, so the dashboard finds the published site
+      setPublishedAt(Date.now());
       setPublished(true);
       setTimeout(() => setPublished(false), 8000);
     } catch (e) {
@@ -764,17 +748,11 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
   };
   const saveEdits = async (html) => {
     const packed = await packImages(html);
-    setMessages((m) => [...m, { role: "ai", content: packed, edited: true }]);
+    setMessages((m) => [...m, { role: "ai", content: packed, made: "edit" }]);
     setPreviewMode("preview");
   };
-  // Every version the AI or the editor made, for the dashboard.
-  const versions = messages
-    .map((m, i) => ({ m, i }))
-    .filter(({ m }) => isHtmlMsg(m))
-    .map(({ m, i }) => {
-      const ask = [...messages.slice(0, i)].reverse().find((x) => x.role === "user");
-      return { index: i, content: m.content, label: m.edited ? "Edited in the visual editor" : m.restored ? "Restored an earlier version" : ask ? `"${String(ask.content).slice(0, 80)}"` : "Built by the AI" };
-    });
+  // Every version this project has had, for the dashboard.
+  const versions = messages.flatMap((m, i) => (isHtmlMsg(m) ? [{ index: i, content: m.content, label: versionLabel(messages, i) }] : []));
   const [qrUrl, setQrUrl] = useState("");
   const previewBoxRef = useRestartWhenShown(reload);
 
@@ -810,9 +788,11 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
         <ThemeToggle light={lightMode} onToggle={onToggleLight} />
         <input
           value={siteName}
-          onChange={(e) => setSiteName(sanitizeSite(e.target.value))}
+          onChange={(e) => setSiteName(typingAddress(e.target.value))}
+          onBlur={() => setSiteName(siteAddress)}
           placeholder="my-site"
-          title="Website name (letters and hyphens only)"
+          aria-label="Website name"
+          title="Website name (letters, numbers and hyphens)"
           className="bg-slate-800/70 border border-slate-700/50 rounded-lg px-2.5 py-1.5 text-sm text-white outline-none focus:border-indigo-500/50 w-28 sm:w-40 font-medium shrink-0"
         />
 
@@ -901,26 +881,29 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
               </button>
             </div>
             <p className="text-xs text-slate-400 mb-2">
-              {effPlan} plan · {cap} people max (incl. you) · {members.length + 1}/{cap} used
+              {cap} people max on your plan (incl. you) · {members.length + 1}/{cap} used
             </p>
             <div className="flex items-center gap-2">
               <input aria-label="Email to invite"
+                type="email"
                 value={inviteEmail}
-                onChange={(e) => setInviteEmail(e.target.value)}
+                onChange={(e) => { setInviteEmail(e.target.value); setInviteErr(""); }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") addMember();
                 }}
                 placeholder="email@example.com"
-                className="flex-1 bg-slate-800/70 border border-slate-700/50 rounded-lg px-2.5 py-2 text-sm text-white outline-none focus:border-indigo-500/50"
+                className="flex-1 min-w-0 bg-slate-800/70 border border-slate-700/50 rounded-lg px-2.5 py-2 text-sm text-white outline-none focus:border-indigo-500/50"
               />
               <button
                 onClick={addMember}
-                className="px-3 py-2 rounded-lg bg-indigo-600 text-[#fff] text-sm font-medium hover:bg-indigo-700 transition-colors"
+                disabled={!inviteEmail.trim()}
+                className="px-3 py-2 rounded-lg bg-indigo-600 text-[#fff] text-sm font-medium hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 Add
               </button>
             </div>
-            {inviteErr && <p className="text-xs text-red-400 mt-2">{inviteErr}</p>}
+            {inviteErr && <p role="alert" className="text-xs text-red-400 mt-2">{inviteErr}</p>}
+            <p className="text-xs text-slate-500 mt-2">This keeps their email with your project. They aren't emailed, and can't open it from their account yet.</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -1079,7 +1062,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
                 if (!chk.ok) { pushMsg({ role: "ai", text: true, content: chk.reason }); return; }
                 try {
                   const site = await zipToSite(f);
-                  pushMsg({ role: "ai", content: site.html, note: `Uploaded ${f.name}.${site.otherPages ? ` It has ${site.otherPages} more page${site.otherPages > 1 ? "s" : ""}; only the main page (index.html) is used here.` : ""} You can keep changing it with the AI.` });
+                  pushMsg({ role: "ai", content: site.html, note: `Uploaded ${f.name}.${site.otherPages ? ` It has ${site.otherPages} more page${site.otherPages > 1 ? "s" : ""}; only the main page (index.html) is used here.` : ""} You can keep changing it with the AI.`, made: "zip" });
                 } catch (err) {
                   pushMsg({ role: "ai", text: true, content: err?.message || "Couldn't open that ZIP." });
                 }
@@ -1147,8 +1130,9 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
               </div>
             ) : previewMode === "dashboard" ? (
               <SiteDashboard
-                siteName={siteName}
-                onRename={(n) => setSiteName(sanitizeSite(n))}
+                siteName={siteAddress(siteName) || "my-site"}
+                publishedAt={publishedAt}
+                onRename={(n) => setSiteName(siteAddress(n))}
                 html={previewHtml}
                 plan={plan}
                 onUpgrade={onUpgrade}
@@ -1159,7 +1143,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
                 onInvite={() => setShowInvite(true)}
                 onPublish={() => setShowPublish(true)}
                 builds={versions}
-                onRestore={(content) => { setMessages((m) => [...m, { role: "ai", content, restored: true }]); setPreviewMode("preview"); }}
+                onRestore={(content) => { setMessages((m) => [...m, { role: "ai", content, made: "restore" }]); setPreviewMode("preview"); }}
                 onEdit={openEditor}
               />
             ) : previewHtml ? (
@@ -1217,14 +1201,14 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
                 spellCheck={false}
                 className="mt-1 w-full bg-slate-800 border border-slate-700/50 focus:border-indigo-500/60 rounded-xl px-3 py-2 text-sm text-white outline-none"
               />
-              {isPlaceholderName(sanitizeSite(siteName || "")) && (
+              {isPlaceholderName(siteAddress(siteName)) && (
                 <p role="alert" className="mt-1.5 text-xs text-amber-300">Give your website its own name, like joes-bakery or sam-portfolio. It becomes its web address.</p>
               )}
               <p className="text-slate-400 text-sm mt-3">Your website will be live at:</p>
               <div className="mt-3 flex items-center gap-2 bg-slate-800/70 border border-slate-700/50 rounded-xl px-3 py-2.5">
                 <Globe className="w-4 h-4 text-sky-300 shrink-0" />
                 <span className="text-slate-100 text-sm font-mono truncate">
-                  {sanitizeSite(siteName || "your-site")}<span className="text-sky-300">.nebuluxai.com</span>
+                  {siteAddress(siteName) || "your-site"}<span className="text-sky-300">.nebuluxai.com</span>
                 </span>
               </div>
               <p className="text-slate-400 text-xs mt-2">You pick the name — the .nebuluxai.com ending always stays.</p>
@@ -1273,7 +1257,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
                     That name is taken. Try one of these:
                   </p>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    {suggestNames(siteName || "my-site", projectId).map((s) => (
+                    {suggestNames(siteAddress(siteName) || "my-site", projectId).map((s) => (
                       <button
                         key={s}
                         onClick={() => setSiteName(s)}
@@ -1295,7 +1279,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
                 </button>
                 <button
                   onClick={confirmPublish}
-                  disabled={!siteName || isPlaceholderName(sanitizeSite(siteName)) || publishing || !previewHtml || taken}
+                  disabled={!siteName || isPlaceholderName(siteAddress(siteName)) || publishing || !previewHtml || taken}
                   className="flex-1 py-2.5 rounded-xl bg-indigo-600 text-[#fff] font-medium hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   {publishing ? (isRepublish ? "Re-publishing…" : "Publishing…") : isRepublish ? "Re-publish" : "Publish"}

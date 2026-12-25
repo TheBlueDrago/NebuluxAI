@@ -52,6 +52,7 @@ const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { signedOutHere } from '@/lib/signOut';
+import { safeReturnTo } from '@/lib/authReturnTo';
 const WorkspaceShell = lazy(() => import('@/components/WorkspaceShell').then((m) => ({ default: m.WorkspaceShell })));
 const ChatWorkspace = lazy(() => import('@/components/WorkspaceShell').then((m) => ({ default: m.ChatWorkspace })));
 const CodeWorkspace = lazy(() => import('@/components/WorkspaceShell').then((m) => ({ default: m.CodeWorkspace })));
@@ -69,6 +70,14 @@ const GameView = lazy(() => import('@/pages/chat/GameView'));
 function SignedOutRedirect() {
   const game = /^\/chat\/game\/([^/]+)/.exec(useLocation().pathname);
   return <Navigate to={game ? `/play/${game[1]}` : "/login"} replace />;
+}
+
+// Signed in already: the sign-in and sign-up pages go straight to the app, or to the page they were opened for.
+function SignedOutOnly({ children }) {
+  const { isAuthenticated } = useAuth();
+  if (!isAuthenticated) return children;
+  const to = safeReturnTo();
+  return <Navigate to={to === "/" || /^\/(login|register)(\/|\?|$)/.test(to) ? "/chat" : to} replace />;
 }
 
 const PageSpinner = () => (
@@ -102,8 +111,8 @@ const AuthenticatedApp = () => {
   return (
     <Suspense fallback={<PageSpinner />}>
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      <Route path="/login" element={<SignedOutOnly><Login /></SignedOutOnly>} />
+      <Route path="/register" element={<SignedOutOnly><Register /></SignedOutOnly>} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/" element={<Home />} />

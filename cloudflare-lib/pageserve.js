@@ -73,7 +73,7 @@ export function removedPage(kind, why = "It was taken down for breaking the Nebu
   const what = kind === "game" ? "game" : "site";
   return (
     `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<title>Removed</title><style>body{background:#05060f;color:#e2e8f0;font-family:system-ui,sans-serif;display:flex;` +
+    `<title>Removed</title><style>:root{color-scheme:dark}body{background:#05060f;color:#e2e8f0;font-family:system-ui,sans-serif;display:flex;` +
     `flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px;text-align:center}a{color:#818cf8}</style>` +
     `</head><body><h1>This ${what} has been removed</h1><p>${why}</p>` +
     `<p><a href="${APP_ORIGIN}">Go to Nebulux AI</a></p></body></html>`

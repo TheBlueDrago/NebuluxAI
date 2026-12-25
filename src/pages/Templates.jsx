@@ -26,7 +26,7 @@ export default function Templates() {
 
   const use = (t) => {
     if (isAuthenticated) {
-      loadDesignerHtmlIntoProject(`my-${t.id}`, t.html);
+      loadDesignerHtmlIntoProject(`my-${t.id}`, t.html, "template");
       navigate("/chat/designer/build");
     } else {
       navigate("/register?returnTo=" + encodeURIComponent(`/chat/designer?template=${t.id}`));

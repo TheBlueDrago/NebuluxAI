@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useLocation, useNavigationType } from "react-router-dom";
 import { Sparkles as StardustIcon } from "lucide-react";
 import { gameThumb } from "@/lib/gameThumbs";
 import SocialPanel from "@/components/games/SocialPanel";
@@ -14,6 +15,7 @@ import Sidebar from "@/components/Sidebar";
 import ThemeToggle from "@/components/ThemeToggle";
 import { onGamesChanged } from "@/lib/gameEvents";
 import { builtInGameEntities } from "@/lib/builtInGames";
+import { arcade, arcadeAddress, readArcadeAddress, findGames } from "@/lib/arcade";
 
 const GENRES = [
   { id: "io", label: ".io", icon: Zap },
@@ -34,6 +36,7 @@ const RAILS = [
   { id: "top", label: "Top", icon: Flame },
   ...GENRES,
 ];
+const SECTIONS = RAILS.map((r) => r.id);
 
 const THUMB = {
   io: "from-fuchsia-500 to-indigo-500",
@@ -150,10 +153,47 @@ function EmptyState({ onCreate }) {
 export default function GamesFront() {
   const shell = useAppShell();
   const { sidebarOpen, setSidebarOpen, openProfile, avatarInitial, lightMode, toggleLight, navigate, goGameDesigner, conv, credits, isAdmin } = shell;
-  const [rawGames, setGames] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [cat, setCat] = useState("home");
-  const [q, setQ] = useState("");
+  const [rawGames, setGames] = useState(arcade.games || []);
+  const [loading, setLoading] = useState(!arcade.games);
+  // The section and the search are in the address (lib/arcade.js), so coming back from a game shows them again.
+  const location = useLocation();
+  const { cat, q: askedQ } = readArcadeAddress(location.search, SECTIONS);
+  const [q, setQ] = useState(askedQ);
+  const mainRef = useRef(null);
+  const written = useRef(location.search); // the address this page wrote itself
+  const catRef = useRef(cat);
+  catRef.current = cat;
+  const write = (c, s) => {
+    const to = arcadeAddress(c, s);
+    const search = to.slice("/chat/games".length);
+    if (search === window.location.search) return;
+    written.current = search;
+    navigate(to, { replace: true });
+  };
+  // Typing goes into the address a moment later, not on every letter (browsers limit that).
+  useEffect(() => {
+    const t = setTimeout(() => write(catRef.current, q), 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+  // The Back button or the menu changed the address: show what it says.
+  useEffect(() => {
+    if (location.search === written.current) return;
+    written.current = location.search;
+    setQ(readArcadeAddress(location.search, SECTIONS).q);
+  }, [location.search]);
+  // A section shows all of its games: a search typed before is over.
+  const openSection = (id) => {
+    setQ("");
+    write(id, "");
+    mainRef.current?.scrollTo({ top: 0 });
+  };
+  // Back from a game (its Leave button, or the browser's Back): where you were on the page.
+  const back = useNavigationType() === "POP" || !!location.state?.back;
+  useLayoutEffect(() => {
+    if (back && arcade.scroll && mainRef.current) mainRef.current.scrollTop = arcade.scroll;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const [social, setSocial] = useState(null);
   // Your Stardust, shown in the top bar (refreshed when the Avatar/Shop/Friends panel closes).
@@ -163,16 +203,19 @@ export default function GamesFront() {
     base44.functions.invoke("social", { action: "shop" }).then((r) => setStardust(r?.data?.nebux ?? null)).catch(() => {});
   }, [shell.currentUser, social]);
   // How many people are in each game right now (functions/.../social.js), shown on the tiles.
-  const [nowPlaying, setNowPlaying] = useState({});
+  const [nowPlaying, setNowPlaying] = useState(arcade.nowPlaying);
   useEffect(() => {
-    const load = () => base44.functions.invoke("social", { action: "playingCounts" }).then((r) => setNowPlaying(r?.data?.counts || {})).catch(() => {});
+    const load = () => base44.functions.invoke("social", { action: "playingCounts" }).then((r) => setNowPlaying((arcade.nowPlaying = r?.data?.counts || {}))).catch(() => {});
     load();
     const t = setInterval(load, 60000);
     return () => clearInterval(t);
   }, []);
   const games = useMemo(() => rawGames.map((g) => ({ ...g, nowPlaying: nowPlaying[g.name] || 0 })), [rawGames, nowPlaying]); // "avatar" | "friends" panel
 
-  const load = async () => {
+  // A failed load keeps the games that are already there and tries again a few seconds later.
+  const again = useRef(0);
+  const load = async (tries = 0) => {
+    clearTimeout(again.current);
     const builtIns = builtInGameEntities();
     try {
       const [list, counts] = await Promise.all([
@@ -183,39 +226,57 @@ export default function GamesFront() {
       ]);
       const real = (list || []).filter((g) => !g.hidden && !(counts.takenDown || []).includes(g.name)).map((g) => ({ ...g, plays: counts.totals ? counts.totals[g.name] || 0 : (g.plays || 0) + ((counts.plays || {})[g.name] || 0) }));
       const realNames = new Set(real.map((g) => g.name));
-      setGames([...builtIns.filter((g) => !realNames.has(g.name)), ...real]);
+      arcade.games = [...builtIns.filter((g) => !realNames.has(g.name)), ...real];
+      setGames(arcade.games);
     } catch {
-      setGames(builtIns);
+      setGames(arcade.games || builtIns);
+      if (tries < 3) again.current = setTimeout(() => load(tries + 1), 3000 * (tries + 1));
     } finally {
       setLoading(false);
     }
   };
   useEffect(() => {
     load();
-    return onGamesChanged(load);
+    const off = onGamesChanged(() => load());
+    return () => {
+      clearTimeout(again.current);
+      off?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Games this account has saved progress in (functions/.../game-save.js), for "Continue playing".
-  const [progressIn, setProgressIn] = useState([]);
+  // Games this account has saved progress in (functions/.../game-save.js), for "Continue playing". Back from a
+  // game, the list from before shows meanwhile, and the new one waits a moment for that game's last save.
+  const [progressIn, setProgressIn] = useState(arcade.progress || []);
   useEffect(() => {
-    base44.functions
-      .invoke("game-save", { action: "list" })
-      .then((r) => setProgressIn(Object.entries(r.data?.saves || {}).filter(([, d]) => d && Object.keys(d).length).map(([n]) => n)))
-      .catch(() => {});
+    let t = 0, alive = true;
+    const ask = (tries) =>
+      base44.functions
+        .invoke("game-save", { action: "names" })
+        .then((r) => {
+          if (!Array.isArray(r.data?.names)) return;
+          arcade.progress = r.data.names;
+          if (alive) setProgressIn(arcade.progress);
+        })
+        .catch((e) => {
+          if (alive && tries < 3 && e?.response?.status !== 401) t = setTimeout(() => ask(tries + 1), 3000 * (tries + 1));
+        });
+    t = setTimeout(() => ask(0), arcade.progress ? 1200 : 0);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
   }, []);
   const continuing = useMemo(() => progressIn.map((n) => games.find((g) => g.name === n)).filter(Boolean).slice(0, 6), [progressIn, games]);
 
-  const filtered = useMemo(() => {
-    let g = games;
-    if (q.trim()) {
-      const s = q.toLowerCase();
-      g = g.filter((x) => (x.title || x.name).toLowerCase().includes(s));
-    }
-    if (cat === "new") return [...g].sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
-    if (cat === "top") return [...g].sort((a, b) => (b.plays || 0) - (a.plays || 0));
-    if (GENRES.some((x) => x.id === cat)) return g.filter((x) => x.genre === cat);
-    return g;
-  }, [games, cat, q]);
+  const inSection = useMemo(() => {
+    if (cat === "new") return [...games].sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+    if (cat === "top") return [...games].sort((a, b) => (b.plays || 0) - (a.plays || 0));
+    if (GENRES.some((x) => x.id === cat)) return games.filter((x) => x.genre === cat);
+    return games;
+  }, [games, cat]);
+  // Typing searches every game, whichever section is open. null: nothing typed.
+  const found = useMemo(() => findGames(games, q, GENRE_LABEL), [games, q]);
 
   // Like other game platforms: the games with the most people in them right now first, then most played.
   const ranked = useMemo(() => [...games].sort((a, b) => b.nowPlaying - a.nowPlaying || (b.plays || 0) - (a.plays || 0)), [games]);
@@ -224,7 +285,36 @@ export default function GamesFront() {
   const featured = useMemo(() => ranked[0] || null, [ranked]);
   const mediumTop = useMemo(() => ranked.filter((g) => g.id !== (featured && featured.id)).slice(0, 5), [ranked, featured]);
   const showTop = cat === "home";
-  const play = (name) => navigate(`/chat/game/${name}`);
+  const play = (name) => {
+    write(cat, q);
+    arcade.at = arcadeAddress(cat, q);
+    arcade.scroll = mainRef.current?.scrollTop || 0;
+    navigate(`/chat/game/${name}`);
+  };
+  // Enter: the only match opens; with more, the first one is picked, so Enter again opens it.
+  const enter = (e) => {
+    e.preventDefault();
+    write(cat, q);
+    if (!found) return;
+    if (found.length === 1) return play(found[0].name);
+    if (!found.length) return;
+    mainRef.current?.scrollTo({ top: 0 });
+    mainRef.current?.querySelector("[data-results] button")?.focus();
+  };
+  const searchBox = (
+    <form onSubmit={enter} role="search" className="flex items-center gap-2 bg-white/5 border border-white/10 focus-within:border-white/40 rounded-lg px-3 h-9 transition-colors">
+      <Search className="w-4 h-4 text-slate-400" />
+      <input
+        type="search"
+        enterKeyHint="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search"
+        aria-label="Search games"
+        className="bg-transparent outline-none text-sm flex-1 min-w-0 h-full text-slate-100 placeholder:text-slate-500"
+      />
+    </form>
+  );
   return (
     <div className="games-home h-screen flex flex-col bg-[#232527] text-slate-100 overflow-hidden relative">
       {sidebarOpen && <Sidebar />}
@@ -242,19 +332,7 @@ export default function GamesFront() {
         </div>
         {/* Phones: the search gets its own full-width row under the bar (in the bar it was squeezed to a sliver) */}
         <div className="flex-1 sm:hidden" />
-        <div className="hidden sm:block flex-1 min-w-0 max-w-md mx-auto">
-          <div className="flex items-center gap-2 bg-white/5 border border-white/10 focus-within:border-white/40 rounded-lg px-3 h-9 transition-colors">
-            <Search className="w-4 h-4 text-slate-400" />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search"
-              aria-label="Search games"
-              className="bg-transparent outline-none text-sm flex-1 min-w-0 h-full text-slate-100 placeholder:text-slate-500"
-            />
-          </div>
-        </div>
+        <div className="hidden sm:block flex-1 min-w-0 max-w-md mx-auto">{searchBox}</div>
         {shell.currentUser && stardust !== null && (
           <button onClick={() => setSocial("shop")} title="Stardust: open the Shop" className="shrink-0 inline-flex items-center gap-1.5 px-3 h-9 rounded-full bg-white/10 hover:bg-white/20 text-sm font-bold">
             <StardustIcon className="w-4 h-4" aria-hidden="true" /> {stardust.toLocaleString()}
@@ -306,19 +384,7 @@ export default function GamesFront() {
           </AnimatePresence>
         </div>
       </header>
-      <div className="sm:hidden shrink-0 px-3 py-2 border-b border-black/40 bg-[#191b1d]">
-        <div className="flex items-center gap-2 bg-white/5 border border-white/10 focus-within:border-white/40 rounded-lg px-3 h-9 transition-colors">
-          <Search className="w-4 h-4 text-slate-400" />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search"
-            aria-label="Search games"
-            className="bg-transparent outline-none text-sm flex-1 min-w-0 h-full text-slate-100 placeholder:text-slate-500"
-          />
-        </div>
-      </div>
+      <div className="sm:hidden shrink-0 px-3 py-2 border-b border-black/40 bg-[#191b1d]">{searchBox}</div>
 
       <div className="flex-1 flex overflow-hidden">
         {/* Left rail */}
@@ -339,11 +405,11 @@ export default function GamesFront() {
           )}
           {RAILS.map((r) => {
             const Icon = r.icon;
-            const active = cat === r.id;
+            const active = !found && cat === r.id;
             return (
               <button
                 key={r.id}
-                onClick={() => setCat(r.id)}
+                onClick={() => openSection(r.id)}
                 title={r.label}
                 aria-label={r.label}
                 aria-pressed={active}
@@ -357,17 +423,35 @@ export default function GamesFront() {
         </nav>
 
         {/* Main */}
-        <main className="flex-1 overflow-y-auto sidebar-scroll p-4 sm:p-6">
+        <main ref={mainRef} className="flex-1 overflow-y-auto sidebar-scroll p-4 sm:p-6">
           {loading ? (
             <div className="flex items-center justify-center h-full text-slate-500">
               <Loader2 className="w-6 h-6 animate-spin" />
             </div>
           ) : games.length === 0 ? (
             <EmptyState onCreate={goGameDesigner} />
+          ) : found ? (
+            <section data-results>
+              <h2 className="text-sm font-semibold text-slate-300 mb-3 break-words" role="status">
+                {found.length ? `${found.length} game${found.length === 1 ? "" : "s"} for "${q.trim()}"` : `No games match "${q.trim()}"`}
+              </h2>
+              {found.length ? (
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                  {found.map((g) => (
+                    <GameCard key={g.id || g.name} g={g} onPlay={play} />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-slate-400 text-sm">Check the spelling, or try a kind of game, like racing or puzzle.</p>
+              )}
+              <button onClick={() => openSection(cat)} className="mt-5 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-semibold text-slate-200 transition-colors">
+                Clear search
+              </button>
+            </section>
           ) : (
             <>
-              {showTop && !q.trim() && shell.currentUser && <FriendsRow onAdd={() => setSocial("friends")} onPlay={play} />}
-              {showTop && !q.trim() && continuing.length > 0 && (
+              {showTop && shell.currentUser && <FriendsRow onAdd={() => setSocial("friends")} onPlay={play} />}
+              {showTop && continuing.length > 0 && (
                 <section className="mb-6">
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-300 mb-3">
                     <Play className="w-4 h-4 text-emerald-400" /> Continue playing
@@ -420,9 +504,9 @@ export default function GamesFront() {
               ) : (
                 <section>
                   <h2 className="text-sm font-semibold text-slate-300 mb-3">{RAILS.find((r) => r.id === cat)?.label} Games</h2>
-                  {filtered.length ? (
+                  {inSection.length ? (
                     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
-                      {filtered.map((g) => (
+                      {inSection.map((g) => (
                         <GameCard key={g.id} g={g} onPlay={play} />
                       ))}
                     </div>

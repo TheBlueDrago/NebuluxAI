@@ -28,7 +28,7 @@ export default function Showcase() {
     try {
       const r = await base44.functions.invoke("get-site-html", { name: s.name });
       if (!r.data?.html) throw new Error("no page");
-      loadDesignerHtmlIntoProject(("my-" + s.name).slice(0, 40), r.data.html);
+      loadDesignerHtmlIntoProject(("my-" + s.name).slice(0, 40), r.data.html, "showcase");
       navigate("/chat/designer/build");
     } catch {
       setError("Couldn't open that site to remix. Try again in a minute.");

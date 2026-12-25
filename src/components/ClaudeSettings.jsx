@@ -30,7 +30,7 @@ const GROUPS = [
   ["Platform", [["api", "API keys", KeyRound]]],
 ];
 export const SETTINGS_TABS = GROUPS.flatMap(([, items]) => items.map(([k]) => k));
-const PLAN_NAMES = { free: "Free", pro: "Pro", team: "Team", enterprise: "Enterprise", max: "Max", secret: "Secret" };
+const PLAN_NAMES = { free: "Free", pro: "Pro", team: "Team", enterprise: "Enterprise", secret: "Secret" };
 const FONTS = [["default", "Nebulux Serif"], ["system", "System"], ["mono", "Mono"]];
 const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* fine */ } };
@@ -45,8 +45,8 @@ const Row = ({ title, sub, children }) => (
   </div>
 );
 const H = ({ children, first }) => <h2 className={`text-[17px] font-semibold text-[var(--cl-text)] ${first ? "" : "mt-10"} mb-1`}>{children}</h2>;
-const Btn = ({ children, onClick, danger }) => (
-  <button onClick={onClick} className={`rounded-lg border px-3 py-1.5 text-[13.5px] ${danger ? "border-red-500/40 text-red-400 hover:bg-red-500/10" : "border-[var(--cl-border)] text-[var(--cl-text)] hover:bg-[var(--cl-hover)]"}`}>{children}</button>
+const Btn = ({ children, onClick, danger, disabled }) => (
+  <button onClick={onClick} disabled={disabled} className={`rounded-lg border px-3 py-1.5 text-[13.5px] disabled:opacity-50 disabled:pointer-events-none ${danger ? "border-red-500/40 text-red-400 hover:bg-red-500/10" : "border-[var(--cl-border)] text-[var(--cl-text)] hover:bg-[var(--cl-hover)]"}`}>{children}</button>
 );
 const Toggle = ({ on, onChange, label }) => (
   <button role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={`tap-area w-11 h-6 rounded-full relative transition-colors ${on ? "bg-blue-500" : "bg-[var(--cl-hover)]"}`}>
@@ -69,11 +69,12 @@ const Select = ({ value, onChange, options, label }) => (
 
 export default function ClaudeSettings({ open, initialTab = "general", onClose }) {
   const shell = useAppShell();
-  const { currentUser, credits = {}, effPlan, lightMode, toggleLight, openProfile, goPlans } = shell;
+  const { currentUser, credits = {}, planShown, lightMode, toggleLight, openProfile, goPlans } = shell;
   const [tab, setTab] = useState(initialTab);
   const [q, setQ] = useState("");
   const [name, setName] = useState("");
   const [about, setAbout] = useState("");
+  const [aboutKept, setAboutKept] = useState(""); // what's saved now
   const [theme, setTheme] = useState(() => lsGet("nx-theme-mode", lightMode ? "light" : "dark"));
   const [font, setFont] = useState(() => lsGet("nx-chat-font", "default"));
   const [motion, setMotion] = useState(readMotion);
@@ -101,6 +102,7 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
     setTab(SETTINGS_TABS.includes(initialTab) ? initialTab : "general");
     setName(currentUser?.full_name || "");
     setAbout(readAboutMe(currentUser?.id));
+    setAboutKept(readAboutMe(currentUser?.id));
     setGh(savedToken());
   }, [open, initialTab, currentUser]);
   useEffect(() => {
@@ -148,7 +150,9 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
     }
     showNotice("Saved.");
   };
-  const plan = PLAN_NAMES[effPlan] || "Free";
+  const plan = planShown ? PLAN_NAMES[planShown] || "Free" : ""; // "": not known yet
+  const paidPlan = !!planShown && planShown !== "free";
+  const sameName = !name.trim() || name.trim() === (currentUser?.full_name || "").trim();
   const go = (fn) => () => { onClose(); fn(); };
 
   const body = {
@@ -176,7 +180,7 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
         <label className="block text-[13.5px] text-[var(--cl-muted)] mt-4 mb-1">Full name</label>
         <div className="flex gap-2">
           <input aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} className="flex-1 rounded-lg bg-[var(--cl-bg)] border border-[var(--cl-border)] focus:border-[var(--cl-focus)] px-3 py-2 outline-none text-[var(--cl-text)] text-[14.5px]" />
-          <button onClick={saveProfile} className="rounded-lg bg-[var(--cl-text)] text-[var(--cl-bg)] px-4 text-[13.5px] font-medium">Save</button>
+          <button onClick={saveProfile} disabled={sameName} className="rounded-lg bg-[var(--cl-text)] text-[var(--cl-bg)] px-4 text-[13.5px] font-medium disabled:opacity-50 disabled:cursor-not-allowed">Save</button>
         </div>
         <Row title="Email" sub={currentUser?.email} />
         <Row title="Password" sub="Get a link to set a new one."><Btn onClick={() => openProfile("security", tab)}>Change</Btn></Row>
@@ -199,10 +203,10 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
         <H first>Billing</H>
         <div className="mt-3 rounded-xl border border-[var(--cl-border)] p-4 flex items-center gap-4">
           <div className="flex-1">
-            <p className="text-[16px] font-medium text-[var(--cl-text)]">{plan} plan</p>
-            <p className="text-[13px] text-[var(--cl-muted)]">{credits.planEndsAt ? `Ends ${new Date(credits.planEndsAt).toLocaleDateString()}` : effPlan && effPlan !== "free" ? "Active" : "Upgrade for Nebulux Code and more credits."}</p>
+            <p className="text-[16px] font-medium text-[var(--cl-text)]">{plan ? `${plan} plan` : "Loading your plan..."}</p>
+            <p className="text-[13px] text-[var(--cl-muted)]">{credits.planEndsAt ? `Ends ${new Date(credits.planEndsAt).toLocaleDateString()}` : paidPlan ? "Active" : plan ? "Upgrade for Nebulux Code and higher usage limits." : "\u00a0"}</p>
           </div>
-          <button onClick={go(goPlans)} className="rounded-lg bg-[var(--cl-text)] text-[var(--cl-bg)] px-4 py-2 text-[13.5px] font-medium">{effPlan && effPlan !== "free" ? "Change plan" : "Upgrade"}</button>
+          <button onClick={go(goPlans)} className="rounded-lg bg-[var(--cl-text)] text-[var(--cl-bg)] px-4 py-2 text-[13.5px] font-medium">{!plan ? "See plans" : paidPlan ? "Change plan" : "Upgrade"}</button>
         </div>
         <Row title="Subscription and team" sub="Seats, team members and your plan's details."><Btn onClick={() => openProfile("subscription", tab)}>Manage</Btn></Row>
         <Row title="Invoices and cancelling" sub="Questions about a payment, or cancel."><Btn onClick={() => window.open("/contact?topic=billing", "_blank", "noopener")}>Contact us</Btn></Row>
@@ -264,8 +268,8 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
         <div className="flex justify-between items-center mt-2">
           <span className="text-[12.5px] text-[var(--cl-faint)]">{about.length}/{ABOUT_MAX}</span>
           <div className="flex gap-2">
-            <Btn onClick={() => { setAbout(""); saveAboutMe(currentUser?.id, ""); }}>Clear</Btn>
-            <button onClick={() => { saveAboutMe(currentUser?.id, about); showNotice("Saved."); }} className="rounded-lg bg-[var(--cl-text)] text-[var(--cl-bg)] px-4 py-1.5 text-[13.5px] font-medium">Save</button>
+            <Btn disabled={!about && !aboutKept} onClick={() => { setAbout(""); setAboutKept(saveAboutMe(currentUser?.id, "")); }}>Clear</Btn>
+            <button disabled={about.trim() === aboutKept} onClick={() => { setAboutKept(saveAboutMe(currentUser?.id, about)); showNotice("Saved."); }} className="rounded-lg bg-[var(--cl-text)] text-[var(--cl-bg)] px-4 py-1.5 text-[13.5px] font-medium disabled:opacity-50 disabled:cursor-not-allowed">Save</button>
           </div>
         </div>
       </>
@@ -276,7 +280,7 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
         <Row title="Default session" sub="Cloud keeps working if you close the tab or go offline.">
           <Segmented value={codeSession} onChange={(v) => (setCodeSession(v), lsSet("nx-code-session", v))} options={[["local", "Local"], ["cloud", "Cloud"]]} />
         </Row>
-        <Row title="Open Nebulux Code" sub="Needs Pro or higher."><Btn onClick={go(shell.goCode)}>Open</Btn></Row>
+        <Row title="Open Nebulux Code" sub={shell.codeAllowed ? `Included in your ${plan} plan.` : shell.codeAllowed === false ? "Needs Pro or higher." : ""}><Btn onClick={go(shell.goCode)}>Open</Btn></Row>
       </>
     ),
     connectors: (

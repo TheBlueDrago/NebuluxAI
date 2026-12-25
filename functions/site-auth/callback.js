@@ -4,7 +4,7 @@
 import { verify, clientFor, visitorToken, recordVisitor, CALLBACK } from "../../cloudflare-lib/siteauth.js";
 
 const page = (msg, status = 400) =>
-  new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Sign in</title><body style="font:16px system-ui;background:#05060f;color:#e2e8f0;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;text-align:center"><p>${msg}</p>`, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "set-cookie": "nx_sa=; Path=/site-auth; Max-Age=0" } });
+  new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Sign in</title><body style="color-scheme:dark;font:16px system-ui;background:#05060f;color:#e2e8f0;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;text-align:center"><p>${msg}</p>`, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "set-cookie": "nx_sa=; Path=/site-auth; Max-Age=0" } });
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);

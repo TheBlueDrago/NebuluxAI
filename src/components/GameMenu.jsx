@@ -90,7 +90,7 @@ export default function GameMenu({ name, onRespawn, leaveTo = "/chat/games" }) {
                   )}
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-2">
-                  <button onClick={() => { gameCmd("save"); navigate(leaveTo); }} className="inline-flex flex-col items-center gap-1 rounded-xl bg-red-500/90 hover:bg-red-500 px-2 py-3 text-sm font-bold text-white">
+                  <button onClick={() => { gameCmd("save"); navigate(leaveTo, { state: { back: true } }); }} className="inline-flex flex-col items-center gap-1 rounded-xl bg-red-500/90 hover:bg-red-500 px-2 py-3 text-sm font-bold text-white">
                     <LogOut className="w-5 h-5" /> Leave
                   </button>
                   <button onClick={() => { gameCmd("save"); setOpen(false); setTimeout(() => onRespawn?.(), 600); }} className="inline-flex flex-col items-center gap-1 rounded-xl bg-white/10 hover:bg-white/20 px-2 py-3 text-sm font-bold text-white">

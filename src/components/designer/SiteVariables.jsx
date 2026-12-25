@@ -12,15 +12,25 @@ export default function SiteVariables({ site }) {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ name: "", type: "text", value: "" });
   const [peek, setPeek] = useState(false);
-  const call = (body) => base44.functions.invoke("site-vars", { site, ...body }).then((r) => { setVars(r.data?.vars || []); setErr(""); }).catch((e) => setErr(e?.response?.data?.error || "Something went wrong."));
-  useEffect(() => { call({}); }, [site]);
+  // -> true when it worked
+  const call = (body) =>
+    base44.functions.invoke("site-vars", { site, ...body }).then(
+      (r) => { setVars(r.data?.vars || []); setErr(""); return true; },
+      (e) => { setErr(e?.response?.data?.error || "Couldn't reach Nebulux AI. Check your connection and try again."); return false; }
+    );
+  useEffect(() => {
+    setVars(null);
+    setErr("");
+    call({});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [site]);
 
   const add = async (e) => {
     e.preventDefault();
     setBusy(true);
-    await call({ action: "set", ...form });
+    const saved = await call({ action: "set", ...form });
     setBusy(false);
-    setForm((f) => ({ ...f, name: "", value: "" }));
+    if (saved) setForm((f) => ({ ...f, name: "", value: "" })); // when it didn't, what they typed stays
   };
   const remove = async (name) => {
     if (await askConfirm(`Delete ${name}? Pages using it will stop working until you add it again.`)) call({ action: "delete", name });
@@ -30,10 +40,12 @@ export default function SiteVariables({ site }) {
     <div className="space-y-4">
       <div>
         <p className="text-[15px] font-semibold text-white">Variables</p>
-        <p className="text-[13px] text-slate-400 mt-0.5">Values your website uses without putting them in its code. Publish the site first.</p>
+        <p className="text-[13px] text-slate-400 mt-0.5">Values your website uses without putting them in its code.</p>
       </div>
 
-      <form onSubmit={add} className="rounded-xl border border-slate-700/60 bg-slate-900/70 p-4 space-y-3">
+      {/* Nothing can be typed or saved until the list has loaded. */}
+      <form onSubmit={add}>
+       <fieldset disabled={vars === null} className="rounded-xl border border-slate-700/60 bg-slate-900/70 p-4 space-y-3 disabled:opacity-60">
         <div className="flex gap-2">
           {[["text", "Text", Type], ["secret", "Secret", KeyRound]].map(([t, label, Icon]) => (
             <button key={t} type="button" onClick={() => setForm((f) => ({ ...f, type: t }))}
@@ -59,11 +71,16 @@ export default function SiteVariables({ site }) {
             ? "Secrets are never shown again or sent to visitors. Use them in requests: NebuluxFetch(\"https://api.example.com/x\", { headers: { Authorization: \"Bearer {{API_KEY}}\" } })"
             : "Write {{NAME}} anywhere on the page and visitors see the value. Scripts can also read window.NebuluxVars.NAME."}
         </p>
+       </fieldset>
       </form>
 
-      {err && <p className="text-[13px] text-amber-300">{err}</p>}
+      {err && <p role="alert" className="text-[13px] text-amber-300">{err}</p>}
       {vars === null ? (
-        <Loader2 className="w-5 h-5 animate-spin text-slate-500" />
+        err ? (
+          <button onClick={() => { setErr(""); call({}); }} className="rounded-lg border border-slate-600 px-3 py-1.5 text-[13px] text-slate-200 hover:bg-slate-800">Try again</button>
+        ) : (
+          <Loader2 className="w-5 h-5 animate-spin text-slate-500" />
+        )
       ) : vars.length === 0 ? (
         <p className="text-[13px] text-slate-400">No variables yet.</p>
       ) : (

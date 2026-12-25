@@ -3,7 +3,7 @@
 //   { site, action: "set", name, type, value }      -> same (adds or replaces one)
 //   { site, action: "delete", name }                -> same
 // A secret's value is never sent back, not even to its owner: it can only be replaced.
-import { json, badName, ownerOf } from "../../../../../cloudflare-lib/published.js";
+import { json, badName, siteOwner } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { readVars, varsKey, VAR_NAME, MAX_VARS } from "../../../../../cloudflare-lib/sitevars.js";
 
@@ -16,8 +16,8 @@ export async function onRequestPost({ request, env }) {
   const body = await request.json().catch(() => ({}));
   const site = String(body.site || "").trim().toLowerCase();
   if (!site || badName("site", site)) return json({ error: "Unknown site." }, 400);
-  const owner = await ownerOf(request, kv, "site", site);
-  if (owner !== user.id && user.role !== "admin") return json({ error: "Publish the site first. Only its owner can change this." }, 403);
+  const { refuse, status } = await siteOwner(request, kv, site, user);
+  if (refuse) return json({ error: refuse }, status);
   let vars = await readVars(kv, site);
   if (body.action === "set") {
     const name = String(body.name || "").trim().toUpperCase().replace(/[^A-Z0-9_]/g, "_");

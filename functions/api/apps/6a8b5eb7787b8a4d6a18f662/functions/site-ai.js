@@ -2,7 +2,7 @@
 // from your prepaid API balance (functions/v1/site-chat.js). Owner (or admin) only.
 //   { site }                                      -> { on, model, instructions, billing: { agreed, useApi, balanceText } }
 //   { site, action: "set", on, model, instructions } -> same
-import { json, badName, ownerOf } from "../../../../../cloudflare-lib/published.js";
+import { json, badName, siteOwner } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { account, dollars } from "../../../../../cloudflare-lib/apibilling.js";
 
@@ -15,8 +15,8 @@ export async function onRequestPost({ request, env }) {
   const body = await request.json().catch(() => ({}));
   const site = String(body.site || "").trim().toLowerCase();
   if (!site || badName("site", site)) return json({ error: "Unknown site." }, 400);
-  const owner = await ownerOf(request, kv, "site", site);
-  if (owner !== user.id && user.role !== "admin") return json({ error: "Publish the site first. Only its owner can change this." }, 403);
+  const { owner, refuse, status } = await siteOwner(request, kv, site, user);
+  if (refuse) return json({ error: refuse }, status);
   const key = `siteai:${site}`;
   let cfg = (await kv.get(key, "json").catch(() => null)) || { on: false, model: "nebulux-ai", instructions: "" };
   if (body.action === "set") {
@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env }) {
       on: !!body.on,
       model: MODELS.includes(body.model) ? body.model : "nebulux-ai",
       instructions: String(body.instructions || "").slice(0, 2000),
-      owner: owner || user.id, // the account that pays
+      owner, // the account that pays
       at: new Date().toISOString(),
     };
     await kv.put(key, JSON.stringify(cfg));

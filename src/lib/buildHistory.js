@@ -2,7 +2,7 @@
 // "Restore" still works after a reload. localStorage only keeps the newest build (older
 // copies blew its ~5 MB quota); IndexedDB allows far more. Only one project is kept,
 // under a single key, so this never grows past MAX_BUILDS pages.
-import { run as runIn } from "./designerDb";
+import { run as runIn } from "./designerDb.js";
 
 const KEY = "current";
 export const MAX_BUILDS = 20;
@@ -25,14 +25,14 @@ export async function loadBuilds(projectId, slot = KEY) {
 }
 
 // Only the newest build keeps its HTML in localStorage (older copies blow its ~5 MB
-// quota and saves then fail silently); older ones keep just their note.
+// quota and saves then fail silently); older ones keep just their note and where they came from (`made`).
 export function trimForStorage(messages, isHtmlMsg) {
   let kept = false;
   return [...messages]
     .reverse()
     .map((m) => {
       if (!isHtmlMsg(m)) return m;
-      if (kept) return { role: "ai", content: "", note: m.note || "", built: true };
+      if (kept) return { role: "ai", content: "", note: m.note || "", built: true, ...(m.made ? { made: m.made } : {}) };
       kept = true;
       return m;
     })

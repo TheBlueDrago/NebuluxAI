@@ -8,6 +8,12 @@ export const isPlaceholderName = (name) => {
   return !n || PLACEHOLDERS.has(n) || /^(my-)?(site|website|game)-?\d*$/.test(n);
 };
 
+// What someone types as a website's name -> its web address: small letters, numbers and hyphens, the server's rule
+// too (SITE_NAME in cloudflare-lib/published.js). typingAddress is for a box that's still being typed in: a hyphen
+// may be at the end there, or "joes-bakery" couldn't be typed.
+export const typingAddress = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+/, "").slice(0, 63);
+export const siteAddress = (s) => typingAddress(s).replace(/-+$/, "");
+
 // "joes-bakery" -> "Joes Bakery"
 export const displayName = (name) =>
   String(name || "")

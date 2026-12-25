@@ -50,7 +50,7 @@ function FreeCard({ onFree }) {
   );
 }
 
-// A price chip, with the new-member discount or a promo code when one applies ("$1/mo" -> "$1 $0.70/mo").
+// A price chip, with the new-member discount or a promo code when one applies (the old price crossed out).
 // $15, $10.50: cents only when there are some.
 const usd = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 // What a plan costs with the Monthly / Yearly switch and any promo code. The main number is always

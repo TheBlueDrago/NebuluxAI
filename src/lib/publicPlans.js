@@ -1,13 +1,13 @@
 // Plans as the public pages describe them. Keep in step with the usage limits in
 // cloudflare-lib/creditSession.js (POOL_LIMITS, like Claude: every AI shares them), src/lib/publishLimits.js (sites and games)
-// and the prices in base44/functions/create-checkout. Enterprise has no public price: it's
+// and the prices in cloudflare-lib/planPrices.js, which is what checkout charges. Enterprise has no public price: it's
 // $30 a seat a month ($25 from 10 seats, $20 from 25) (cloudflare-lib/enterprise.js), quoted after an application.
 // Yearly billing: a small discount on paying for 12 months at once (2026-10-17).
 // Free's limits (owner, 2026-11-03). The paid plans' limits are for the owner to set; until then their
 // cards just say they're higher.
 export const FREE_USAGE = "100,000 tokens every 5 hours and 1,000,000 a week";
 // On Free only Nebulux AI can be used; Galaxy, Space and Nebula are Pro and up (cloudflare-lib/planTotals.js mayUseTier).
-import { YEARLY_OFF, yearlyTotal, yearlyPerMonth } from "../../cloudflare-lib/planPrices.js";
+import { MONTHLY, YEARLY_OFF, yearlyTotal, yearlyPerMonth } from "../../cloudflare-lib/planPrices.js";
 import { ENTERPRISE_ON } from "../../cloudflare-lib/payments.js";
 export { YEARLY_OFF };
 const yearly = (monthly) => ({ price: "$" + yearlyTotal(monthly), period: "/year", perMonth: "$" + yearlyPerMonth(monthly) });
@@ -24,9 +24,9 @@ export const PUBLIC_PLANS = [
   {
     id: "pro",
     name: "Pro",
-    price: "$15",
+    price: "$" + MONTHLY.pro,
     period: "/month",
-    yearly: yearly(15),
+    yearly: yearly(MONTHLY.pro),
     blurb: "Higher usage limits, all 4 AI models and your code to keep.",
     features: [
       "All 4 AIs: Nebulux AI, Galaxy, Space and Nebula",
@@ -41,9 +41,9 @@ export const PUBLIC_PLANS = [
   {
     id: "team",
     name: "Team",
-    price: "$20",
+    price: "$" + MONTHLY.team,
     period: "/month",
-    yearly: yearly(20),
+    yearly: yearly(MONTHLY.team),
     blurb: "Build with up to 2 friends or coworkers.",
     features: [
       "Up to 3 people",

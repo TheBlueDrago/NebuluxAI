@@ -6,6 +6,7 @@ import { askConfirm } from "@/lib/dialogs";
 import { loadGame } from "@/lib/loadGame";
 import { useAppShell } from "@/components/AppShellContext";
 import { findBuiltInGame } from "@/lib/builtInGames";
+import { arcade } from "@/lib/arcade";
 import PreviewFrame from "@/components/PreviewFrame";
 import GameMenu from "@/components/GameMenu";
 import ShareLink from "@/components/designer/ShareLink";
@@ -62,7 +63,8 @@ export default function GameView() {
   return (
     <div className="h-screen flex flex-col bg-slate-950">
       <header className="h-12 shrink-0 flex items-center gap-3 px-4 border-b border-white/10">
-        <GameMenu name={name} onRespawn={() => setResetKey((k) => k + 1)} />
+        {/* Leave goes back to the section or search the game was opened from */}
+        <GameMenu name={name} leaveTo={arcade.at} onRespawn={() => setResetKey((k) => k + 1)} />
         <div className="flex-1 min-w-0 flex items-center gap-2">
           <span className="font-semibold text-slate-100 truncate">{title}</span>
           {genre && <span className="text-xs text-slate-400 capitalize shrink-0">· {genre}</span>}

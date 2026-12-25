@@ -149,6 +149,16 @@ export async function ownerOf(request, kv, kind, name, rows) {
   return all.length ? all[0].created_by_id || null : null;
 }
 
+// A website's own settings (its AI, variables, sign-ins and messages) are for the account that published it, and
+// admins. -> { owner }, or { refuse: why, status }: not being published yet and being another account's are
+// different problems, so each gets its own words.
+export async function siteOwner(request, kv, site, user) {
+  const owner = await ownerOf(request, kv, "site", site);
+  if (!owner) return { refuse: "Publish your website first, then set this up.", status: 409 };
+  if (owner !== user.id && user.role !== "admin") return { refuse: "Another account published a website with this name. Give yours a different name, then publish it.", status: 403 };
+  return { owner };
+}
+
 // The whole publish flow for both kinds; `extra` holds the kind-specific entity fields.
 // `checkLimit(user)` (optional) -> an error message when a page that's new to this person
 // would go over their plan's limit (see functions/.../publish-site.js).

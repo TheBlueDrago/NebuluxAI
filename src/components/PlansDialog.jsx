@@ -32,13 +32,13 @@ export default function PlansDialog({ open, onClose, plan, onEnterprise }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
   if (!open) return null;
-  const current = Object.keys(ACTIVE).find((k) => ACTIVE[k].includes(plan)) || "free";
+  const current = plan ? Object.keys(ACTIVE).find((k) => ACTIVE[k].includes(plan)) || "free" : ""; // "": not known yet
   return (
     <div className="fixed inset-0 z-[95] flex items-start sm:items-center justify-center overflow-y-auto bg-black/65 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-labelledby="plans-title" className="relative my-auto w-full max-w-5xl rounded-2xl border border-[var(--cl-border)] bg-[var(--cl-bg)] p-5 sm:p-7 text-[var(--cl-text)] shadow-2xl">
         <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 rounded-lg p-2 text-[var(--cl-muted)] hover:bg-[var(--cl-hover)]"><X className="h-5 w-5" /></button>
         <h2 id="plans-title" className="text-center font-serif text-3xl">Plans</h2>
-        <p className="mt-1 text-center text-[14px] text-[var(--cl-muted)]">{PLANS_OPEN ? "The plans are here! " : ""}You're on {CODE_NAMES[current]}.{PLANS_OPEN ? " Pick what fits you." : " Payments are turned off until they're set up, so paid plans can't be bought yet."}</p>
+        <p className="mt-1 text-center text-[14px] text-[var(--cl-muted)]">{PLANS_OPEN ? "The plans are here! " : ""}{current ? `You're on ${CODE_NAMES[current]}.` : ""}{PLANS_OPEN ? " Pick what fits you." : " Payments are turned off until they're set up, so paid plans can't be bought yet."}</p>
         <div className="mt-4 flex justify-center">
           <div className="inline-flex rounded-full border border-[var(--cl-border)] bg-[var(--cl-card)] p-1" role="group" aria-label="Billing">
             {[[false, "Monthly"], [true, `Yearly · ${YEARLY_OFF}% off`]].map(([v, label]) => (

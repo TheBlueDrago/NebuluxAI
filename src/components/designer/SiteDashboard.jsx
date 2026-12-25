@@ -3,6 +3,8 @@ import { Bot, LogIn, LayoutDashboard, Users, Database, Globe, Plug, ShieldCheck,
 import { base44 } from "@/api/base44Client";
 import { askConfirm, showNotice } from "@/lib/dialogs";
 import { siteUrl } from "@/lib/blackholeDomain";
+import { siteAddress, typingAddress } from "@/lib/siteNaming";
+import { sizeText } from "@/lib/siteVersions";
 import { privateInfoOnPage } from "@/lib/privateInfo";
 import CustomDomain from "@/components/designer/CustomDomain";
 import DownloadZip from "@/components/designer/DownloadZip";
@@ -58,9 +60,17 @@ const Btn = ({ children, onClick, primary, danger, disabled }) => (
   </button>
 );
 
-export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrade, user, members, cap, canAdd, onInvite, onPublish, builds, onRestore, onEdit }) {
+export default function SiteDashboard({ siteName, publishedAt, onRename, html, plan, onUpgrade, user, members, cap, canAdd, onInvite, onPublish, builds, onRestore, onEdit }) {
   const [tab, setTab] = useState("overview");
-  const [site, setSite] = useState(undefined); // the published record, null when not published
+  // The published website with this name: undefined while looking (or when that failed), null when there's none.
+  const [found, setFound] = useState(undefined);
+  const [failed, setFailed] = useState(false);
+  const [looks, setLooks] = useState(0);
+  // Yours, or (admins) anyone's. Another account's website with this name isn't yours to set up.
+  const site = !user ? undefined : found && found.created_by_id !== user.id && user.role !== "admin" ? null : found;
+  const taken = !!found && site === null;
+  const setSite = setFound;
+  const [domainKey, setDomainKey] = useState(0);
   const [inbox, setInbox] = useState(null);
   const [showInbox, setShowInbox] = useState(false);
   const [qrUrl, setQrUrl] = useState(""); // the QR code is made on the device, never by an outside service
@@ -68,20 +78,28 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
   const url = site && !site.hidden ? siteUrl(siteName) : "";
 
   useEffect(() => setNewName(siteName), [siteName]);
+  useEffect(() => { setFound(undefined); setInbox(null); }, [siteName]);
+  // Looked up by its address, and again after publishing.
   useEffect(() => {
     let off = false;
-    setSite(undefined);
-    base44.entities.PublishedSite.list("-updated_date", 200)
-      .then((rows) => !off && setSite((rows || []).find((r) => r.name === siteName) || null))
-      .catch(() => !off && setSite(null));
+    setFailed(false);
+    base44.entities.PublishedSite.filter({ name: siteName })
+      .then((rows) => !off && setFound((rows || []).find((r) => r.created_by_id === user?.id) || (rows || [])[0] || null))
+      .catch(() => !off && setFailed(true));
+    return () => { off = true; };
+  }, [siteName, publishedAt, looks, user?.id]);
+  const siteId = site?.id;
+  useEffect(() => {
+    if (!siteId) return undefined;
+    let off = false;
     base44.functions.invoke("site-form", { action: "count", site: siteName })
       .then((r) => !off && setInbox(r.data?.count ?? null))
       .catch(() => {});
     return () => { off = true; };
-  }, [siteName]);
+  }, [siteName, siteId]);
 
   const secret = useMemo(() => (tab === "security" ? privateInfoOnPage(html) : ""), [tab, html]);
-  const kb = Math.round(new Blob([html || ""]).size / 1024);
+  const size = useMemo(() => sizeText(new Blob([html || ""]).size), [html]);
 
   const toggleHidden = async () => {
     if (!site) return;
@@ -94,7 +112,25 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
     catch { showNotice("Couldn't take it offline. Please try again."); }
   };
 
-  const status = site === undefined ? "Checking…" : !site ? "Draft (not published)" : site.hidden ? "Published, hidden" : "Live";
+  const status = failed && !found ? "Couldn't check" : site === undefined ? "Checking…" : !site ? "Draft (not published)" : site.hidden ? "Published, hidden" : "Live";
+  const publish = <Btn primary onClick={onPublish} disabled={!html}><Rocket className="w-4 h-4" /> Publish</Btn>;
+  const rename = <Btn onClick={() => setTab("settings")}>Change the name</Btn>;
+  // Sign in, AI and Variables belong to the published website. Until it's there (or when another account has its
+  // name), this says what to do first, instead of a form that can't save.
+  const needsSite = (title, sub) => (
+    <>
+      <H sub={sub}>{title}</H>
+      {failed && !found ? (
+        <Card title="Couldn't check your website" sub="Look at your connection, then try again."><Btn onClick={() => setLooks((n) => n + 1)}>Try again</Btn></Card>
+      ) : site === undefined ? (
+        <p className="text-[13px] text-slate-400" role="status">Checking your website…</p>
+      ) : taken ? (
+        <Card title="That name is taken" sub={`Another account already has ${siteName}.nebuluxai.com. Give your website a different name, then publish it.`}>{rename}</Card>
+      ) : (
+        <Card title="Publish your website first" sub={html ? "This works on the published website. Publish it, then set this up here." : "This works on the published website. Build your website, publish it, then set this up here."}>{publish}</Card>
+      )}
+    </>
+  );
   const body = {
     overview: (
       <>
@@ -102,13 +138,13 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
         <div className="grid sm:grid-cols-3 gap-3 mb-3">
           <Card><p className="text-[12px] text-slate-400">Status</p><p className={`text-[16px] font-semibold mt-1 ${site && !site.hidden ? "text-emerald-400" : "text-slate-200"}`}>{status}</p></Card>
           <Card><p className="text-[12px] text-slate-400">Form messages</p><p className="text-[16px] font-semibold mt-1 text-slate-100">{inbox ?? "—"}</p></Card>
-          <Card><p className="text-[12px] text-slate-400">Page size</p><p className="text-[16px] font-semibold mt-1 text-slate-100">{html ? `${kb} KB` : "—"}</p></Card>
+          <Card><p className="text-[12px] text-slate-400">Page size</p><p className="text-[16px] font-semibold mt-1 text-slate-100">{html ? size : "—"}</p></Card>
         </div>
-        <Card title="Your address" sub={url ? "Anyone with the link can visit." : "Publish to put it online."} right={url ? <div className="flex gap-1"><ShareLink url={url} title={siteName} className="bg-slate-800 hover:bg-slate-700 text-slate-200" /><QrButton onClick={() => setQrUrl(url)} className="bg-slate-800 hover:bg-slate-700" /></div> : null}>
+        <Card title="Your address" sub={url ? "Anyone with the link can visit." : taken ? "Another account already has this address. Give your website a different name." : site ? "Hidden: visitors can't open it." : "Publish to put it online."} right={url ? <div className="flex gap-1"><ShareLink url={url} title={siteName} className="bg-slate-800 hover:bg-slate-700 text-slate-200" /><QrButton onClick={() => setQrUrl(url)} className="bg-slate-800 hover:bg-slate-700" /></div> : null}>
           <div className="flex flex-wrap items-center gap-2">
             <code className="flex-1 min-w-0 truncate rounded-lg bg-slate-950 border border-slate-700/60 px-3 py-2 text-[13px] text-indigo-200">{siteName}.nebuluxai.com</code>
             {url && <Btn onClick={() => window.open(url, "_blank", "noopener")}><ExternalLink className="w-4 h-4" /> Open</Btn>}
-            <Btn primary onClick={onPublish} disabled={!html}><Rocket className="w-4 h-4" /> {site ? "Publish changes" : "Publish"}</Btn>
+            {taken ? rename : <Btn primary onClick={onPublish} disabled={!html}><Rocket className="w-4 h-4" /> {site ? "Publish changes" : "Publish"}</Btn>}
           </div>
         </Card>
         <div className="grid sm:grid-cols-2 gap-3 mt-3">
@@ -119,7 +155,7 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
     ),
     people: (
       <>
-        <H sub={`People who can work on this site (${members.length + 1}/${cap}).`}>People</H>
+        <H sub={`The people on this project (${members.length + 1}/${cap}). Anyone you add isn't emailed, and can't open it from their account yet.`}>People</H>
         <Card>
           <div className="divide-y divide-slate-800">
             <div className="flex items-center gap-3 py-2.5">
@@ -139,13 +175,13 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
         </Card>
       </>
     ),
-    signin: <SiteSignIns site={siteName} />,
-    ai: <SiteAI site={siteName} />,
-    variables: <SiteVariables site={siteName} />,
+    signin: site ? <SiteSignIns site={siteName} /> : needsSite("Sign in", "People who signed in to your published site with Google, and your own sign-in screen."),
+    ai: site ? <SiteAI site={siteName} /> : needsSite("AI for visitors", "Let people on your website chat with Nebulux AI."),
+    variables: site ? <SiteVariables site={siteName} /> : needsSite("Variables", "Values your website uses without putting them in its code."),
     data: (
       <>
         <H sub="What visitors send through the forms on your published site.">Data</H>
-        <Card title="Form messages" sub={inbox == null ? "Publish your site to collect messages." : `${inbox} message${inbox === 1 ? "" : "s"} so far.`} right={<Btn onClick={() => setShowInbox(true)} disabled={!site}><Inbox className="w-4 h-4" /> Open inbox</Btn>}>
+        <Card title="Form messages" sub={!site ? "Publish your site to collect messages." : inbox == null ? "Loading…" : `${inbox} message${inbox === 1 ? "" : "s"} so far.`} right={<Btn onClick={() => setShowInbox(true)} disabled={!site}><Inbox className="w-4 h-4" /> Open inbox</Btn>}>
           <p className="text-[12.5px] text-slate-400">Bookings, sign-ups and contact forms land here. You can download them as a spreadsheet from the inbox.</p>
         </Card>
       </>
@@ -154,7 +190,19 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
       <>
         <H sub="Where people find your site.">Domains</H>
         <Card title="Free address" sub="Included with every site."><code className="text-[13px] text-indigo-200">{siteName}.nebuluxai.com</code></Card>
-        <div className="mt-3"><Card title="Your own domain" sub="Use a name you own, like www.yourname.com."><CustomDomain siteName={siteName} plan={plan} onUpgrade={onUpgrade} /></Card></div>
+        <div className="mt-3"><Card title="Your own domain" sub="Use a name you own, like www.yourname.com.">
+          {site ? (
+            <>
+              <Btn primary onClick={() => setDomainKey(Date.now())}><Globe className="w-4 h-4" /> Connect or manage a domain</Btn>
+              <CustomDomain siteName={siteName} plan={plan} onUpgrade={onUpgrade} openKey={domainKey} />
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3">
+              {taken ? rename : publish}
+              <p className="text-[12.5px] text-slate-400">{failed && !found ? "Couldn't check your website. Try again in a moment." : site === undefined ? "Checking your website…" : taken ? "Another account already has this name." : "Publish your website first, then connect your domain here."}</p>
+            </div>
+          )}
+        </Card></div>
       </>
     ),
     integrations: (
@@ -177,14 +225,14 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
           )}
         </Card>
         <div className="mt-3">
-          <Card title="Visibility" sub={site ? (site.hidden ? "Hidden: only you can see it in your list." : "Public: anyone with the link can visit.") : "Not published yet."} right={site ? <Btn onClick={toggleHidden}>{site.hidden ? <><Eye className="w-4 h-4" /> Show it</> : <><EyeOff className="w-4 h-4" /> Hide it</>}</Btn> : null} />
+          <Card title="Visibility" sub={site ? (site.hidden ? "Hidden: only you can see it in your list." : "Public: anyone with the link can visit.") : site === undefined ? "Checking…" : "Not published yet: only you can see it."} right={site ? <Btn onClick={toggleHidden}>{site.hidden ? <><Eye className="w-4 h-4" /> Show it</> : <><EyeOff className="w-4 h-4" /> Hide it</>}</Btn> : null} />
         </div>
         <p className="text-[12px] text-slate-500 mt-3">Every site is served over HTTPS, and forms are checked for spam.</p>
       </>
     ),
     versions: (
       <>
-        <H sub="Every version the AI or the editor made. Restoring adds it as the newest version.">Versions</H>
+        <H sub="Every version of this website. Restoring one adds it as the newest version.">Versions</H>
         <div className="space-y-2">
           {builds.length === 0 && <p className="text-[13px] text-slate-400">No versions yet.</p>}
           {[...builds].reverse().map((b, i) => (
@@ -205,8 +253,8 @@ export default function SiteDashboard({ siteName, onRename, html, plan, onUpgrad
         <H sub="Name, badge and taking the site down.">Settings</H>
         <Card title="Site name" sub="Letters, numbers and hyphens. It's also your address.">
           <div className="flex gap-2">
-            <input aria-label="New name" value={newName} onChange={(e) => setNewName(e.target.value)} className="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-[13.5px] outline-none focus:border-indigo-500 text-white" />
-            <Btn onClick={() => onRename(newName)} disabled={!newName || newName === siteName}>Save</Btn>
+            <input aria-label="New name" value={newName} onChange={(e) => setNewName(typingAddress(e.target.value))} className="flex-1 min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-[13.5px] outline-none focus:border-indigo-500 text-white" />
+            <Btn onClick={() => onRename(newName)} disabled={!siteAddress(newName) || siteAddress(newName) === siteName}>Save</Btn>
           </div>
         </Card>
         <div className="mt-3"><Card><BadgeToggle siteName={siteName} userId={user?.id} /></Card></div>

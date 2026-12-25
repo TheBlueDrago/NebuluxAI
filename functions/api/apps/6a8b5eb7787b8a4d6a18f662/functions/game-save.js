@@ -5,6 +5,7 @@
 // { action: "get", name }        -> { data }   (an object of saved keys, {} when none)
 // { action: "set", name, data }  -> { ok }
 // { action: "delete", name }     -> { ok }
+// { action: "names" }            -> { names }  (the games with progress, for "Continue playing")
 // KV (PUBLISHED_HTML): gamesave:<userId>:<game name>
 import { json } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
@@ -32,6 +33,15 @@ export async function onRequestPost(context) {
       const saves = {};
       for (const k of list.keys || []) saves[k.name.slice(`gamesave:${user.id}:`.length)] = await kv.get(k.name, "json");
       return json({ saves });
+    }
+    // The Arcade only needs to know which games, so the saves themselves (up to 512 KB each) aren't sent along.
+    if (body.action === "names") {
+      const list = await kv.list({ prefix: `gamesave:${user.id}:` });
+      const names = await Promise.all((list.keys || []).map(async (k) => {
+        const d = await kv.get(k.name, "json").catch(() => null);
+        return d && Object.keys(d).length ? k.name.slice(`gamesave:${user.id}:`.length) : "";
+      }));
+      return json({ names: names.filter(Boolean) });
     }
     const name = String(body.name || "").toLowerCase();
     if (!/^[a-z0-9-]{1,63}$/.test(name)) return json({ error: "Which game?" }, 400);

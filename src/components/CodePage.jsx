@@ -598,7 +598,7 @@ export default function CodePage({ userInitial }) {
       try { localStorage.setItem(GAME_DESIGNER_STORE_KEY, JSON.stringify({ gameName: name, title: (String(page.html).match(/<title>([^<]{1,60})<\/title>/i) || [])[1] || "", genre: "arcade", messages: [{ role: "ai", content: page.html }], projectId: genProjectId() })); } catch { /* fine */ }
       navigate("/chat/game-designer");
     } else {
-      loadDesignerHtmlIntoProject(name, page.html);
+      loadDesignerHtmlIntoProject(name, page.html, "code");
       navigate("/chat/designer/build");
     }
     return true;

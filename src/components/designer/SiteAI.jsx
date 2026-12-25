@@ -11,8 +11,14 @@ export default function SiteAI({ site }) {
   const [cfg, setCfg] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const load = () => {
+    setErr("");
+    base44.functions.invoke("site-ai", { site }).then((r) => setCfg(r.data)).catch((e) => setErr(e?.response?.data?.error || "Couldn't load this. Check your connection and try again."));
+  };
   useEffect(() => {
-    base44.functions.invoke("site-ai", { site }).then((r) => setCfg(r.data)).catch((e) => setErr(e?.response?.data?.error || "Couldn't load this."));
+    setCfg(null);
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [site]);
   const save = async (patch) => {
     const next = { ...cfg, ...patch };
@@ -27,7 +33,15 @@ export default function SiteAI({ site }) {
       setBusy(false);
     }
   };
-  if (!cfg) return err ? <p className="text-[13px] text-amber-300">{err}</p> : <Loader2 className="w-5 h-5 animate-spin text-slate-400" />;
+  if (!cfg)
+    return err ? (
+      <div className="space-y-3">
+        <p role="alert" className="text-[13px] text-amber-300">{err}</p>
+        <button onClick={load} className="rounded-lg border border-slate-600 px-3 py-1.5 text-[13px] text-slate-200 hover:bg-slate-800">Try again</button>
+      </div>
+    ) : (
+      <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
+    );
   const b = cfg.billing || {};
   return (
     <div className="space-y-3">

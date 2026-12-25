@@ -66,8 +66,8 @@ const SECTIONS = [
 ];
 
 // For a parent or teacher deciding whether a young person can use Nebulux AI. Each point
-// matches the app: the 13+ rule (Terms, sign-up), paying (create-checkout; plans are $1 and
-// $5 a month), the purchase list and data download (Settings), deletion, and the filters.
+// matches the app: the 13+ rule (Terms, sign-up), paying (cloudflare-lib/planPrices.js), the
+// purchase list and data download (Settings), deletion, and the filters.
 const PARENTS = [
   "Nebulux AI is for ages 13 and up. Anyone under 18 needs a parent or guardian's permission, especially before buying anything.",
   "It's free to use. Paid plans are monthly, and every purchase goes through a secure checkout that shows the price first.",

@@ -3,7 +3,8 @@
 // and leaves people on its old copy of the app. This site signs in with a token saved in the
 // browser (no cookies: the /api proxy passes none), so removing that token is signing out.
 // "bh-me" is who was signed in (lib/AuthContext.jsx), kept to open the app faster.
-const TOKEN_KEYS = ["base44_access_token", "token", "bh-me"];
+// "nx-plan" is the plan they had (lib/planMemory.js).
+const TOKEN_KEYS = ["base44_access_token", "token", "bh-me", "nx-plan"];
 
 export function clearSignIn() {
   for (const key of TOKEN_KEYS) {

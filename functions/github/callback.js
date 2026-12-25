@@ -3,7 +3,7 @@
 // browser for Nebulux Code, and the window closes (or goes back to Code).
 const page = (script, msg) =>
   new Response(
-    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>GitHub</title><body style="background:#0d0b1a;color:#e8e4ff;font:16px system-ui;display:grid;place-items:center;height:100vh;margin:0"><p>${msg}</p><script>${script}</script>`,
+    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>GitHub</title><body style="color-scheme:dark;background:#0d0b1a;color:#e8e4ff;font:16px system-ui;display:grid;place-items:center;height:100vh;margin:0"><p>${msg}</p><script>${script}</script>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Set-Cookie": "gh_state=; Path=/github; Max-Age=0" } }
   );
 

@@ -37,7 +37,7 @@ export default function PublishedSites({ user, plan, onBack }) {
         .then((r) => r.data?.html || "")
         .catch(() => "");
     }
-    loadDesignerHtmlIntoProject(s.name, html);
+    loadDesignerHtmlIntoProject(s.name, html, "published");
     navigate("/chat/designer/build", { replace: true });
   };
 

@@ -12,13 +12,14 @@ export function resetDesignerProject(siteName = "my-site") {
   );
 }
 
-// Loads a previously published site's HTML back into the active project so it opens in the builder.
-export function loadDesignerHtmlIntoProject(siteName, html) {
+// Puts a ready page into the active project so it opens in the builder. `made` says where it came from, for the
+// dashboard's list of versions (lib/siteVersions.js): "zip", "template", "published", "showcase" or "code".
+export function loadDesignerHtmlIntoProject(siteName, html, made) {
   localStorage.setItem(
     DESIGNER_STORE_KEY,
     JSON.stringify({
       siteName,
-      messages: html ? [{ role: "ai", content: html }] : [],
+      messages: html ? [{ role: "ai", content: html, ...(made ? { made } : {}) }] : [],
       members: [],
       projectId: genProjectId(),
     })

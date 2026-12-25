@@ -12,6 +12,8 @@ import NamePrompt from "@/components/NamePrompt";
 import TwoStepGate from "@/components/TwoStepGate";
 import { applyThemeClass, readUserTheme, writeUserTheme } from "@/lib/theme";
 import { restoreChats } from "@/lib/chatStash";
+import { rememberPlan, lastPlan } from "@/lib/planMemory";
+import { useAuth } from "@/lib/AuthContext";
 
 import CodeArt from "@/components/chat/CodeArt";
 
@@ -115,6 +117,13 @@ export function AppShellProvider({ children }) {
   const isBanned = currentUser?.banned === true || (credits.blocked === true && !isBlocked && !isUnverified);
   // Single source of truth for the effective plan (handles admin, secret, team membership and Pro expiry).
   const effPlan = credits.plan;
+  // The plan to show: until the server has answered, the one this account had last time, or "" (then the screens
+  // leave it out). Never for deciding what's allowed: that's effPlan.
+  const { user: signedInAs } = useAuth();
+  const planShown = credits.planKnown ? credits.plan : lastPlan(currentUser?.id || signedInAs?.id);
+  useEffect(() => {
+    if (credits.planKnown) rememberPlan(currentUser?.id, credits.plan);
+  }, [credits.planKnown, credits.plan, currentUser?.id]);
   const avatarInitial = (currentUser?.full_name || currentUser?.email || "U").trim().charAt(0).toUpperCase();
 
   const goHome = useCallback(() => { navigate("/chat"); setSidebarOpen(false); }, [navigate]);
@@ -174,7 +183,7 @@ export function AppShellProvider({ children }) {
 
   const value = {
     currentUser, conv, credits, lightMode, toggleLight,
-    isAdmin, isBanned, isBlocked, isUnverified, blockedUntil, effPlan, avatarInitial,
+    isAdmin, isBanned, isBlocked, isUnverified, blockedUntil, effPlan, planShown, avatarInitial,
     sidebarOpen, setSidebarOpen, codeAllowed, setUpgradeOpen,
     navigate, openHelp, goHome, goCode, goDesigner, goGames, goGameDesigner, goPlans, goMonitor, goPromos, newChat, goBilling, openProfile, closeProfile, goBack,
   };
@@ -208,7 +217,7 @@ export function AppShellProvider({ children }) {
         </div>
       )}
       <HelpChat open={helpOpen} onClose={() => setHelpOpen(false)} />
-      <PlansDialog open={plansOpen} onClose={() => setPlansOpen(false)} plan={credits.plan} onEnterprise={() => navigate("/enterprise")} />
+      <PlansDialog open={plansOpen} onClose={() => setPlansOpen(false)} plan={planShown} onEnterprise={() => navigate("/enterprise")} />
       <WelcomeTour user={currentUser} shell={value} blocked={!termsOk || !nameOk || isBanned || isBlocked || isUnverified || /^\/chat\/(shop|plans)/.test(location.pathname)} />
     </AppShellContext.Provider>
   );

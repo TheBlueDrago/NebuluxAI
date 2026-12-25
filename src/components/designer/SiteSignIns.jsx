@@ -32,9 +32,15 @@ export default function SiteSignIns({ site }) {
       setBusy("");
     }
   };
-  useEffect(() => {
-    call({ action: "users" }, "load").then((d) => setUsers(d?.users || []));
+  // null until they're loaded: an empty list means nobody signed in, never that loading failed.
+  const load = () => {
+    call({ action: "users" }, "load").then((d) => d && setUsers(d.users || []));
     call({ action: "config" }, "cfg").then((d) => d && (setCfg(d), setId(d.clientId || "")));
+  };
+  useEffect(() => {
+    setUsers(null);
+    setCfg(null);
+    load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [site]);
 
@@ -72,7 +78,11 @@ export default function SiteSignIns({ site }) {
         <h2 className="text-[19px] font-semibold text-white">Sign in</h2>
         <p className="text-[13px] text-slate-400 mt-0.5">People who signed in to your published site with Google. To add a sign-in button, ask the AI: "add Google sign-in".</p>
       </div>
-      {err && <p className="text-[13px] text-amber-300">{err}</p>}
+      {err && (
+        <p role="alert" className="text-[13px] text-amber-300">
+          {err} {(!users || !cfg) && <button onClick={load} className="underline text-slate-200">Try again</button>}
+        </p>
+      )}
 
       <div className="rounded-xl border border-slate-700/60 bg-slate-900/70">
         <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800">
@@ -80,7 +90,7 @@ export default function SiteSignIns({ site }) {
           <button onClick={csv} disabled={!users?.length} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 px-3 py-1.5 text-[13px] text-slate-200 hover:bg-slate-800 disabled:opacity-40"><Download className="w-4 h-4" /> Download</button>
         </div>
         {!users ? (
-          <div className="p-6 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-slate-400" /></div>
+          err ? <p className="p-4 text-[13px] text-slate-400">The list couldn't be loaded.</p> : <div className="p-6 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-slate-400" /></div>
         ) : users.length === 0 ? (
           <p className="p-4 text-[13px] text-slate-400">No one has signed in yet.</p>
         ) : (
@@ -102,7 +112,7 @@ export default function SiteSignIns({ site }) {
       <div className="rounded-xl border border-slate-700/60 bg-slate-900/70 p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[14px] font-semibold text-white flex items-center gap-2"><KeyRound className="w-4 h-4" /> Your own Google sign-in screen {!cfg?.canOwn && <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-300 bg-amber-500/10 rounded-full px-2 py-0.5"><Lock className="w-3 h-3" /> Pro</span>}</p>
+            <p className="text-[14px] font-semibold text-white flex items-center gap-2"><KeyRound className="w-4 h-4" /> Your own Google sign-in screen {cfg && !cfg.canOwn && <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-300 bg-amber-500/10 rounded-full px-2 py-0.5"><Lock className="w-3 h-3" /> Pro</span>}</p>
             <p className="text-[12.5px] text-slate-400 mt-0.5">{cfg?.own ? "On: visitors see your app's name and logo on Google's screen." : "Off: visitors see \"Nebulux AI\" on Google's screen."}</p>
           </div>
           {cfg?.own && <button onClick={clearOwn} className="rounded-lg border border-slate-600 px-3 py-1.5 text-[13px] text-slate-200 hover:bg-slate-800">Turn off</button>}
@@ -123,7 +133,7 @@ export default function SiteSignIns({ site }) {
           <input aria-label="Google client ID" value={id} onChange={(e) => setId(e.target.value)} placeholder="123456-abc.apps.googleusercontent.com" className={field} />
           <input aria-label="Google client secret" value={secret} onChange={(e) => setSecret(e.target.value)} type="password" placeholder={cfg?.own ? "Client secret (saved; paste a new one to change it)" : "Client secret"} className={field} />
           <div className="flex justify-end">
-            <button onClick={saveOwn} disabled={busy === "save" || (cfg?.canOwn && (!id || !secret))} className="rounded-lg bg-indigo-600 hover:bg-indigo-700 px-4 py-1.5 text-[13px] font-medium text-white disabled:opacity-40">{busy === "save" ? "Saving…" : cfg?.canOwn ? "Save" : "Upgrade to use this"}</button>
+            <button onClick={saveOwn} disabled={!cfg || busy === "save" || (cfg.canOwn && (!id || !secret))} className="rounded-lg bg-indigo-600 hover:bg-indigo-700 px-4 py-1.5 text-[13px] font-medium text-white disabled:opacity-40">{busy === "save" ? "Saving…" : !cfg || cfg.canOwn ? "Save" : "Upgrade to use this"}</button>
           </div>
         </div>
         <p className="text-[11.5px] text-slate-500 mt-2">The secret stays on Nebulux's servers and is never shown again.</p>

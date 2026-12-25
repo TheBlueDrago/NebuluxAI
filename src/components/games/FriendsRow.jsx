@@ -2,18 +2,22 @@ import React, { useEffect, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { AvatarFigure } from "@/components/games/SocialPanel";
+import { arcade } from "@/lib/arcade";
 
 // The top of the Games home page (like other game platforms): your friends' avatars, who's online
 // and what they're playing. Tap a friend in a game to join them; the + opens Friends to add more.
 export default function FriendsRow({ onAdd, onPlay }) {
-  const [friends, setFriends] = useState(null);
+  const [friends, setFriends] = useState(arcade.friends);
   useEffect(() => {
     let alive = true;
     const load = () =>
       base44.functions
         .invoke("social", { action: "friends" })
-        .then((r) => alive && setFriends(r?.data?.friends || []))
-        .catch(() => alive && setFriends([]));
+        .then((r) => {
+          arcade.friends = r?.data?.friends || [];
+          if (alive) setFriends(arcade.friends);
+        })
+        .catch(() => alive && setFriends((f) => f || []));
     load();
     const t = setInterval(load, 60000);
     return () => {

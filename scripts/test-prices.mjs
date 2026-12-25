@@ -107,6 +107,24 @@ assert(Object.entries(PACK_PRICES).every(([tier, sizes]) => rows[SLUG[tier]] ===
   assert(checked >= 8 && wrong.length === 0, `every written Pro/Team price matches checkout (${checked} checked)${wrong.length ? ": " + wrong.join(" | ") : ""}`);
 }
 
+// What checkout really charges today (cloudflare-lib/planPrices.js) is that same price, and no page names a plan we
+// don't sell or a monthly price that isn't one of ours (a tester saw "Pro $20" and "Max $100", which are another
+// company's plans: owner 2026-12-25).
+{
+  const { MONTHLY } = await load("cloudflare-lib/planPrices.js");
+  assert(MONTHLY.pro === PRICE.pro && MONTHLY.team === PRICE.team && Object.keys(MONTHLY).length === 2, `Stripe checkout charges the prices the pages show (Pro $${MONTHLY.pro}, Team $${MONTHLY.team})`);
+  assert(PUBLIC_PLANS.map((p) => p.name).join() === "Free,Pro,Team,Enterprise", "the pricing page and the plans window list the same four plans");
+  const { readdirSync, statSync } = await import("node:fs");
+  const walk = (rel) => readdirSync(new URL("../" + rel, import.meta.url)).flatMap((f) => (statSync(new URL("../" + rel + f, import.meta.url)).isDirectory() ? walk(rel + f + "/") : /\.(jsx?|html)$/.test(f) ? [rel + f] : []));
+  const files = ["src/", "cloudflare-lib/", "functions/"].flatMap(walk).filter((f) => !/siteTemplates|games?\//i.test(f));
+  const max = files.filter((f) => /\bMax (plan|\$|for \$)|name: "Max"|"Max plan"|max: "Max/.test(read(f)));
+  assert(max.length === 0, "nowhere names a Max plan " + max.join(", "));
+  // 10: the old Secret plan; 30, 25: Enterprise seats; 5.99, 14.99: Orbit. (Notes in the code and the guides' made-up examples don't count.)
+  const ours = new Set([MONTHLY.pro, MONTHLY.team, 10, 30, 25, 5.99, 14.99]);
+  const odd = files.filter((f) => !f.endsWith("guides.js")).flatMap((f) => [...read(f).replace(/^\s*\/\/.*$/gm, "").matchAll(/\$(\d+(?:\.\d+)?) ?(?:\/ ?|a |per )(?:month|mo)\b/g)].filter((m) => !ours.has(Number(m[1]))).map((m) => f + " " + m[0]));
+  assert(odd.length === 0, "every monthly price anywhere is one of ours " + odd.join(", "));
+}
+
 // Yearly billing: a small discount, the same everywhere it's written.
 {
   const { PUBLIC_PLANS: PP, YEARLY_OFF } = await load("src/lib/publicPlans.js");
