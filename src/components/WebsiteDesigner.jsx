@@ -31,13 +31,15 @@ import { streamChat } from "@/lib/aiStream";
 import LiveReply from "@/components/chat/LiveReply";
 import EffortPicker from "@/components/chat/EffortPicker";
 import VoiceInput from "@/components/chat/VoiceInput";
-import { EXPLAIN_NOTE, splitBuildReply, editReplyNote, introBeforeCode, looksCut, CONTINUE_NOTE, joinContinuation } from "@/lib/buildReply";
+import { EXPLAIN_NOTE, splitBuildReply, introBeforeCode, looksCut, CONTINUE_NOTE, joinContinuation } from "@/lib/buildReply";
 import { syncSiteProducts } from "@/lib/siteProducts";
 import SaveStatus from "@/components/designer/SaveStatus";
 import ShareLink from "@/components/designer/ShareLink";
 import { isPlaceholderName, withTitle } from "@/lib/siteNaming";
 import QrDialog, { QrButton } from "@/components/designer/QrDialog";
-import { EDIT_NOTE, hasEditBlocks, applyEdits } from "@/lib/htmlEdits";
+import { editNote } from "@/lib/htmlEdits";
+import { smallEdit } from "@/lib/exactEdit";
+import { finishEdit, wantsRebuild } from "@/lib/designerEdit";
 import { DESIGNER_STORE_KEY } from "@/lib/designerStore";
 import { saveBuilds, loadBuilds } from "@/lib/buildHistory";
 import { loadImages, onImagesChange, addImageFile, expandImages, packImages } from "@/lib/siteImages";
@@ -497,8 +499,17 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
 
   const runPrompt = async (text, ai) => {
     const prior = messagesRef.current;
+    const lastHtml = prior.filter(isHtmlMsg).pop()?.content || "";
+    const steer = q.steerBlock();
     pushMsg({ role: "user", content: text + (files.length ? ` (attached: ${files.map((f) => f.name).join(", ")})` : "") });
     setInput("");
+    // "Change the title to Hello Moon": only those words change, straight away and without the AI, so nothing else
+    // on the page can (lib/exactEdit.js; owner 2026-12-25).
+    const quick = !files.length && !steer && smallEdit(lastHtml, text);
+    if (quick) {
+      pushMsg({ role: "ai", content: quick.html, note: quick.note });
+      return;
+    }
     setLoading(true);
     setLive("");
     const myId = ++reqIdRef.current;
@@ -524,19 +535,19 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
     // Normal Nebulux AI always builds; the code AIs can also just answer a question.
     const intent = resolveIntent(text, "build"); // a question never changes the page
     try {
-      const lastHtml = prior.filter(isHtmlMsg).pop()?.content || "";
       // Only the last few requests are sent: a long history on top of a big page makes the
       // model take longer than the 120s request window and the generation fails.
       const userTurns = prior.filter((m) => m.role === "user").map((m) => m.content).slice(-6);
       const discuss = !intent.build;
-      const editMode = !discuss && !!lastHtml;
+      // A site that's already there is changed piece by piece, unless a new one is what they asked for.
+      const editMode = !discuss && !!lastHtml && !wantsRebuild(text);
       const prompt =
         `${SYSTEM}\n\n` +
         (discuss ? `${DISCUSS_NOTE}\n\n` : `${EXPLAIN_NOTE}\n\n`) +
-        (editMode ? `${EDIT_NOTE}\n\n` : "") +
+        (editMode ? `${editNote("website")}\n\n` : "") +
         (lastHtml ? `Current website HTML:\n${lastHtml}\n\n` : "") +
         `Recent requests:\n${userTurns.length ? userTurns.map((u, i) => `${i + 1}. ${u}`).join("\n") : "(none)"}\n\n` +
-        q.steerBlock() +
+        steer +
         `Latest request: ${text}${fileNote}\n\n` +
         (discuss
           ? "Reply in plain text only — do not output HTML."
@@ -597,12 +608,26 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
         pushMsg({ role: "ai", text: true, content });
         return;
       }
-      if (editMode && hasEditBlocks(content)) {
-        const { html, failed } = applyEdits(lastHtml, content);
-        const note = editReplyNote(content);
-        if (html !== lastHtml) pushMsg({ role: "ai", content: html, note });
-        else if (note) pushMsg({ role: "ai", text: true, content: note });
-        if (failed.length) pushMsg({ role: "ai", text: true, content: `${failed.length} of the changes couldn't be placed in the page — ask again for just that part.` });
+      if (editMode) {
+        // Put the changes in and check them before they're shown; the AI is asked once more about any that don't fit.
+        const r = await finishEdit({
+          before: lastHtml, reply: content, text, what: "website",
+          ask: async (more, page) => {
+            const next = await streamChat(
+              { prompt: `${SYSTEM}\n\n${editNote("website")}\n\nCurrent website HTML:\n${page}\n\nLatest request: ${text}${fileNote}\n\n${more}`, question: "continue", model, effort: eff },
+              null,
+              { signal: abort.signal, activity: { key: "website", where: "website", question: text } }
+            ).catch((e) => ({ failed: e }));
+            if (reqIdRef.current !== myId) return null;
+            if (next.failed) return "";
+            spendFor[ai]?.(next.credits);
+            return next.cut ? "" : next.content ?? "";
+          },
+        });
+        if (!r) return;
+        if (r.html) pushMsg({ role: "ai", content: r.html, note: r.note });
+        else if (r.note) pushMsg({ role: "ai", text: true, content: r.note });
+        if (r.left) pushMsg({ role: "ai", text: true, content: `${r.left === 1 ? "One of the changes" : `${r.left} of the changes`} couldn't be placed in the page. Ask again for just that part, and say the words that are on it now.` });
         return;
       }
       const { html, note } = splitBuildReply(content);

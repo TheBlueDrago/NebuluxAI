@@ -132,6 +132,8 @@ assert(chunksSent < 20 && stoppedCost >= 1 && stoppedCost < fullCost / 4, `press
   const [st, bd] = await call({ prompt: "x".repeat(800001), model: "automatic" });
   assert(st === 413 && /too long/.test(bd.error), "a message over 800,000 characters is refused");
   cache.clear();
+  // (the slow stream above has written all its chunks: an empty reply counts as "busy" and is tried again for a while)
+  globalThis.fetch = realFetch2;
   const statuses = [];
   for (let i = 0; i < 16; i++) statuses.push((await call({ prompt: "hi", model: "automatic" }))[0]);
   assert(statuses.slice(0, 15).every((x) => x !== 429) && statuses[15] === 429, "the 16th reply started within a minute is refused: " + statuses.join(","));

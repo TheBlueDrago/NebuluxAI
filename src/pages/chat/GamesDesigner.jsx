@@ -35,6 +35,9 @@ import LiveReply from "@/components/chat/LiveReply";
 import EffortPicker from "@/components/chat/EffortPicker";
 import VoiceInput from "@/components/chat/VoiceInput";
 import { EXPLAIN_NOTE, splitBuildReply, introBeforeCode, looksCut, CONTINUE_NOTE, joinContinuation } from "@/lib/buildReply";
+import { editNote } from "@/lib/htmlEdits";
+import { smallEdit } from "@/lib/exactEdit";
+import { finishEdit, wantsRebuild } from "@/lib/designerEdit";
 import { GAME_DESIGNER_STORE_KEY } from "@/lib/gameDesignerStore";
 import { notifyGamesChanged } from "@/lib/gameEvents";
 import { hasProFeatures, hasSpace } from "@/lib/plans";
@@ -77,7 +80,7 @@ SAVE PROGRESS: keep the player's progress in localStorage under one key named af
 PLAYER NAME: when the game shows the player's name (scoreboards, multiplayer tags, "Player 1"), use window.nebulux && window.nebulux.username, their Nebulux AI username, which is "Anonymous" when they aren't signed in. Fall back to "Anonymous" if it's missing. Never ask players to type a name.
 NO BLACK SCREENS: the start screen must be visible the moment the page loads. Keep the requestAnimationFrame loop running from the start (it draws the start screen too), so a resize that clears the canvas is redrawn on the next frame. Build the start screen and buttons as HTML elements over the canvas where possible. Start the game with a click, tap or any key (never only on a key press, since phones have no keyboard). Never wait for images, fonts or sounds to load before drawing, and create audio only after the first tap. Size the canvas from window.innerWidth/innerHeight with a fallback (e.g. innerWidth||800) so it never has 0 size. Wrap risky code (saved data, audio) in try/catch so one error can't stop the whole game.
 Put the complete HTML document inside ONE \`\`\`html code block, with your explanation outside it (see EXPLAIN YOUR WORK).
-When the user asks for changes, output the FULL updated HTML document every time, not just the diff, and keep the phone controls working.`;
+When the user asks for changes to an existing game, follow the EDIT MODE instructions if given; otherwise output the FULL updated HTML document. Always keep the phone controls working.`;
 
 function extractHtml(text) {
   if (!text) return "";
@@ -385,8 +388,17 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
 
   const runPrompt = async (text, ai) => {
     const prior = messagesRef.current;
+    const lastHtml = prior.filter(isHtmlMsg).pop()?.content || "";
+    const steer = q.steerBlock();
     pushMsg({ role: "user", content: text + (files.length ? ` (attached: ${files.map((f) => f.name).join(", ")})` : "") });
     setInput("");
+    // "Change the title to Hello Moon": only those words change, straight away and without the AI, so nothing else
+    // in the game can (lib/exactEdit.js; owner 2026-12-25).
+    const quick = !files.length && !steer && smallEdit(lastHtml, text, { what: "game" });
+    if (quick) {
+      pushMsg({ role: "ai", content: quick.html, note: quick.note });
+      return;
+    }
     setLoading(true);
     setLive("");
     const myId = ++reqIdRef.current;
@@ -412,19 +424,24 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
     // Normal Nebulux AI always builds; the code AIs can also just answer a question.
     const intent = resolveIntent(text, "build"); // a question never changes the page
     try {
-      const lastHtml = prior.filter(isHtmlMsg).pop()?.content || "";
       const userTurns = prior.filter((m) => m.role === "user").map((m) => m.content).slice(-6);
       const discuss = !intent.build;
+      // A game that's already there is changed piece by piece, so everything else in it stays as it was (it used to
+      // be written again from the start for every change), unless a new one is what they asked for.
+      const editMode = !discuss && !!lastHtml && !wantsRebuild(text);
       const prompt =
         `${SYSTEM}\n\n` +
         (discuss ? `${DISCUSS_NOTE}\n\n` : `${EXPLAIN_NOTE}\n\n`) +
+        (editMode ? `${editNote("game")}\n\n` : "") +
         (lastHtml ? `Current game HTML:\n${lastHtml}\n\n` : "") +
         `Requests so far:\n${userTurns.length ? userTurns.map((u, i) => `${i + 1}. ${u}`).join("\n") : "(none)"}\n\n` +
-        q.steerBlock() +
+        steer +
         `Latest request: ${text}${fileNote}\n\n` +
         (discuss
           ? "Reply in plain text only — do not output HTML."
-          : "Output your short intro, then the complete updated HTML game document in one ```html code block, then the \"What I did:\" summary.");
+          : editMode
+            ? "Output your short intro, then the edit blocks, then the \"What I did:\" summary."
+            : "Output your short intro, then the complete updated HTML game document in one ```html code block, then the \"What I did:\" summary.");
       const model = MODELS[ai] || "automatic";
       const eff = effortFor(effort, text, { build: !discuss });
       // Streamed so the explanation (and build progress) shows while the AI writes.
@@ -444,7 +461,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
       // The AI ran out of room before the game was finished: ask it to carry on from where it
       // stopped (up to 3 times), so a half-written game (broken code, a black screen) isn't shown.
       let more = res.more;
-      for (let k = 0; !discuss && !cut && k < 3 && (more || looksCut(content)); k++) {
+      for (let k = 0; !discuss && !editMode && !cut && k < 3 && (more || looksCut(content)); k++) {
         const sofar = content;
         const next = await streamChat(
           { prompt: prompt + "\n\n" + CONTINUE_NOTE + sofar.slice(-4000), question: "continue", model, effort: eff },
@@ -461,7 +478,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
         cutBy = next.cutBy || cutBy;
       }
       setLive("");
-      if (!discuss && !cut && looksCut(content)) {
+      if (!discuss && !editMode && !cut && looksCut(content)) {
         pushMsg({
           role: "ai",
           text: true,
@@ -477,6 +494,28 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
       }
       if (discuss) {
         pushMsg({ role: "ai", text: true, content });
+        return;
+      }
+      if (editMode) {
+        // Put the changes in and check them before they're shown; the AI is asked once more about any that don't fit.
+        const r = await finishEdit({
+          before: lastHtml, reply: content, text, what: "game",
+          ask: async (more, page) => {
+            const next = await streamChat(
+              { prompt: `${SYSTEM}\n\n${editNote("game")}\n\nCurrent game HTML:\n${page}\n\nLatest request: ${text}${fileNote}\n\n${more}`, question: "continue", model, effort: eff },
+              null,
+              { signal: abort.signal, activity: { key: "game", where: "game", question: text } }
+            ).catch((e) => ({ failed: e }));
+            if (reqIdRef.current !== myId) return null;
+            if (next.failed) return "";
+            spendFor[ai]?.(next.credits);
+            return next.cut ? "" : next.content ?? "";
+          },
+        });
+        if (!r) return;
+        if (r.html) pushMsg({ role: "ai", content: r.html, note: r.note });
+        else if (r.note) pushMsg({ role: "ai", text: true, content: r.note });
+        if (r.left) pushMsg({ role: "ai", text: true, content: `${r.left === 1 ? "One of the changes" : `${r.left} of the changes`} couldn't be placed in the game. Ask again for just that part.` });
         return;
       }
       const { html, note } = splitBuildReply(content);

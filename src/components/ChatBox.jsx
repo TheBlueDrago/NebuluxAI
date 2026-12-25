@@ -35,7 +35,7 @@ import useBuildMode, { resolveIntent } from "@/hooks/useBuildMode";
 
 // No modes: answer normally, and write code only when the person asks for something to be made.
 const ANSWER_OR_CODE =
-  "There are no modes: never say you're in a mode or that you can't write code. Answer normally in plain conversational text. " +
+  "There are no modes: never say you're in a mode or that you can't write code. Answer normally in plain conversational text, every part of the message in the order it was asked. " +
   "Only when the person asks you to make, build, write, fix or change something, give the FULL working code in fenced code blocks (no placeholders), with a short note on how to use it.";
 import { cutNote } from "@/lib/creditCost";
 import { TIER_OF_AI } from "@/lib/creditRefresh";

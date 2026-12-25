@@ -1,6 +1,7 @@
 // The website and game designers ask the AI to explain what it's doing: a short
 // intro, then the code, then a "What I did" summary. These helpers split that reply
 // into the code (which drives the preview) and the explanation (shown in chat).
+import { withoutEditBlocks } from "./htmlEdits.js";
 
 export const EXPLAIN_NOTE = `EXPLAIN YOUR WORK: before the code, write one or two short, friendly sentences saying what you're about to build or change and how (e.g. "Sure — I'll add a pricing section with three plans and a monthly/yearly toggle."). After the code, write "What I did:" followed by 2-5 short bullet points ("- ...") describing the actual changes. Keep the explanation in plain text, outside the code.`;
 
@@ -33,7 +34,7 @@ export function splitBuildReply(text) {
 
 // Edit-block reply (see htmlEdits.js): the explanation is whatever isn't an edit block.
 export function editReplyNote(text) {
-  return tidy(String(text || "").replace(/<<<FIND\r?\n[\s\S]*?\r?\n===\r?\n[\s\S]*?\r?\n>>>/g, "").replace(/```[a-z]*/gi, ""));
+  return tidy(withoutEditBlocks(text).replace(/```[a-z]*/gi, ""));
 }
 
 // The explanation a cut-off reply managed to get out before the code started.
