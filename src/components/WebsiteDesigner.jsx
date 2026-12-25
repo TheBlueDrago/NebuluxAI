@@ -953,7 +953,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
                     {built ? (
                       <div className="space-y-2">
                         {m.note && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.note}</p>}
-                        <span className="block text-emerald-300 font-medium">✓ Website updated</span>
+                        <span className="block text-emerald-300 font-medium">✓ {m.made === "zip" ? "Website uploaded" : ["template", "published", "showcase", "code", "draft"].includes(m.made) ? "Website opened" : "Website updated"}</span>
                         {m === lastAi && !loading && !sendExhausted && (
                           // One tap to improve the site (each is a normal message, so it's charged like one).
                           <div className="flex flex-wrap gap-1.5 pt-1">
