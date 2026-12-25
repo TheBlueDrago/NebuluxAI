@@ -409,7 +409,7 @@ export default function ApiPlatform() {
         <ul className="text-[14px] text-[var(--cl-muted)] space-y-1 list-disc pl-5">
           <li><code className="text-[var(--cl-text)]">model</code>: one of the models below (default <code>nebulux-ai</code>).</li>
           <li><code className="text-[var(--cl-text)]">messages</code>: the conversation, oldest first. Each is <code>{"{ role, content }"}</code> with role <code>system</code>, <code>user</code> or <code>assistant</code>. The last one must be from the user.</li>
-          <li><code className="text-[var(--cl-text)]">effort</code> (optional): <code>low</code>, <code>medium</code> or <code>high</code>. Higher thinks harder and costs more credits.</li>
+          <li><code className="text-[var(--cl-text)]">effort</code> (optional): <code>low</code>, <code>medium</code> or <code>high</code>. Higher thinks harder and costs more.</li>
         </ul>
         <h2 className="font-semibold mt-6 mb-2">Response</h2>
         <Code lang="json">{`{\n  "id": "nx-…",\n  "object": "chat.completion",\n  "model": "nebulux-ai",\n  "content": "Silent stars drift by…",\n  "credits_left": 4210\n}`}</Code>

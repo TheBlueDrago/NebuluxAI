@@ -73,8 +73,8 @@ const FEATURES = [
   {
     eyebrow: "Teams",
     title: "Build it together.",
-    text: "The Team plan puts up to 3 people on one plan, sharing one pool of AI credits.",
-    bullets: ["Invite by email", "Everyone builds with the same credits", PLANS_OPEN ? "$20 a month for the whole team" : "Coming soon: $20 a month for the whole team"],
+    text: "The Team plan puts up to 3 people on one plan, and everyone gets all 4 AIs.",
+    bullets: ["Invite by email", "All 4 AIs for everyone", PLANS_OPEN ? "$20 a month for the whole team" : "Coming soon: $20 a month for the whole team"],
     cta: { to: "/pricing", label: "See pricing" },
     Picture: TeamShot,
   },
@@ -126,9 +126,9 @@ const FAQ = [
   ["Is Nebulux AI free?", "Yes. The Free plan gives you 100,000 tokens every 5 hours and 1,000,000 a week, shared by every AI, plus 3 websites and unlimited games." + (PLANS_OPEN ? " The paid plans are here too: Pro is $15 a month and Team is $20 a month, or 20% off if you pay yearly." : " Enjoy a free week of Pro membership until we get our plans set up: every new account gets one, with no credit card needed. Payments are turned off for now, so Pro and Team can't be bought yet and nothing can be charged.")],
   ["Do I need to know how to code?", "No. You describe what you want in your own words. If you do know code, you can edit it by hand, and on every plan, Free included, you can download it as a ZIP or push it to GitHub."],
   ["Does it work on my phone?", "Yes. Everything works on phones, tablets and computers, and you can install it like an app from your profile."],
-  ["What are credits?", "Credits are what the AI uses up when it works for you. Bigger jobs use more. Your plan gives you a fresh allowance every month."],
+  ["How do the limits work?", "Every AI shares one limit: 100,000 tokens every 5 hours and 1,000,000 a week. Your messages and the AI's answers count, so bigger jobs use more, and so do the stronger AIs. When it runs out, it fills up again by itself."],
   ["Is it safe for kids?", "Every site and game is checked before it's published: adult content, scams, fake login forms and harmful code are blocked. Anyone can report a page, and makers' emails are never shown.", ["/safety#parents", "For parents and teachers"]],
-  ["Is paying safe?", "Yes. You pay on our payment provider's secure checkout page, so we never see or store your card number, and prices are set on our server. Plans are monthly. See Trust & safety for more.", ["/safety", "Trust & safety"]],
+  ["Is paying safe?", PLANS_OPEN ? "Yes. You pay on our payment provider's secure checkout page, so we never see or store your card number, and prices are set on our server. See Trust & safety for more." : "Payments are turned off for now, so nothing can be bought and nothing can be charged. When they open, you'll pay on our payment provider's secure checkout page, so we'll never see or store your card number.", ["/safety", "Trust & safety"]],
   ["Can I take my site down?", "Yes. You can unpublish or delete your websites and games at any time from your profile."],
 ];
 

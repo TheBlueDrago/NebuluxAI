@@ -79,6 +79,22 @@ const BASE_SHIM = `<script>(function(){
 
 export const PREVIEW_SANDBOX = "allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-pointer-lock";
 
+// With { place: { y, show } } (the website designer): after a change the preview stays where it was scrolled to, instead
+// of jumping to the top as if the whole site had changed, and the parts that changed get an outline for a moment
+// (editScope.js changedMarks). A changed part on another page of the site is opened first. Where it's scrolled to is
+// told to the app as { type: "nebulux-place", y }.
+const placeJs = ({ y, show }) =>
+  `(function(){var y=${Math.max(0, Math.round(Number(y) || 0))},show=${JSON.stringify(show || []).replace(/</g, "\\u003c")},t=0;` +
+  `addEventListener("scroll",function(){if(t)return;t=setTimeout(function(){t=0;try{parent.postMessage({type:"nebulux-place",y:Math.round(scrollY)},"*")}catch(_){}},150)},{passive:true});` +
+  `function go(){if(y>0&&scrollY===0)scrollTo({top:y,behavior:"instant"})}` +
+  `function big(e){var r=e.getBoundingClientRect();return r.width>1&&r.height>1}` +
+  `function mark(again){var all=[].slice.call(document.querySelectorAll("[data-nx-changed]"));show.forEach(function(s){try{all=all.concat([].slice.call(document.querySelectorAll(s)))}catch(_){}});` +
+  `if(!all.length)return;var els=all.filter(big).slice(0,8);` +
+  `if(!els.length){if(again)return;for(var s=all[0].closest("[id]");s;s=s.parentElement&&s.parentElement.closest("[id]")){var l=document.querySelector('a[href="#'+s.id+'"]')||document.querySelector("[onclick*=\\"'"+s.id+"'\\"]");if(l&&big(l)){l.click();setTimeout(function(){mark(true)},400);return}}return}` +
+  `if(!els.some(function(e){var r=e.getBoundingClientRect(),tall=r.height>innerHeight-160;return tall?r.bottom>120&&r.top<innerHeight-120:r.top>=90&&r.bottom<=innerHeight}))els[0].scrollIntoView({behavior:"instant",block:"center"});` +
+  `els.forEach(function(e){try{e.animate([{outline:"3px solid rgba(139,92,246,0)",outlineOffset:"7px"},{outline:"3px solid rgba(139,92,246,.95)",outlineOffset:"3px",offset:.2},{outline:"3px solid rgba(139,92,246,.95)",outlineOffset:"3px",offset:.75},{outline:"3px solid rgba(139,92,246,0)",outlineOffset:"7px"}],{duration:2200})}catch(_){}})}` +
+  `addEventListener("DOMContentLoaded",go);addEventListener("load",function(){go();setTimeout(mark,150)})})();`;
+
 // Inserts the shim as early as possible (right after <head>, else after the
 // doctype) without putting anything before <!DOCTYPE>, which would trigger quirks mode.
 // With { save }: the page's localStorage starts as that object and changes are posted to the app
@@ -98,7 +114,8 @@ export function withPreviewShim(html, opts) {
         `stardust:function(){return ask({type:"nebulux-stardust"},10000,{})},spend:function(w,p){return ask({type:"nebulux-spend",what:String(w).slice(0,60),price:Number(p)},120000,{})}})})();`
       : "";
   const saveJs = opts && opts.save ? `window.__nxSave=${JSON.stringify(opts.save).replace(/</g, "\\u003c")};` : "";
-  const SHIM = who || saveJs ? `<script>${who}${saveJs}<\/script>` + BASE_SHIM : BASE_SHIM;
+  const place = opts && opts.place ? placeJs(opts.place) : "";
+  const SHIM = who || saveJs || place ? `<script>${who}${saveJs}${place}<\/script>` + BASE_SHIM : BASE_SHIM;
   const head = html.match(/<head[^>]*>/i);
   if (head) return html.slice(0, head.index + head[0].length) + SHIM + html.slice(head.index + head[0].length);
   const doctype = html.match(/^\s*<!doctype[^>]*>/i);

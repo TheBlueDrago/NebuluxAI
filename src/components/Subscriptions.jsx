@@ -36,7 +36,7 @@ function FreeCard({ onFree }) {
       </ul>
       <div className="mt-4 pt-4 border-t border-slate-700/40">
         <p className="text-xs text-slate-400 leading-relaxed">
-          Each AI reply uses credits: 1 for every 10,000 characters it writes (a normal answer is 1), times the effort level you pick. Longer builds and higher effort use more.
+          Your messages and the AI's answers count toward the limit. Longer builds, higher effort and the stronger AIs use more of it.
         </p>
       </div>
       <button
@@ -93,7 +93,7 @@ function Plan2Card({ onPro, yearly, busy, pct }) {
       </ul>
       <div className="mt-4 pt-4 border-t border-slate-700/40">
         <p className="text-xs text-slate-400 leading-relaxed">
-          Each AI reply uses credits: 1 for every 10,000 characters it writes (a normal answer is 1), times the effort level you pick. Longer builds and higher effort use more.
+          Your messages and the AI's answers count toward the limit. Longer builds, higher effort and the stronger AIs use more of it.
         </p>
       </div>
       <button

@@ -38,9 +38,10 @@ import ShareLink from "@/components/designer/ShareLink";
 import { isPlaceholderName, withTitle, siteAddress, typingAddress } from "@/lib/siteNaming";
 import { versionLabel } from "@/lib/siteVersions";
 import QrDialog, { QrButton } from "@/components/designer/QrDialog";
-import { editNote } from "@/lib/htmlEdits";
+import { editPrompt, wantsUndo, versionBefore } from "@/lib/editPrompt";
 import { smallEdit } from "@/lib/exactEdit";
-import { finishEdit, wantsRebuild } from "@/lib/designerEdit";
+import { finishEdit, wantsRebuild, keptShare } from "@/lib/designerEdit";
+import { changedMarks } from "@/lib/editScope";
 import { DESIGNER_STORE_KEY } from "@/lib/designerStore";
 import { saveBuilds, loadBuilds, trimForStorage } from "@/lib/buildHistory";
 import { loadImages, onImagesChange, addImageFile, expandImages, packImages } from "@/lib/siteImages";
@@ -261,6 +262,24 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lastAi, imagesVersion]
   );
+  // When the site changes, the preview stays where it was scrolled to and outlines what changed for a moment
+  // (lib/previewShim.js place; owner 2026-12-25). It's compared with the version that was on the screen, so opening a
+  // saved site outlines nothing, and another site starts at the top.
+  const placeRef = useRef(0);
+  const shownRef = useRef("");
+  const rawHtml = lastAi ? extractHtml(lastAi.content) : "";
+  const previewDoc = useMemo(() => {
+    if (!previewHtml) return "";
+    const was = shownRef.current, changed = !!was && was !== rawHtml;
+    const marks = changed ? changedMarks(was, rawHtml) : null;
+    const y = changed && !marks && keptShare(was, rawHtml) < 0.5 ? 0 : placeRef.current;
+    return withPreviewShim(marks ? expandImages(marks.html) : previewHtml, { place: { y, show: marks?.show } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewHtml, reloadKey]);
+  useEffect(() => {
+    shownRef.current = rawHtml;
+    if (!rawHtml) placeRef.current = 0;
+  }, [rawHtml]);
   // Checked only while the publish window is open (it parses the whole page).
   const pageSecret = useMemo(() => (showPublish ? privateInfoOnPage(previewHtml) : ""), [showPublish, previewHtml]);
 
@@ -291,7 +310,9 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
   useEffect(() => {
     let t;
     const onMsg = (e) => {
-      if (e.source !== previewRef.current?.contentWindow || !/^(nebulux|blackhole)-checkout$/.test(e.data?.type || "")) return;
+      if (e.source !== previewRef.current?.contentWindow) return;
+      if (e.data?.type === "nebulux-place") placeRef.current = Number(e.data.y) || 0;
+      if (!/^(nebulux|blackhole)-checkout$/.test(e.data?.type || "")) return;
       setPreviewNotice("Buy buttons open secure checkout on your published website.");
       clearTimeout(t);
       t = setTimeout(() => setPreviewNotice(""), 4000);
@@ -492,6 +513,12 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
       pushMsg({ role: "ai", content: quick.html, note: quick.note });
       return;
     }
+    // "Undo that": the version from before comes back, exactly as it was (the AI can't see the old one).
+    if (lastHtml && !files.length && !steer && wantsUndo(text)) {
+      const old = versionBefore(prior.filter(isHtmlMsg).map((m) => m.content));
+      pushMsg(old ? { role: "ai", content: old, made: "restore", note: "Done. I put back the version from before your last change." } : { role: "ai", text: true, content: "This is the first version of your website, so there's nothing to undo." });
+      return;
+    }
     setLoading(true);
     setLive("");
     const myId = ++reqIdRef.current;
@@ -523,19 +550,16 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
       const discuss = !intent.build;
       // A site that's already there is changed piece by piece, unless a new one is what they asked for.
       const editMode = !discuss && !!lastHtml && !wantsRebuild(text);
-      const prompt =
+      const prompt = editMode ? editPrompt({ what: "website", html: lastHtml, text: text + fileNote, earlier: userTurns, steer }) :
         `${SYSTEM}\n\n` +
         (discuss ? `${DISCUSS_NOTE}\n\n` : `${EXPLAIN_NOTE}\n\n`) +
-        (editMode ? `${editNote("website")}\n\n` : "") +
         (lastHtml ? `Current website HTML:\n${lastHtml}\n\n` : "") +
         `Recent requests:\n${userTurns.length ? userTurns.map((u, i) => `${i + 1}. ${u}`).join("\n") : "(none)"}\n\n` +
         steer +
         `Latest request: ${text}${fileNote}\n\n` +
         (discuss
           ? "Reply in plain text only — do not output HTML."
-          : editMode
-            ? "Output your short intro, then the edit blocks, then the \"What I did:\" summary."
-            : "Output your short intro, then the complete updated HTML document in one ```html code block, then the \"What I did:\" summary.");
+          : "Output your short intro, then the complete updated HTML document in one ```html code block, then the \"What I did:\" summary.");
       const model = MODELS[ai] || "automatic";
       const eff = effortFor(effort, text, { build: !discuss });
       // Streamed so the explanation (and build progress) shows while the AI writes.
@@ -596,10 +620,18 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
           before: lastHtml, reply: content, text, what: "website",
           ask: async (more, page) => {
             const next = await streamChat(
-              { prompt: `${SYSTEM}\n\n${editNote("website")}\n\nCurrent website HTML:\n${page}\n\nLatest request: ${text}${fileNote}\n\n${more}`, question: "continue", model, effort: eff },
+              { prompt: editPrompt({ what: "website", html: page, text: text + fileNote, earlier: userTurns, more }), question: "continue", model, effort: eff },
               null,
               { signal: abort.signal, activity: { key: "website", where: "website", question: text } }
             ).catch((e) => ({ failed: e }));
+            if (reqIdRef.current !== myId) return null;
+            if (next.failed) return "";
+            spendFor[ai]?.(next.credits);
+            return next.cut ? "" : next.content ?? "";
+          },
+          // Which of its changes weren't asked for? (only the changes are sent, not the page)
+          review: async (question) => {
+            const next = await streamChat({ prompt: question, question: "check", model, effort: "low" }, null, { signal: abort.signal, activity: { key: "website", where: "website", question: text } }).catch((e) => ({ failed: e }));
             if (reqIdRef.current !== myId) return null;
             if (next.failed) return "";
             spendFor[ai]?.(next.credits);
@@ -1150,7 +1182,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
               <iframe
                 key={reloadKey}
                 ref={previewRef}
-                srcDoc={withPreviewShim(previewHtml)}
+                srcDoc={previewDoc}
                 title="Website preview"
                 sandbox={PREVIEW_SANDBOX}
                 className="w-full h-full bg-white"

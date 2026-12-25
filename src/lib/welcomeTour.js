@@ -1,10 +1,11 @@
 // Who gets the welcome tour (components/WelcomeTour.jsx): accounts made in the last few days,
-// once per account on this device, so people who already know the app aren't interrupted.
+// once per account (closing it is kept with the account, so it doesn't come back on another device), so people who
+// already know the app aren't interrupted.
 export const NEW_FOR_DAYS = 3;
 const seenKey = (id) => `bh-welcome-tour:${id}`;
 
 export function shouldOfferTour(user, now = Date.now(), storage = globalThis.localStorage) {
-  if (!user || !user.id) return false;
+  if (!user || !user.id || user.tourSeen) return false;
   const raw = String(user.created_date || "");
   const made = Date.parse(/Z|[+-]\d\d:?\d\d$/.test(raw) ? raw : raw + "Z");
   if (!(now - made < NEW_FOR_DAYS * 86400000)) return false;

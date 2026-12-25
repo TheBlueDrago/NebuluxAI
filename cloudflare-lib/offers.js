@@ -40,6 +40,9 @@ export function offerFor(user, now = Date.now()) {
     discountBilling: DISCOUNT_BILLING,
     packDiscountPct: 0,
     trialActive: trial && now < trialEnds,
+    // The notes above the chat they closed with the X (components/chat/PlanNotice.jsx). Kept with the account, so a
+    // closed one never comes back, on any device (owner 2026-12-25).
+    closedNotes: Array.isArray(user.closedNotes) ? user.closedNotes.filter((n) => typeof n === "string").slice(0, 10) : [],
     // Only once payments are set up: from the end of the free week for 48 hours.
     discountActive: DISCOUNT_ON && trial && now >= trialEnds && now < discountEnds,
   };

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Compass, Gamepad2, Globe, MessageCircle, Menu, UserRound, X } from "lucide-react";
 import BlackholeIcon from "@/components/BlackholeIcon";
 import { shouldOfferTour, markTourSeen } from "@/lib/welcomeTour";
+import { base44 } from "@/api/base44Client";
 
 // A new account's first visit: offer a short guided tour, or let them explore on their own
 // (who gets it: lib/welcomeTour.js). Each step can jump straight to the page.
@@ -38,8 +39,8 @@ const STEPS = [
   },
   {
     icon: UserRound,
-    title: "Your credits and account",
-    text: "Each AI reply uses credits, and you get a fresh allowance every month. Your name at the bottom of the sidebar opens your plan, usage, settings and help.",
+    title: "Your limits and account",
+    text: "Every AI shares one usage limit. It fills up again every 5 hours, and there's a weekly limit too. Your name at the bottom of the sidebar opens your plan, usage, settings and help.",
     cta: "Open settings",
     go: "profile",
   },
@@ -65,6 +66,7 @@ export default function WelcomeTour({ user, shell, blocked }) {
 
   function finish() {
     markTourSeen(user.id);
+    base44.auth.updateMe({ tourSeen: true }).catch(() => {}); // (offline: this device still remembers it)
     setOpen(false);
   }
 

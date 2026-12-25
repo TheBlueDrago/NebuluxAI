@@ -35,7 +35,7 @@ import LiveReply from "@/components/chat/LiveReply";
 import EffortPicker from "@/components/chat/EffortPicker";
 import VoiceInput from "@/components/chat/VoiceInput";
 import { EXPLAIN_NOTE, splitBuildReply, introBeforeCode, looksCut, CONTINUE_NOTE, joinContinuation } from "@/lib/buildReply";
-import { editNote } from "@/lib/htmlEdits";
+import { editPrompt, wantsUndo, versionBefore } from "@/lib/editPrompt";
 import { smallEdit } from "@/lib/exactEdit";
 import { finishEdit, wantsRebuild } from "@/lib/designerEdit";
 import { GAME_DESIGNER_STORE_KEY } from "@/lib/gameDesignerStore";
@@ -399,6 +399,12 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
       pushMsg({ role: "ai", content: quick.html, note: quick.note });
       return;
     }
+    // "Undo that": the version from before comes back, exactly as it was (the AI can't see the old one).
+    if (lastHtml && !files.length && !steer && wantsUndo(text)) {
+      const old = versionBefore(prior.filter(isHtmlMsg).map((m) => m.content));
+      pushMsg(old ? { role: "ai", content: old, made: "restore", note: "Done. I put back the version from before your last change." } : { role: "ai", text: true, content: "This is the first version of your game, so there's nothing to undo." });
+      return;
+    }
     setLoading(true);
     setLive("");
     const myId = ++reqIdRef.current;
@@ -429,19 +435,16 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
       // A game that's already there is changed piece by piece, so everything else in it stays as it was (it used to
       // be written again from the start for every change), unless a new one is what they asked for.
       const editMode = !discuss && !!lastHtml && !wantsRebuild(text);
-      const prompt =
+      const prompt = editMode ? editPrompt({ what: "game", html: lastHtml, text: text + fileNote, earlier: userTurns, steer }) :
         `${SYSTEM}\n\n` +
         (discuss ? `${DISCUSS_NOTE}\n\n` : `${EXPLAIN_NOTE}\n\n`) +
-        (editMode ? `${editNote("game")}\n\n` : "") +
         (lastHtml ? `Current game HTML:\n${lastHtml}\n\n` : "") +
         `Requests so far:\n${userTurns.length ? userTurns.map((u, i) => `${i + 1}. ${u}`).join("\n") : "(none)"}\n\n` +
         steer +
         `Latest request: ${text}${fileNote}\n\n` +
         (discuss
           ? "Reply in plain text only — do not output HTML."
-          : editMode
-            ? "Output your short intro, then the edit blocks, then the \"What I did:\" summary."
-            : "Output your short intro, then the complete updated HTML game document in one ```html code block, then the \"What I did:\" summary.");
+          : "Output your short intro, then the complete updated HTML game document in one ```html code block, then the \"What I did:\" summary.");
       const model = MODELS[ai] || "automatic";
       const eff = effortFor(effort, text, { build: !discuss });
       // Streamed so the explanation (and build progress) shows while the AI writes.
@@ -502,10 +505,18 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
           before: lastHtml, reply: content, text, what: "game",
           ask: async (more, page) => {
             const next = await streamChat(
-              { prompt: `${SYSTEM}\n\n${editNote("game")}\n\nCurrent game HTML:\n${page}\n\nLatest request: ${text}${fileNote}\n\n${more}`, question: "continue", model, effort: eff },
+              { prompt: editPrompt({ what: "game", html: page, text: text + fileNote, earlier: userTurns, more }), question: "continue", model, effort: eff },
               null,
               { signal: abort.signal, activity: { key: "game", where: "game", question: text } }
             ).catch((e) => ({ failed: e }));
+            if (reqIdRef.current !== myId) return null;
+            if (next.failed) return "";
+            spendFor[ai]?.(next.credits);
+            return next.cut ? "" : next.content ?? "";
+          },
+          // Which of its changes weren't asked for? (only the changes are sent, not the game)
+          review: async (question) => {
+            const next = await streamChat({ prompt: question, question: "check", model, effort: "low" }, null, { signal: abort.signal, activity: { key: "game", where: "game", question: text } }).catch((e) => ({ failed: e }));
             if (reqIdRef.current !== myId) return null;
             if (next.failed) return "";
             spendFor[ai]?.(next.credits);

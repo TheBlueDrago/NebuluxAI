@@ -285,6 +285,6 @@ assert(brokenScript("<script>let a = ;</script>") && !brokenScript(`<script type
 // ---- both designers use it ----
 for (const [f, what] of [["components/WebsiteDesigner.jsx", "website"], ["pages/chat/GamesDesigner.jsx", "game"]]) {
   const src = readFileSync(new URL("../src/" + f, import.meta.url), "utf8");
-  assert(/smallEdit\(/.test(src) && /finishEdit\(\{/.test(src) && src.includes(`editNote("${what}")`) && /wantsRebuild\(text\)/.test(src), `${f.split("/").pop()} makes small edits this way`);
+  assert(/smallEdit\(/.test(src) && /finishEdit\(\{/.test(src) && src.includes(`editPrompt({ what: "${what}"`) && /wantsRebuild\(text\)/.test(src), `${f.split("/").pop()} makes small edits this way`);
   assert(!/output the FULL updated HTML document every time/.test(src), `${f.split("/").pop()} doesn't ask for the whole ${what} on every change`);
 }

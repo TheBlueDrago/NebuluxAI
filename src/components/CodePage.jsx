@@ -790,7 +790,7 @@ export default function CodePage({ userInitial }) {
                           </button>
                         )}
                         {i === messages.length - 1 && !loading && !exhausted && (
-                          <button type="button" onClick={retryLast} title="Try again (uses credits)" aria-label="Try again" className="p-1 rounded-md text-[var(--cl-faint)] hover:text-[var(--cl-text)]">
+                          <button type="button" onClick={retryLast} title="Try again (counts toward your limit)" aria-label="Try again" className="p-1 rounded-md text-[var(--cl-faint)] hover:text-[var(--cl-text)]">
                             <RotateCcw className="w-3.5 h-3.5" />
                           </button>
                         )}

@@ -628,7 +628,7 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
                         <button
                           type="button"
                           onClick={retryLast}
-                          title="Try again (uses credits)"
+                          title="Try again (counts toward your limit)"
                           aria-label="Try again"
                           className="p-1 rounded-md text-slate-500 hover:text-slate-200"
                         >
