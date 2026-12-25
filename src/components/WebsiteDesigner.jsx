@@ -44,7 +44,8 @@ import { finishEdit, wantsRebuild } from "@/lib/designerEdit";
 import { DESIGNER_STORE_KEY } from "@/lib/designerStore";
 import { saveBuilds, loadBuilds, trimForStorage } from "@/lib/buildHistory";
 import { loadImages, onImagesChange, addImageFile, expandImages, packImages } from "@/lib/siteImages";
-import { hasProFeatures, hasSpace } from "@/lib/plans";
+import { hasProFeatures } from "@/lib/plans";
+import { useDesignerAi } from "@/hooks/useDesignerAi";
 import { useAppShell } from "@/components/AppShellContext";
 import useEscape from "@/hooks/useEscape";
 import useDialogFocus from "@/hooks/useDialogFocus";
@@ -229,8 +230,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
   const domainAllowed = true; // every plan, Free included (owner, 2026-09-27)
   const [domainInput, setDomainInput] = useState("");
   const [domainOpen, setDomainOpen] = useState({ key: 0, host: "" });
-  const fableAllowed = hasSpace(plan);
-  const [selectedAi, setSelectedAi] = useState(fableAllowed ? "fable" : opusAllowed ? "opus5" : "ai");
+  const [selectedAi, setSelectedAi] = useDesignerAi(plan);
   const [files, setFiles] = useState([]);
   const [focused, setFocused] = useState(false);
   const buildMode = useBuildMode(selectedAi);

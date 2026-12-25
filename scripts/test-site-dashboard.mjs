@@ -77,6 +77,11 @@ assert(/disabled=\{!inviteEmail\.trim\(\)\}/.test(wd) && /setInviteErr\(""\); \}
 const sv = read("src/components/designer/SiteVariables.jsx");
 assert(/<fieldset disabled=\{vars === null\}/.test(sv) && /if \(saved\) setForm/.test(sv), "Variables: nothing to type into before it has loaded, and what was typed stays when saving fails");
 
+// The designers' AI follows the plan when it arrives (a refresh used to leave Pro on the basic AI)
+const { bestAi } = await import("../src/lib/plans.js");
+assert(bestAi("free") === "ai" && bestAi("pro") === "opus5" && ["team", "enterprise", "secret"].every((p) => bestAi(p) === "fable") && bestAi(undefined) === "ai", "designers start with Nebulux AI on Free, Space on Pro, Nebula on Team and up");
+assert(/picked \|\| bestAi\(plan\)/.test(read("src/hooks/useDesignerAi.js")) && [wd, read("src/pages/chat/GamesDesigner.jsx")].every((t) => /useDesignerAi\(plan\)/.test(t) && !/useState\(fableAllowed/.test(t)), "and follow the plan until someone picks an AI");
+
 // The plan shown before the server answers
 const box = new Map();
 const storage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v) };

@@ -188,6 +188,9 @@
 .light .games-home .bg-\[\#191b1d\] { background-color: #ffffff; }
 .light .games-home .border-black\/40 { border-color: rgb(15 23 42 / 0.1); }
 
+/* In the light theme "white" text is dark. On strongly colored buttons it stays white, or it can't be read. */
+.light .text-white:is(.bg-indigo-500, .bg-indigo-600, .bg-indigo-700, .bg-violet-600, .bg-purple-600, .bg-fuchsia-600, .bg-fuchsia-600\/80, .bg-blue-600, .bg-red-600, .bg-red-600\/80, .bg-red-600\/90, .bg-red-700, .bg-rose-600, .from-indigo-500, .from-indigo-600, .from-violet-600, .from-purple-600, .from-fuchsia-600) { color: #fff; }
+
 /* Scrollbars match the theme everywhere: the page itself, the menus, lists, text boxes and Settings (owner
    2026-12-25; browsers draw them white unless they're told the page is dark). index.html says the same in its
    head, so they're right before this file has loaded. */

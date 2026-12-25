@@ -7,3 +7,5 @@ const TEAM_UP = ["team", "secret", "enterprise", "admin"];
 export const hasProFeatures = (plan) => PRO_UP.includes(plan);
 // Nebula (the premium creative model) in the designers.
 export const hasSpace = (plan) => TEAM_UP.includes(plan);
+// The AI the designers start with (src/hooks/useDesignerAi.js): Nebula, Space or Nebulux AI.
+export const bestAi = (plan) => (hasSpace(plan) ? "fable" : hasProFeatures(plan) ? "opus5" : "ai");
