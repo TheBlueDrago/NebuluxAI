@@ -35,7 +35,7 @@ canvas{display:block}
 #chat{position:fixed;right:12px;top:12px;width:300px;max-width:45vw;z-index:7;font-size:13px;color:#fff;display:none}
 #chatlog{max-height:150px;overflow-y:auto;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 8px;line-height:1.45;text-shadow:0 1px 0 #000}
 #chatin{display:none;width:100%;margin-top:4px;padding:7px 9px;border-radius:8px;border:0;font-size:14px;outline:none}
-#shop .box,#upg .box,#queue .box,#results .box{max-width:760px;margin:6vh auto;background:linear-gradient(#2a1d5c,#170f38);border:3px solid #6f5bd6;border-radius:18px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.ov .box{max-width:760px;margin:6vh auto;background:linear-gradient(#2a1d5c,#170f38);border:3px solid #6f5bd6;border-radius:18px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 .tab{padding:8px 14px;border-radius:10px;background:#3b2c7a;cursor:pointer;font-weight:800}
 .tab.on{background:#ffcf33;color:#3a2300}
@@ -54,6 +54,17 @@ canvas{display:block}
 #joy{position:absolute;left:24px;bottom:110px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.35);pointer-events:auto}
 #joyk{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.5)}
 .tb{position:absolute;width:70px;height:70px;border-radius:50%;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.5);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#feed div{width:fit-content;margin:0 0 3px auto;background:rgba(0,0,0,.35);padding:1px 9px;border-radius:8px}
+*{scrollbar-width:thin;scrollbar-color:#ffffff66 transparent}
+/* phones and iPads: in the lobby only the joystick (the buttons there are for matches), and nothing on top of each other */
+body.lobby #touch .tb{display:none}
+body.lobby #joy{bottom:200px}
+/* boxes with nothing in them stay out of sight, and an empty chat says what it is */
+#teams:empty,#res:empty,#timer:empty,#hint:empty,body.lobby #teams,body.lobby #res,body.lobby #timer{display:none}
+#chatlog:empty::before{content:"Chat";opacity:.75;font-weight:800}
+@media (max-width:760px){.ov .box{margin:3vh 10px;padding:14px 12px}.ov h2{font-size:24px!important}.btn{padding:10px 16px;font-size:16px}}
+@media (max-width:520px) and (orientation:portrait){#teams{top:46px}#feed{top:46px;max-width:52vw;font-size:12px}#res{bottom:auto;top:162px;font-size:14px}#hearts{bottom:70px}#lobbytop{right:12px}#chat{top:104px;left:12px;right:12px;width:auto;max-width:none}body.lobby #joy{bottom:262px}#chatlog{max-height:92px}#big{top:33%;font-size:34px;left:8px;right:8px}#sub{top:43%;font-size:16px;left:12px;right:12px}.crow{grid-template-columns:1.2fr .5fr 1fr 1fr .5fr;gap:5px;padding:6px 7px;font-size:14px}}
+@media (max-height:520px) and (orientation:landscape){body.lobby #joy{bottom:130px;transform:scale(.8);transform-origin:left bottom}#big{top:13%;font-size:32px}#sub{top:27%;font-size:16px;padding:0 200px}#hint{top:auto;bottom:122px}#feed{top:6px;right:108px;font-size:12px}#joy{bottom:14px}#res{bottom:auto;top:134px;font-size:13px;padding:4px 10px}#chat{width:260px}#chatlog{max-height:92px}.ov .box{margin:2vh auto}}
 #lockhint{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:8;color:#fff;background:rgba(0,0,0,.55);padding:12px 22px;border-radius:12px;font-weight:800;display:none;pointer-events:none}
 </style>
 </head>
@@ -87,7 +98,7 @@ canvas{display:block}
     <button class="btn diffb" data-d="medium" style="padding:6px 12px;font-size:14px">MEDIUM</button>
     <button class="btn diffb" data-d="hard" style="padding:6px 12px;font-size:14px">HARD</button>
   </div>
-  <div style="font-size:12px;color:#fffc;text-align:center;margin-top:4px;text-shadow:0 1px 0 #0008">With real players in the match, bots always play Hard.</div>
+  <div style="font-size:12px;color:#fff;text-align:center;margin-top:4px;background:rgba(0,0,0,.45);padding:3px 11px;border-radius:9px;height:fit-content;align-self:center">With real players in the match, bots always play Hard.</div>
 </div>
 <div class="ov" id="kits"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:28px">PICK YOUR CHARACTER</h2><div style="opacity:.8;margin:4px 0 10px">Each one has a special power in every match.</div><div id="kitgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px"></div><button class="btn" id="kitclose" style="margin-top:12px;background:#455a64">✕ CLOSE</button></div></div>
 <div id="chat"><div id="chatlog"></div><input id="chatin" maxlength="80" placeholder="Say something nice… (Enter to send)"></div>
@@ -162,7 +173,7 @@ defB(1,"Grass",lam(tex("#5fae3a",["#4e9a2f","#6cc046","#56a334"],7)),-1);
 defB(2,"Dirt",lam(tex("#8a5a35",["#7a4d2b","#9a6a40","#6d4426"],11)),-1);
 defB(3,"Stone",lam(tex("#8d8d8d",["#7c7c7c","#a0a0a0","#868686"],13)),-1);
 defB(4,"Wood",lam(tex("#b5884f",["#a87b44","#c2955a"],17,k=>{k.fillStyle="#8d6634";for(let y=3;y<16;y+=4)k.fillRect(0,y,16,1);k.fillRect(7,0,1,3);k.fillRect(3,4,1,4);k.fillRect(11,8,1,4);k.fillRect(5,12,1,4)})),1.0);
-defB(5,"End stone",lam(tex("#e8e7a8",["#d9d796","#f2f1b8","#cfcc8a"],19)),1.6);
+defB(5,"Moon stone",lam(tex("#e8e7a8",["#d9d796","#f2f1b8","#cfcc8a"],19)),1.6);
 defB(6,"Bricks",lam(tex("#a7a7b4",["#9696a3","#b5b5c2"],23,k=>{k.fillStyle="#7d7d8a";for(let y=0;y<16;y+=4){k.fillRect(0,y,16,1);for(let x=(y%8?4:0);x<16;x+=8)k.fillRect(x,y,1,4)}})),-1);
 defB(7,"Obsidian",lam(tex("#2a1745",["#1b0f2e","#3a2260","#24133b"],29)),-1);
 defB(8,"Generator",lam(tex("#5b5b66",["#4b4b55","#6b6b77"],31,k=>{k.fillStyle="#ffd54a";k.fillRect(2,2,12,1);k.fillRect(2,13,12,1)})),-1);
@@ -171,7 +182,7 @@ defB(24,"Lucky block",lam(tex("#ffcc33",["#ffb300","#ffe082","#ffd54a"],83,k=>{k
 defB(14,"Emerald block",lam(tex("#2fd36b",["#20b85a","#5be88e"],41)),-1);
 TEAMS.forEach((t,i)=>{defB(10+i,t.n+" wool",lam(tex(t.w[0],t.w,43+i,k=>{k.globalAlpha=.25;k.fillStyle="#000";for(let x=0;x<16;x+=2)k.fillRect(x,(x*7)%16,1,1);k.globalAlpha=1})),.35);
  defB(20+i,t.n+" bed",[lam(tex(t.w[0],t.w,53+i)),lam(tex("#f4f4f4",["#e6e6e6"],61)),lam(tex(t.w[0],t.w,53+i))][0],.5,.56)});
-defB(15,"Ender chest",lam(tex("#173a35",["#0f2925","#1f4d46","#2a1745"],71,k=>{k.fillStyle="#0b1d1a";k.fillRect(0,5,16,1);k.fillStyle="#4fe3c0";k.fillRect(7,4,2,3)})),-1);
+defB(15,"Vault",lam(tex("#173a35",["#0f2925","#1f4d46","#2a1745"],71,k=>{k.fillStyle="#0b1d1a";k.fillRect(0,5,16,1);k.fillStyle="#4fe3c0";k.fillRect(7,4,2,3)})),-1);
 defB(16,"Team chest",lam(tex("#a87133",["#8d5c26","#b8823f"],73,k=>{k.fillStyle="#5b3a15";k.fillRect(0,0,16,1);k.fillRect(0,15,16,1);k.fillRect(0,5,16,1);k.fillStyle="#d9d9d9";k.fillRect(7,4,2,3)})),-1);
 const isBed=t=>t>=20&&t<24, isWool=t=>t>=10&&t<14;
 const boxGeo=new THREE.BoxGeometry(1,1,1).translate(.5,.5,.5);
@@ -220,7 +231,7 @@ function rayEnt(o,d,e,max){const w=mine(e)?.9:.4,hh=mine(e)?2.6:1.9;const mn=[e.
 let AC=null;function sfx(f,d,type,vol){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"square";o.frequency.value=f;g.gain.value=vol||.05;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
 // ---------- characters ----------
-const SWORDS=[{n:"Wood sword",c:0xa0723c,d:4,ic:"Wood"},{n:"Stone sword",c:0x8d8d8d,d:5,ic:"Stone"},{n:"Iron sword",c:0xe0e0e0,d:6,ic:"Iron"},{n:"Diamond sword",c:0x4fe3e0,d:7,ic:"Dia"},{n:"Storm Blade",c:0xe0245e,d:9,ic:"Rage"}];
+const SWORDS=[{n:"Wood sword",c:0xa0723c,d:4,ic:"Wood"},{n:"Stone sword",c:0x8d8d8d,d:5,ic:"Stone"},{n:"Iron sword",c:0xe0e0e0,d:6,ic:"Iron"},{n:"Diamond sword",c:0x4fe3e0,d:7,ic:"Dia"},{n:"Storm Blade",c:0xe0245e,d:9,ic:"Storm"}];
 const ARMORS=[{n:"Leather",red:.12},{n:"Chainmail",red:.3,c:0x9e9e9e},{n:"Iron",red:.45,c:0xdcdcdc},{n:"Diamond",red:.6,c:0x4fe3e0}];
 function label(text,color,scale){const c=document.createElement("canvas");c.width=256;c.height=64;const k=c.getContext("2d");k.fillStyle="rgba(0,0,0,.45)";k.fillRect(0,8,256,48);k.font="bold 34px Segoe UI, Arial";k.textAlign="center";k.fillStyle=color||"#fff";k.fillText(text,128,45,244);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(2*(scale||1),.5*(scale||1),1);s.renderOrder=9;return s}
@@ -274,11 +285,11 @@ function buildArena(){clearWorld();scene.background.setHex(0x8ccfff);scene.fog.c
   addNPC(g.shop[0]+.5,g.shop[1]+.5,"shop",i);addNPC(g.upg[0]+.5,g.upg[1]+.5,"upg",i);
   // a little roof over the spawn and some cover blocks
   for(const s of[-1,1])setBlock(g.cx+g.px*3*s,3,g.cz+g.pz*3*s,6);
-  // two chests behind the spawn: your own ender chest, and the team chest anyone can open
+  // two chests behind the spawn: your own vault, and the team chest anyone can open
   const ex=g.cx+g.px*2-g.ux*3,ez=g.cz+g.pz*2-g.uz*3,tx=g.cx-g.px*2-g.ux*3,tz=g.cz-g.pz*2-g.uz*3;
   setBlock(ex,3,ez,15);setBlock(tx,3,tz,16);
   NPCS.push({x:ex+.5,z:ez+.5,kind:"ender",team:i});NPCS.push({x:tx+.5,z:tz+.5,kind:"tchest",team:i});
-  const l1=label("ENDER CHEST","#c9a6ff",.8);l1.position.set(ex+.5,4.6,ez+.5);DEC.add(l1);const l2=label("TEAM CHEST","#ffd27a",.8);l2.position.set(tx+.5,4.6,tz+.5);DEC.add(l2)}
+  const l1=label("YOUR VAULT","#c9a6ff",.8);l1.position.set(ex+.5,4.6,ez+.5);DEC.add(l1);const l2=label("TEAM CHEST","#ffd27a",.8);l2.position.set(tx+.5,4.6,tz+.5);DEC.add(l2)}
  for(const sx of[-1,1])for(const sz of[-1,1]){const cx=sx*30,cz=sz*30;island(cx,cz,3,2,1,true);setBlock(cx,2,cz,9);addGen(cx+.5,cz+.5,"diamond",-1)}
  island(0,0,7,2,6,true);for(const sx of[-1,1]){setBlock(sx*3,2,0,14);addGen(sx*3+.5,.5,"emerald",-1)}
  for(const[x,z]of[[4,4],[-4,-4],[4,-4],[-4,4]])for(let y=5;y<=7;y++)setBlock(x,y,z,6)}
@@ -319,43 +330,44 @@ function addNPC(x,z,kind,team){const m=makeChar(0x000000,null,kind==="shop"?0x2e
 
 // ---------- shop ----------
 const SHOP={
- Blocks:[["wool","","Wool x16",{iron:4},e=>{e.blocks.wool+=16}],["wood","","Wood x16",{gold:4},e=>{e.blocks.wood+=16}],["end","","End stone x12",{iron:24},e=>{e.blocks.end+=12}]],
+ Blocks:[["wool","","Wool x16",{iron:4},e=>{e.blocks.wool+=16}],["wood","","Wood x16",{gold:4},e=>{e.blocks.wood+=16}],["end","","Moon stone x12",{iron:24},e=>{e.blocks.end+=12}]],
  Weapons:[["s1","","Stone sword",{iron:10},e=>{e.sword=Math.max(e.sword,1)},e=>e.sword>=1],["s2","","Iron sword",{gold:7},e=>{e.sword=Math.max(e.sword,2)},e=>e.sword>=2],["s3","","Diamond sword",{emerald:4},e=>{e.sword=Math.max(e.sword,3)},e=>e.sword>=3],["s4","","Storm Blade",{emerald:5,diamond:5,iron:50,gold:10},e=>{e.sword=4},e=>e.sword>=4]],
  Tools:[["x1","","Stone axe",{iron:10},e=>{e.axe=Math.max(e.axe,1)},e=>e.axe>=1],["x2","","Iron axe",{gold:5},e=>{e.axe=Math.max(e.axe,2)},e=>e.axe>=2],["x3","","Diamond axe (one-taps beds)",{emerald:3},e=>{e.axe=3},e=>e.axe>=3]],
  Armor:[["a1","","Chainmail armor",{iron:24},e=>{e.armor=Math.max(e.armor,1)},e=>e.armor>=1],["a2","","Iron armor",{gold:12},e=>{e.armor=Math.max(e.armor,2)},e=>e.armor>=2],["a3","","Diamond armor",{emerald:6},e=>{e.armor=3},e=>e.armor>=3]],
  Ranged:[["bow","","Bow",{gold:12},e=>{e.bow=true},e=>e.bow],["arrows","➶","Arrows x8",{gold:2},e=>{e.arrows+=8}]],
  Utility:[["fireball","","Fireball",{iron:40},e=>{e.fireball++}]]};
 const RES_IC={iron:"iron",gold:"gold",diamond:"diamonds",emerald:"emeralds"};
-const costTxt=c=>Object.entries(c).map(([k,v])=>`${v} ${RES_IC[k]}`).join(" ");
+const amount=(k,v)=>v+" "+(v===1?k:RES_IC[k]);
+const costTxt=c=>Object.entries(c).map(([k,v])=>amount(k,v)).join(" ");
 const afford=(e,c)=>Object.entries(c).every(([k,v])=>e.res[k]>=v);
 function pay(e,c){for(const[k,v]of Object.entries(c))e.res[k]-=v}
 let shopTab="Blocks";
 const priceOf=(id,c)=>BIG()&&id==="fireball"?{iron:300,gold:40,emerald:2}:c;
-function drawShop(){$("shopres").innerHTML=Object.entries(P.res).map(([k,v])=>`${v} ${RES_IC[k]}`).join(" &nbsp; ");
+function drawShop(){$("shopres").innerHTML=Object.entries(P.res).map(([k,v])=>amount(k,v)).join(" &nbsp; ");
  $("shoptabs").innerHTML=Object.keys(SHOP).map(t=>`<div class="tab ${t===shopTab?"on":""}" data-tab="${t}">${t}</div>`).join("");
  $("shopitems").innerHTML=SHOP[shopTab].map(([id,ic,nm,c0,_,owned],i)=>{const c=priceOf(id,c0);const has=owned&&owned(P);const ok=!has&&afford(P,c);return`<div class="item ${ok?"":"no"}" data-buy="${i}"><div class="nm">${nm}</div><div class="co">${has?"Owned":costTxt(c)}</div></div>`}).join("")}
 function buy(i){const it=SHOP[shopTab][i];if(!it||!P.alive)return;const[id,,nm,c0,give,owned]=it;const c=priceOf(id,c0);if(owned&&owned(P)){return}if(!afford(P,c)){sfx(160,.15);return}pay(P,c);give(P);setArmorLook(P);sfx(880,.08);msg("Bought "+nm,1);hud();drawShop()}
-const UPGS=[["sharp","","Sharpness","+1 damage for your whole team",[4]],["prot","","Protection","Your team takes 6% less damage per level",[2,4,8]],["forge","","Forge","Your generator makes iron and gold faster",[2,4]],["haste","","Haste","Your team breaks blocks faster",[2]],["heal","","Heal pool","Heal faster at your base",[1]]];
-function drawUpg(){$("upgres").innerHTML=Object.entries(P.res).map(([k,v])=>`${v} ${RES_IC[k]}`).join(" &nbsp; ");const T=TEAM_ST[P.team];
- $("upgitems").innerHTML=UPGS.map(([id,ic,nm,ds,costs],i)=>{const lv=T[id],max=lv>=costs.length,c=max?0:costs[lv];return`<div class="item ${!max&&P.res.diamond>=c?"":"no"}" data-upg="${i}"><div class="nm">${nm} ${costs.length>1?(lv+"/"+costs.length):""}</div><div class="co">${ds}</div><div class="co" style="margin-top:4px">${max?"Maxed":c+" diamonds"}</div></div>`}).join("")}
+const UPGS=[["sharp","","Sharper swords","+1 damage for your whole team",[4]],["prot","","Tougher armor","Your team takes 6% less damage per level",[2,4,8]],["forge","","Forge","Your generator makes iron and gold faster",[2,4]],["haste","","Quick hands","Your team breaks blocks faster",[2]],["heal","","Healing base","Heal faster at your base",[1]]];
+function drawUpg(){$("upgres").innerHTML=Object.entries(P.res).map(([k,v])=>amount(k,v)).join(" &nbsp; ");const T=TEAM_ST[P.team];
+ $("upgitems").innerHTML=UPGS.map(([id,ic,nm,ds,costs],i)=>{const lv=T[id],max=lv>=costs.length,c=max?0:costs[lv];return`<div class="item ${!max&&P.res.diamond>=c?"":"no"}" data-upg="${i}"><div class="nm">${nm} ${costs.length>1?(lv+"/"+costs.length):""}</div><div class="co">${ds}</div><div class="co" style="margin-top:4px">${max?"Maxed":c+(c===1?" diamond":" diamonds")}</div></div>`}).join("")}
 function buyUpg(i){const[id,,nm,,costs]=UPGS[i];const T=TEAM_ST[P.team];const lv=T[id];if(lv>=costs.length||P.res.diamond<costs[lv]){sfx(160,.15);return}P.res.diamond-=costs[lv];T[id]=lv+1;send({k:"upg",team:P.team,u:id,lv:lv+1});sfx(990,.1);msg(`Team upgrade: ${nm}${costs.length>1?" "+(lv+1):""}`,1.2);drawUpg();hud()}
 function openPanel(id){if(!P||!P.alive)return;unlock();$(id).style.display="block";id==="shop"?drawShop():drawUpg()}
-function closePanels(){$("shop").style.display="none";$("upg").style.display="none";$("chest").style.display="none"}
+function closePanels(){for(const id of["shop","upg","chest","kits","party"])$(id).style.display="none"}
 const panelOpen=()=>["shop","upg","chest"].some(id=>$(id).style.display==="block");
 $("shop").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){shopTab=t.dataset.tab;drawShop();return}const b=e.target.closest("[data-buy]");if(b)buy(+b.dataset.buy)});
 $("upg").addEventListener("click",e=>{const b=e.target.closest("[data-upg]");if(b)buyUpg(+b.dataset.upg)});
 $("shopclose").onclick=$("upgclose").onclick=()=>{closePanels();lock()};
 
 // ---------- chests ----------
-// Ender chest: only yours (every ender chest opens the same one) and it keeps everything when you die.
+// Vault: only yours (every vault opens the same one) and it keeps everything when you die.
 // Team chest: one per island, shared with everyone (your teammates, and anyone raiding your base).
-const CH_ITEMS=[["iron","","Iron"],["gold","","Gold"],["diamond","","Diamonds"],["emerald","","Emeralds"],["wool","","Wool"],["wood","","Wood"],["end","","End stone"],["arrows","➶","Arrows"],["fireball","","Fireballs"]];
+const CH_ITEMS=[["iron","","Iron"],["gold","","Gold"],["diamond","","Diamonds"],["emerald","","Emeralds"],["wool","","Wool"],["wood","","Wood"],["end","","Moon stone"],["arrows","➶","Arrows"],["fireball","","Fireballs"]];
 let ENDER={},TCHEST=[{},{},{},{}],chestAt=null;
 function itemGet(e,k){return k in e.res?e.res[k]:k in e.blocks?e.blocks[k]:e[k]||0}
 function itemSet(e,k,v){if(k in e.res)e.res[k]=v;else if(k in e.blocks)e.blocks[k]=v;else e[k]=v}
 function chestStore(){return chestAt.kind==="ender"?ENDER:TCHEST[chestAt.team]}
 function drawChest(){const st=chestStore(),mine=chestAt.kind==="ender";
- $("chtitle").textContent=mine?"YOUR ENDER CHEST":`${TEAMS[chestAt.team].n.toUpperCase()} TEAM CHEST`;
+ $("chtitle").textContent=mine?"YOUR VAULT":`${TEAMS[chestAt.team].n.toUpperCase()} TEAM CHEST`;
  $("chsub").textContent=mine?"Only you can open this. Everything here stays safe when you die.":(chestAt.team===P.team?"Your teammates can use this too, and so can anyone who raids your base.":"Another team's chest: take what you want!");
  $("chrows").innerHTML=`<div class="crow" style="background:none;padding:0 10px;font-size:12px;opacity:.8"><span>Item</span><span>You</span><span></span><span></span><span>Chest</span></div>`+
   CH_ITEMS.map(([k,ic,nm])=>{const a=itemGet(P,k),b=st[k]||0;return`<div class="crow"><span>${nm}</span><span>${a}</span><button data-put="${k}" ${a?"":"disabled"}>Put in</button><button data-take="${k}" ${b?"":"disabled"} style="background:#43a047">Take</button><span>${b}</span></div>`}).join("")}
@@ -389,19 +401,19 @@ $("promo").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"
 
 // ---------- hotbar ----------
 function hotbar(e){const h=[["sword","sword"]];if(e.baton)h.push(["baton","baton"]);if(e.turret)h.push(["turret","turret"]);if(e.bed2)h.push(["bed2","bed2"]);if(e.axe)h.push(["axe","axe"]);if(e.blocks.wool)h.push(["wool","wool"]);if(e.blocks.wood)h.push(["wood","wood"]);if(e.blocks.end)h.push(["end","end"]);if(e.bow)h.push(["bow","bow"]);if(e.fireball)h.push(["fireball","fireball"]);return h.map(x=>x[0])}
-const ICON={baton:"Baton",iron:"Iron",gold:"Gold",diamond:"Dia",emerald:"Emer",turret:"Turret",bed2:"Bed",axe:"Axe",sword:"Sword",wool:"Wool",wood:"Wood",end:"End",bow:"Bow",gapple:"Apple",fireball:"Fire",pearl:"Pearl"};
+const ICON={baton:"Baton",iron:"Iron",gold:"Gold",diamond:"Dia",emerald:"Emer",turret:"Turret",bed2:"Bed",axe:"Axe",sword:"Sword",wool:"Wool",wood:"Wood",end:"Moon",bow:"Bow",gapple:"Apple",fireball:"Fire",pearl:"Blink"};
 function heldOf(e){const h=hotbar(e);if(e.sel>=h.length)e.sel=h.length-1;return h[Math.max(0,e.sel)]}
 function countOf(e,k){if(k in e.res)return e.res[k];if(k==="turret")return e.turret;return k==="wool"||k==="wood"||k==="end"?e.blocks[k]:k==="bow"?e.arrows:k==="sword"?0:e[k]}
 
 // ---------- HUD ----------
 let msgT=0,feedL=[];
 function msg(t,s,sub){$("big").textContent=t;$("big").style.opacity=1;$("sub").textContent=sub||"";$("sub").style.opacity=sub?1:0;msgT=s||2}
-function feed(t){feedL.unshift(t);feedL=feedL.slice(0,5);$("feed").innerHTML=feedL.join("<br>")}
+function feed(t){feedL.unshift(t);feedL=feedL.slice(0,5);$("feed").innerHTML=feedL.map(x=>`<div>${x}</div>`).join("")}
 function hud(){if(!P)return;const h=hotbar(P);
  $("hotbar").innerHTML=h.map((k,i)=>`<div class="slot ${i===P.sel?"on":""}" data-sl="${i}"><span class="sl">${k==="sword"?SWORDS[P.sword].ic:ICON[k]}</span>${countOf(P,k)?`<b>${countOf(P,k)}</b>`:""}</div>`).join("");
  const hp=Math.max(0,Math.ceil(P.hp*20/maxHp(P)));$("hearts").innerHTML=`<span class="hpb"><i style="width:${hp*5}%"></i></span> ${Math.ceil(P.hp)}/${maxHp(P)}`+(P.absorb>0?` <span class="hpab">+${Math.ceil(P.absorb)}</span>`:"");
  $("armorTxt").textContent=`${ARMORS[P.armor].n} armor · ${SWORDS[P.sword].n}`;
- $("res").innerHTML=Object.entries(P.res).map(([k,v])=>`${v} ${RES_IC[k]}`).join("<br>");
+ $("res").innerHTML=Object.entries(P.res).map(([k,v])=>amount(k,v)).join("<br>");
  $("teams").innerHTML=TEAMS.map((t,i)=>{const al=ENTS.filter(e=>e.team===i&&!e.out).length;return`<span style="color:${t.css}">■ ${t.n}</span> ${hasBed(i)?"bed":al?"no bed":"out"} ${al}${i===P.team?" ← YOU":""}`}).join("<br>")}
 $("hotbar").addEventListener("click",e=>{const s=e.target.closest("[data-sl]");if(s&&P){P.sel=+s.dataset.sl;hud()}});
 
@@ -443,7 +455,7 @@ addEventListener("keydown",e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.t
  if(e.code.startsWith("Digit")&&P&&MODE==="match"){const n=+e.code.slice(5)-1;if(n<hotbar(P).length){P.sel=n;hud()}}});
 addEventListener("keyup",e=>{keys[e.code]=false});
 // touch: joystick + look + buttons
-if(TOUCH){$("touch").style.display="block";const jb=$("joy"),jk=$("joyk");let jid=null,lid=null,lx=0,ly=0;
+if(TOUCH){for(const b of document.querySelectorAll(".close"))b.textContent=b.textContent.replace(" (E)","");$("touch").style.display="block";const jb=$("joy"),jk=$("joyk");let jid=null,lid=null,lx=0,ly=0;
  jb.addEventListener("touchstart",e=>{jid=e.changedTouches[0].identifier;e.preventDefault()},{passive:false});
  addEventListener("touchmove",e=>{for(const t of e.changedTouches){if(t.identifier===jid){const r=jb.getBoundingClientRect();let x=(t.clientX-r.left-65)/50,y=(t.clientY-r.top-65)/50;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy={x,y};jk.style.left=40+x*40+"px";jk.style.top=40+y*40+"px"}
   else if(t.identifier===lid&&P){P.yaw-=(t.clientX-lx)*.006;P.pitch=Math.max(-1.55,Math.min(1.55,P.pitch-(t.clientY-ly)*.006));lx=t.clientX;ly=t.clientY}}},{passive:false});
@@ -459,6 +471,7 @@ function chatLine(name,text,sys){const d=document.createElement("div");d.innerHT
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function openChat(){chatOpen=true;unlock();$("chatin").style.display="block";$("chatin").focus()}
 function closeChat(){chatOpen=false;$("chatin").style.display="none";$("chatin").value="";$("chatin").blur();lock()}
+if(TOUCH){$("chatlog").addEventListener("click",()=>{if(MODE==="lobby"&&!chatOpen)openChat()});$("chatin").addEventListener("blur",()=>{if(chatOpen)closeChat()})}
 $("chatin").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){const t=$("chatin").value.trim();if(t&&LWS&&LWS.readyState===1)LWS.send(JSON.stringify({t:"chat",text:t}));closeChat();e.preventDefault()}else if(e.key==="Escape")closeChat()});
 
 // ---------- networking ----------
@@ -469,7 +482,7 @@ const isHost=()=>!NET||NET.host===NET.me;
 function connectLobby(){if(LWS&&LWS.readyState<2)return;try{LWS=new WebSocket(WS_URL)}catch(e){return}
  LWS.onopen=()=>LWS.send(JSON.stringify({t:"join",name:NAME,fig:0,q:"lobby"}));
  LWS.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
-  if(m.t==="lobby"){LWS.me=m.you;for(const p of m.players||[])lobbyAdd(p);TOP=m.top||[];drawBoards();if(NAME!=="Anonymous")LWS.send(JSON.stringify({t:"score",trophies:SAVE.wins}));chatLine("","Welcome to Bed Defenders! Press T to chat.",true);return}
+  if(m.t==="lobby"){LWS.me=m.you;for(const p of m.players||[])lobbyAdd(p);TOP=m.top||[];drawBoards();if(NAME!=="Anonymous")LWS.send(JSON.stringify({t:"score",trophies:SAVE.wins}));chatLine("",TOUCH?"Welcome to Bed Defenders! Tap here to chat.":"Welcome to Bed Defenders! Press T to chat.",true);return}
   if(m.t==="ljoin"){lobbyAdd(m);return}
   if(m.t==="left"){const p=lobbyPeers.get(m.id);if(p){scene.remove(p.mesh);lobbyPeers.delete(m.id)}return}
   if(m.t==="top"){TOP=m.top||[];drawBoards();return}
@@ -527,7 +540,7 @@ function openKits(){const g=$("kitgrid");g.innerHTML="";for(const k of KITS){con
 $("kitbtn").onclick=openKits;$("kitclose").onclick=()=>{$("kits").style.display="none"};paintKitBtn();
 
 // ---------- match ----------
-function startMatch(q,players){MODE="match";ended=false;matchT=0;closeLobbyWS();closePanels();$("lobbyui").style.display="none";$("lobbytop").style.display="none";$("chat").style.display="none";$("results").style.display="none";
+function startMatch(q,players){document.body.classList.remove("lobby");MODE="match";ended=false;matchT=0;closeLobbyWS();closePanels();$("lobbyui").style.display="none";$("lobbytop").style.display="none";$("chat").style.display="none";$("results").style.display="none";
  teamSize={bw1:1,bw2:2,bw4:4,v100:1}[q]||2;SECOND=null;luckyWaves=0;for(const L of LUCKY)scene.remove(L.mesh);LUCKY.length=0;for(let i=DROPS.length-1;i>=0;i--)killDrop(i);RAID=false;waveShown=0;MATCH={q};ENDER={};TCHEST=[{},{},{},{}];chestAt=null;buildArena();for(const T of TEAM_ST)Object.assign(T,{bed:true,sharp:0,prot:0,forge:0,haste:0,heal:0});
  const people=players&&players.length?players:[{id:"me",name:NAME}];if(!players)NET=null;
  // Bots use the lobby's difficulty when you're the only real player; anyone else in the match makes them Hard.
@@ -561,7 +574,7 @@ function die(e,byId){if(!e.alive)return;e.alive=false;e.hp=0;if(e.mesh)e.mesh.vi
  send({k:"die",id:e.id,by:killer?killer.id:null,final,loot});if(e.local){unlock();closePanels();msg(final?"ELIMINATED":"YOU DIED",3,final?`Your bed is gone. Killed by ${kn}.`:(promoOn(e)?`Killed by ${kn}. Back in!`:`Killed by ${kn}. Respawning in 5 seconds…`));hud()}checkEnd()}
 function announceDeath(e,killer,final){const c=t=>`<span style="color:${TEAMS[t.team].css}">${esc(t.name)}</span>`;feed(killer?`${c(killer)} beat ${c(e)}${final?" <b>FINAL KILL!</b>":""}`:`${c(e)} fell into the void${final?" <b>FINAL</b>":""}`);
  if(killer&&killer.local){SAVE.kills++;if(final)SAVE.finals++;save();sfx(660,.1,"triangle",.07)}}
-function giveLoot(k,loot){if(!loot)return;if(k.local||(k.bot&&isHost())){for(const r in loot)k.res[r]+=loot[r]||0;if(k.local){const t=Object.entries(loot).filter(([,v])=>v).map(([r,v])=>`+${v} ${RES_IC[r]}`).join(" ");if(t)feed(t);hud()}}}
+function giveLoot(k,loot){if(!loot)return;if(k.local||(k.bot&&isHost())){for(const r in loot)k.res[r]+=loot[r]||0;if(k.local){const t=Object.entries(loot).filter(([,v])=>v).map(([r,v])=>"+"+amount(r,v)).join(" ");if(t)feed(t);hud()}}}
 function breakBed(team,byE){if(!TEAM_ST[team].bed)return;TEAM_ST[team].bed=false;const g=teamGeom(team);for(const[bx,bz]of g.bed)setBlock(bx,3,bz,0);
  const who=byE?byE.name:"Someone";feed(`<span style="color:${TEAMS[team].css}">${TEAMS[team].n} bed</span> destroyed by ${esc(who)}`);
  if(P&&P.team===team){msg("BED DESTROYED!",3,"You will no longer respawn!");sfx(200,.6,"sawtooth",.08)}else sfx(500,.25,"triangle",.07);
@@ -811,12 +824,12 @@ function onNet(ev){let m;try{m=JSON.parse(ev.data)}catch(e){return}
 // ---------- lobby ----------
 function enterLobby(){MODE="lobby";ended=false;NET=null;closePanels();buildLobby();for(const t of TEAM_ST)t.bed=true;
  P=newEnt("me",NAME,Math.abs(hash(NAME))%4,false);P.local=true;P.pos.set(.5,3.05,10);P.yaw=0;ENTS.push(P);
- $("lobbyui").style.display="flex";$("lobbytop").style.display="block";$("chat").style.display="block";$("lobbytop").innerHTML=`BED DEFENDERS · ${esc(NAME)}<br><span style="font-size:13px;opacity:.85">Walk into a portal or press a button to play · T to chat</span>`;
+ $("lobbyui").style.display="flex";$("lobbytop").style.display="block";$("chat").style.display="block";$("lobbytop").innerHTML=`BED DEFENDERS · ${esc(NAME)}<br><span style="font-size:13px;opacity:.85">Walk into a portal or press a button to play · ${TOUCH?"tap the chat to talk":"T to chat"}</span>`;document.body.classList.add("lobby");
  GHOST.visible=false;["hotbar","hearts","res","teams","timer","armorTxt","feed"].forEach(i=>$(i).innerHTML="");feedL=[];$("hint").style.display="none";$("breakbar").style.display="none";$("big").style.opacity=0;$("sub").style.opacity=0;VIEW.visible=false;$("lockhint").style.display=TOUCH?"none":"block";connectLobby();drawBoards()}
 
 // ---------- main loop ----------
 let last=performance.now(),netT=0,portalCd=0;
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now; // (never backwards: a late first frame dropped you through the floor)
  if(msgT>0){msgT-=dt;if(msgT<=0){$("big").style.opacity=0;$("sub").style.opacity=0}}
  if(P&&(MODE==="lobby"||MODE==="match"))stepLocal(dt);
  if(MODE==="match")stepMatch(dt);
@@ -871,7 +884,7 @@ function stepMatch(dt){matchT+=dt;
   if(isHost()){send({k:"b",bots:ENTS.filter(e=>e.bot).map(b=>[b.id,+b.pos.x.toFixed(2),+b.pos.y.toFixed(2),+b.pos.z.toFixed(2),+b.yaw.toFixed(2),Math.ceil(b.hp),b.alive?1:0,b.sword,b.swingT>.15?1:0,b.out?1:0,b.armor,b.heldKind?b.heldKind.replace(/\d+$/,""):"sword"]),g:GENS.map(g=>g.stock)})}}
  P.swingT-=dt;
  // HUD bits
- const n=nearNPC();if(n&&!panelOpen()&&P.alive){$("hint").style.display="block";const what={shop:"item shop",upg:"team upgrades",ender:"your ender chest",tchest:"team chest"}[n.kind];$("hint").textContent=TOUCH?`Tap Shop for the ${what}`:`Press E for the ${what}`}else if(P.alive)$("hint").style.display="none";
+ const n=nearNPC();if(n&&!panelOpen()&&P.alive){$("hint").style.display="block";const what={shop:"item shop",upg:"team upgrades",ender:"your vault",tchest:"team chest"}[n.kind];$("hint").textContent=TOUCH?`Tap Shop for the ${what}`:`Press E for the ${what}`}else if(P.alive)$("hint").style.display="none";
  if(BIG()){$("raidbtn").style.display=!RAID&&P.alive&&!panelOpen()?"block":"none";if(!RAID&&Math.random()<dt*3&&!nearNPC())$("hint").style.display="block",$("hint").textContent="Get ready: build, buy and place turrets. Press R or the button when you want the bots to attack.";
   if(RAID){const w=Math.min(7,Math.floor((matchT-RAID_T)/25)+1);if(w>waveShown){waveShown=w;if(w>1)msg(`WAVE ${w}`,2,"More bots are coming!");feed(`Wave ${w} of 7 is attacking`)}}
 }

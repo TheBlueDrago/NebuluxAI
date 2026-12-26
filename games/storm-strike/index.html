@@ -26,11 +26,11 @@ body:not(.home) #wallet{display:none}
 #shopClose{position:fixed;top:14px;right:16px;font:900 18px Arial;background:#ff4b4b;color:#fff;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;z-index:8}
 .card.ultra{border-color:#00e5ff;box-shadow:0 0 22px rgba(0,229,255,.6)}.card.admin{border-color:#ff0040;box-shadow:0 0 26px rgba(255,0,64,.7)}
 .pick div.ultra{box-shadow:inset 0 -4px 0 #00e5ff}.pick div.admin{box-shadow:inset 0 -4px 0 #ff0040}
-.card button{word-break:break-all}
+.card button{overflow-wrap:anywhere}@media (max-width:600px){.card button{font-size:12px;padding:8px 6px}}
 .sup.ul{background:conic-gradient(#00e5ff var(--p,0%),rgba(0,0,0,.45) 0)}.sup.ul.ready{box-shadow:0 0 24px #00e5ff}
 #nukefx{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3;transition:opacity .8s}
 .pick div.locked{opacity:.55}.pick div.legendary{box-shadow:inset 0 -4px 0 #ffa21f}.pick div.epic{box-shadow:inset 0 -4px 0 #b04dff}.pick div.rare{box-shadow:inset 0 -4px 0 #3aa0ff}
-#supers{right:220px;bottom:24px;display:flex;gap:10px}
+#supers{right:300px;bottom:24px;display:flex;gap:10px}
 .sup{width:74px;height:74px;border-radius:50%;border:4px solid rgba(255,255,255,.5);background:conic-gradient(#ffd23f var(--p,0%),rgba(0,0,0,.45) 0);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;text-align:center;line-height:1.1}
 .sup.ready{border-color:#fff;box-shadow:0 0 18px #ffd23f;animation:pulse .8s infinite alternate}
 .sup.hy{background:conic-gradient(#c04dff var(--p,0%),rgba(0,0,0,.45) 0)}.sup.hy.ready{box-shadow:0 0 22px #c04dff}
@@ -107,13 +107,46 @@ body.lobby #storm{display:none!important}
 @media (pointer:coarse){.kbd{display:none}#lobbyhud{font-size:11px;padding:5px 10px}#lobbybar button{font-size:14px;padding:12px 16px}}
 @media (pointer:coarse){#inv{max-height:calc(100vh - 444px)!important}}
 @media (pointer:coarse) and (max-height:620px){#inv{display:none!important}}
-@media (max-width:600px){#msg{font-size:25px!important;width:calc(100vw - 24px)}}
+@media (max-width:600px){#msg{font-size:25px!important;width:calc(100vw - 24px);white-space:normal}}
 /* Scrollbars in the game's own colors */
 :root{color-scheme:dark}
 *{scrollbar-width:thin;scrollbar-color:rgba(255,225,74,.55) transparent}
 .tb{position:fixed;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.5);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:4;font-size:13px}
 #stick{position:fixed;left:30px;bottom:110px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.15);border:3px solid rgba(255,255,255,.35);z-index:4}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.6)}
+/* Touch screens: every button has its own place, so nothing sits on the map, the health bars, the weapons or the ammo. */
+@media (pointer:coarse){
+ #shop h2{font-size:26px;text-align:left}
+ #bars{left:12px;bottom:12px;width:170px}#buffs{left:14px;bottom:84px}
+ #ammo{display:flex;align-items:baseline;gap:6px;white-space:nowrap;right:12px;bottom:12px}#ammo .big{font-size:26px}#ammo .small{font-size:12px}
+ .slot{font-size:9px;border-width:2px}
+}
+@media (pointer:coarse) and (min-height:501px){
+ #slots{left:12px;right:12px;bottom:86px;justify-content:center;gap:5px}.slot{width:52px;height:42px}
+ #stick{left:12px;bottom:140px}#inv{max-height:calc(100vh - 474px)!important}
+ #tFire{right:12px!important;bottom:140px!important;width:80px!important;height:80px!important}
+ #tWall{right:18px!important;bottom:230px!important;width:62px;height:62px}#tReload{right:18px!important;bottom:300px!important}
+ #tJump{right:98px!important;bottom:140px!important;width:62px;height:62px}#tRamp{right:92px!important;bottom:210px!important;width:62px;height:62px}#tSlide{right:92px!important;bottom:280px!important;width:62px;height:62px}
+ #tSwap{right:166px!important;bottom:148px!important;width:58px;height:58px}#tSuper{right:162px!important;bottom:214px!important;width:66px!important;height:66px!important}#tHyper{right:164px!important;bottom:288px!important;width:60px;height:60px}#tUltra{right:164px!important;bottom:356px!important;width:60px;height:60px}
+ #tLoot{left:18px!important;bottom:274px!important}#tHeal{left:18px!important;bottom:342px!important}
+}
+@media (pointer:coarse) and (max-width:600px){
+ #mini{top:12px;left:12px;width:96px;height:96px}#storm{left:116px;transform:none;top:12px;font-size:11px;padding:5px 9px}#top{top:10px;right:12px;font-size:14px}
+ #chatbox{width:calc(100vw - 132px)!important;right:12px!important;top:66px!important}#chatlog{max-height:96px!important}#board{top:116px!important;left:12px!important;transform:none!important;min-width:0!important;font-size:11px!important}#feed{font-size:12px;right:12px}
+}
+@media (pointer:coarse) and (max-height:500px){
+ #mini{top:8px;left:12px;width:84px;height:84px}#storm{top:8px;font-size:12px;padding:5px 12px}#top{top:6px;right:16px;font-size:14px}
+ #chatbox{left:106px;right:auto!important;top:44px!important;width:210px!important}#chatlog{max-height:62px!important}#feed{top:44px;right:176px;font-size:11px}#board{top:44px!important;padding:4px 10px!important;font-size:11px!important}
+ #stick{left:14px;bottom:92px}#tLoot{left:146px!important;bottom:86px!important;width:54px!important;height:54px!important}#tHeal{left:146px!important;bottom:148px!important;width:54px!important;height:54px!important}
+ #tJump{right:18px!important;bottom:12px!important;width:62px;height:62px}#tFire{right:14px!important;bottom:82px!important;width:76px!important;height:76px!important}#tWall{right:20px!important;bottom:166px!important;width:56px;height:56px}
+ #tSlide{right:100px!important;bottom:12px!important;width:56px;height:56px}#tSwap{right:100px!important;bottom:76px!important;width:56px;height:56px}#tRamp{right:100px!important;bottom:140px!important;width:56px;height:56px}#tReload{right:100px!important;bottom:204px!important;width:54px!important;height:54px!important}
+ #tSuper{right:164px!important;bottom:12px!important;width:64px!important;height:64px!important}#tHyper{right:166px!important;bottom:84px!important;width:56px;height:56px}#tUltra{right:236px!important;bottom:12px!important;width:56px;height:56px}
+ #slots,#ammo{left:190px;right:300px;justify-content:center}#slots{bottom:42px;flex-wrap:wrap-reverse;gap:4px}#ammo{bottom:8px}.slot{width:46px;height:38px;font-size:8px}
+ #lobbymodes{padding:12px!important}#lobbymodes .mb{padding:8px 14px;margin:4px;font-size:14px}#lobbymodes h2{font-size:24px!important}#lobbymodes div{margin-top:4px!important;margin-bottom:4px!important}#lmPlay{padding:10px 48px!important}#lobbymodes p{margin:4px auto 6px!important}
+ #results{padding-top:7vh!important}#resTitle{font-size:40px!important}#resText{margin:8px auto 14px!important}
+}
+/* A shorter end screen on narrow phones */
+@media (max-width:600px){#resTitle{font-size:44px!important}}
 
 #menu{justify-content:flex-start!important;overflow-y:scroll!important;padding-top:20px!important;padding-bottom:30px!important;scrollbar-width:auto;scrollbar-color:#ffe14a rgba(255,255,255,.15)}
 #menu::-webkit-scrollbar{width:12px}#menu::-webkit-scrollbar-track{background:rgba(255,255,255,.12)}#menu::-webkit-scrollbar-thumb{background:#ffe14a;border-radius:6px}
@@ -128,7 +161,7 @@ body.lobby #storm{display:none!important}
 <div id="mini" class="hud"><canvas id="mc" width="170" height="170" style="width:100%;height:100%;border-radius:9px"></canvas></div>
 <div id="storm" class="hud">STORM SHRINKING IN 60s</div>
 <div id="chatbox" style="display:none;position:fixed;right:16px;top:70px;z-index:7;width:300px;color:#fff;font:800 13px 'Segoe UI',Arial">
-<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:10px 10px 0 0"><span id="chathead" style="cursor:pointer">CHAT <span style="opacity:.6;font-size:11px">(Enter or tap to type)</span></span><button id="chatmute" style="font:800 11px Arial;border:0;border-radius:6px;padding:2px 6px;cursor:pointer;background:#fff;color:#222">Mute</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:10px 10px 0 0"><span id="chathead" style="cursor:pointer">CHAT <span style="opacity:.6;font-size:11px">(<span class="kbd">Enter or </span>tap to type)</span></span><button id="chatmute" style="font:800 11px Arial;border:0;border-radius:6px;padding:2px 6px;cursor:pointer;background:#fff;color:#222">Mute</button></div>
 <div id="chatlog" style="background:rgba(0,0,0,.3);padding:6px 8px;max-height:150px;overflow-y:auto;text-shadow:0 1px 0 #000;line-height:1.5"></div>
 <input id="chatin" maxlength="80" placeholder="Type a message, Enter to send" style="display:none;width:100%;box-sizing:border-box;font:700 13px Arial;padding:7px 8px;border:0;border-radius:0 0 10px 10px;outline:none"></div>
 <div id="qpick" style="display:none;position:fixed;left:16px;bottom:200px;z-index:8;background:rgba(10,0,60,.85);border-radius:12px;padding:8px;max-width:280px"></div>
@@ -148,7 +181,7 @@ body.lobby #storm{display:none!important}
 <div id="cross" class="hud"><i></i><i></i><i></i><i></i></div>
 <div id="hit" class="hud"></div>
 <div id="msg" class="hud"></div>
-<div id="lockhint" style="display:none;position:fixed;inset:0;z-index:4;background:rgba(10,0,60,.45);color:#fff;font-weight:900;cursor:pointer;text-align:center;padding-top:38vh;font-size:30px;text-shadow:0 3px 0 #000">PAUSED<div style="font-size:18px;margin-top:10px">Click anywhere to lock your mouse to the + and keep playing · Esc to unlock</div></div>
+<div id="lockhint" style="display:none;position:fixed;inset:0;z-index:4;background:rgba(10,0,60,.45);color:#fff;font-weight:900;cursor:pointer;text-align:center;padding-top:38vh;font-size:30px;text-shadow:0 3px 0 #000">YOUR MOUSE IS FREE<div style="font-size:18px;margin-top:10px">Click anywhere to aim with the + again. The match keeps going · Esc frees the mouse</div></div>
 <div id="stormfx" class="hud"></div><div id="dmg" class="hud"></div>
 <div id="bars" class="hud"><div class="bar" style="height:10px;margin-top:0"><b id="stb" style="width:100%;background:linear-gradient(#fff36b,#ffc400)"></b></div><div class="bar" id="sh"><b style="width:50%"></b><span>50</span></div><div class="bar" id="hp"><b style="width:100%"></b><span>100</span></div></div>
 <div id="slots" class="hud"></div>
@@ -402,7 +435,7 @@ let topBoard=null,KIOSK=null;
 // The lobby board takes turns: trophies, ranked, wins (every 6 seconds).
 var TOPS={top:[],topR:[],topW:[]},topPage=0;
 function setTops(m){if(Array.isArray(m))TOPS.top=m;else for(const k of["top","topR","topW"])if(Array.isArray(m[k]))TOPS[k]=m[k];drawTop()}
-setInterval(()=>{topPage=(topPage+1)%3;drawTop()},6000);
+setInterval(()=>{topPage=(topPage+1)%3;drawTop()},6000);setTimeout(drawTop,0); // (drawn right away: it stayed black until the first turn)
 function drawTop(){if(!topBoard||!TOPS)return;const pg=[["BEST PLAYERS",TOPS.top,x=>`${x.trophies} trophies`,"Win games to get on here."],["RANKED",TOPS.topR,x=>`${rankOf(x.rp)}`,"Finish your 5 placement games to get on here."],["MOST WINS",TOPS.topW,x=>`${x.wins} wins`,"Win a battle royale to get on here."]][topPage];const list=pg[1];
  const k=topBoard.c.getContext("2d");k.fillStyle="#1b0f4a";k.fillRect(0,0,1024,600);k.fillStyle="#ffe14a";k.font="900 60px Segoe UI, Arial";k.textAlign="center";k.fillText(pg[0],512,78);
  k.font="700 22px Segoe UI, Arial";k.fillStyle="#b9a8ff";k.fillText(["● ○ ○","○ ● ○","○ ○ ●"][topPage],512,108);
@@ -556,7 +589,7 @@ const WEAPONS={
 // Player
 const P={pos:new THREE.Vector3(),vel:new THREE.Vector3(),yaw:0,pitch:-.1,hp:100,sh:50,onGround:false,
  inv:[{k:"ar",ammo:30}],sel:0,reserve:120,cd:0,reloading:0,kills:0,alive:true,mesh:null,walk:0,zoom:false,mats:300};
-const SKIN_NAMES=["Jonesy","Blaze","Ranger","Glimmer","Goldie","Tidal","Crimson"];
+const SKIN_NAMES=["Rookie","Blaze","Ranger","Glimmer","Goldie","Tidal","Crimson"];
 let skinI=0,modeI=0,fillI=1,oppI=0,buildI=0;try{buildI=localStorage.getItem("ss-build")==="1"?1:0}catch(e){}
 const noBuild=()=>!duel()&&buildI===1;
 // [name, squad size, online battle royale, gunfight queue]
@@ -839,7 +872,7 @@ const RESPAWN_S=10;
 const winKills=()=>gunGame()?25:5; // Gunfight: first to 25; 1v1 and 2v2: first to 5
 const GUN_ORDER=["pistol","smg","ar","burst","tac","sg","revolver","hunt","sn","mini","rocket"];
 function giveGun(lvl){P.gunLvl=lvl%GUN_ORDER.length;const k=GUN_ORDER[P.gunLvl];P.inv=[{k,ammo:magOf(k)}];P.sel=0;P.reserve=999;P.reloading=0}
-function playerScored(){P.kills++;if(gunGame()){if(P.kills===10||P.kills===20){P.inv=[{k:"scythe",ammo:999}];P.sel=0;P.reloading=0;flash("SCYTHE UNLOCKED! RIGHT-CLICK TO DASH",1.8)}else{giveGun((P.gunLvl||0)+1);flash(`NEW GUN: ${WEAPONS[GUN_ORDER[P.gunLvl]].name}`,1.2)}}hud()}
+function playerScored(){P.kills++;if(gunGame()){if(P.kills===10||P.kills===20){P.inv=[{k:"scythe",ammo:999}];P.sel=0;P.reloading=0;flash(touch?"SCYTHE UNLOCKED!":"SCYTHE UNLOCKED! RIGHT-CLICK TO DASH",1.8)}else{giveGun((P.gunLvl||0)+1);flash(`NEW GUN: ${WEAPONS[GUN_ORDER[P.gunLvl]].name}`,1.2)}}hud()}
 function botScored(b){if(!b)return;b.kills=(b.kills||0)+1;if(gunGame())b.w=b.kills===10||b.kills===20?"scythe":GUN_ORDER[b.kills%GUN_ORDER.length];hud()}
 const CORNERS=[[-1,-1],[1,1],[-1,1],[1,-1]];const SP=()=>ARENA.half-12;
 function sideSpot(side,k){if(gunGame()){const c=CORNERS[side%4];return[ARENA.x+c[0]*SP()+R(-2,2),ARENA.z+c[1]*SP()+R(-2,2)]}return[ARENA.x+(side?SP():-SP())+R(-3,3),ARENA.z+(k?6:-6)+R(-3,3)]}
@@ -898,7 +931,7 @@ function openChest(){for(const c of chests){if(c.open)continue;if(c.g.position.d
  P.gold=(P.gold||0)+Math.round(R(25,60));dropLoot(c.g.position.x,c.g.position.z);dropLoot(c.g.position.x,c.g.position.z);if(Math.random()<.2*(SAVE.luckL||0))dropLoot(c.g.position.x,c.g.position.z);sfx(600,.15);flash("CHEST OPENED!",.9);return}}}
 function checkPickups(){for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.m.rotation.y+=.04;if(p.m.position.distanceTo(P.pos.clone().setY(p.m.position.y))>2.4||Math.abs(p.m.position.y-P.pos.y)>4)continue;
  if(p.t==="gun"){if(P.inv.some(s=>s.k===p.k)){P.reserve+=30}else if(P.inv.length<3+SAVE.invL){P.inv.push({k:p.k,ammo:magOf(p.k)})}else{P.inv[P.sel]={k:p.k,ammo:magOf(p.k)}}flash("+ "+WEAPONS[p.k].name,1)}
- else if(p.t==="ammo"){P.reserve+=60;flash("+60 AMMO",.8)}else if(ITEMS[p.t]){P.items[p.t]=(P.items[p.t]||0)+ITEMS[p.t].give;flash(`+${ITEMS[p.t].give} ${ITEMS[p.t].n} (X TO USE)`,1)}
+ else if(p.t==="ammo"){P.reserve+=60;flash("+60 AMMO",.8)}else if(ITEMS[p.t]){P.items[p.t]=(P.items[p.t]||0)+ITEMS[p.t].give;flash(`+${ITEMS[p.t].give} ${ITEMS[p.t].n} (${touch?"HEAL":"X"} TO USE)`,1)}
  scene.remove(p.m);pickups.splice(i,1);sfx(880,.08);hud()}}
 
 // Building
@@ -1025,10 +1058,10 @@ function hud(){const s=P.inv[P.sel],w=weapon();
  $("tHyper").style.display=leg&&touch?"flex":"none";$("tHyper").textContent=hc>=100?"HYPER!":"HYPER "+hc+"%";
  $("hp").firstChild.style.width=P.hp/P.maxHp*100+"%";$("hp").lastChild.textContent=Math.ceil(P.hp);$("sh").firstChild.style.width=P.sh+"%";$("sh").lastChild.textContent=Math.ceil(P.sh);
  if(w.melee)$("ammo").innerHTML=`<div class="big">MELEE</div><div class="small">Right-click: dash · ${P.mats} mats · ${P.gold||0} gold</div>`;else $("ammo").innerHTML=`<div class="big">${s.ammo}</div><div class="small">/ ${P.reserve} · ${P.mats} mats · ${P.gold||0} gold</div>`;
- const it=P.items||{};$("slots").innerHTML=(duel()?"":`<div class="slot" title="X to use" style="font-size:10px">Heal ${it.band||0}+${it.med||0}<br>Shield ${it.ss||0}+${it.bs||0}<br>X</div>`)+P.inv.map((x,i)=>`<div class="slot ${WEAPONS[x.k].rar} ${i===P.sel?"on":""}">${i+1}<br>${WEAPONS[x.k].name}</div>`).join("");
+ const it=P.items||{};$("slots").innerHTML=(duel()?"":touch?`<div class="slot">Heal ${(it.band||0)+(it.med||0)}<br>Shield ${(it.ss||0)+(it.bs||0)}</div>`:`<div class="slot" title="X to use" style="font-size:10px">Heal ${it.band||0}+${it.med||0}<br>Shield ${it.ss||0}+${it.bs||0}<br>X</div>`)+P.inv.map((x,i)=>`<div class="slot ${WEAPONS[x.k].rar} ${i===P.sel?"on":""}">${i+1}<br>${WEAPONS[x.k].name}</div>`).join("");
  const alive=bots.filter(b=>b.alive).length+remoteList().length+(P.alive?1:0);$("alive").textContent=`${alive} LEFT`;$("kills").textContent=`${P.kills} ELIMS`;
  const teamsLeft=teamsAlive();if(MODES[modeI][1]>1)$("alive").textContent+=` · ${teamsLeft+(P.alive?1:0)} TEAMS`;
- if(LOBBY)return;if(duel())drawBoard();else if(started&&P.alive&&teamsLeft===0)end(true)}
+ if(LOBBY)return;if(duel())drawBoard();else if(READY&&started&&P.alive&&teamsLeft===0)end(true)}
 let flashT=0;function flash(t,d){const m=$("msg");m.textContent=t;m.style.opacity=1;flashT=d}
 function feed(t){const f=$("feed");const d=document.createElement("div");d.textContent=t;f.prepend(d);setTimeout(()=>d.remove(),5000);while(f.children.length>6)f.lastChild.remove()}
 const mc=$("mc").getContext("2d");
@@ -1140,7 +1173,7 @@ function enterLobby(){$("results").style.display="none";applyIsland(0);setTimeou
 // Inventory (left side of the lobby): equip a figure or a gun skin you own. Press Esc to free the
 // mouse and click, or I to hide or show it.
 function drawInv(){const el=$("inv");if(!el)return;
- el.innerHTML=`<h4>INVENTORY <span style="opacity:.6;font-size:10px">(Esc, then click)</span></h4><h4>FIGURES</h4>`+
+ el.innerHTML=`<h4>INVENTORY <span class="kbd" style="opacity:.6;font-size:10px">(Esc, then click)</span></h4><h4>FIGURES</h4>`+
   FIGS.map((f,i)=>SAVE.owned.includes(i)?`<div class="it ${i===skinI?"on":""}" data-invf="${i}"><i style="background:#${f.c[0].toString(16).padStart(6,"0")}"></i>${f.n}</div>`:"").join("")+
   `<h4 style="margin-top:10px">OUTFIT</h4>`+(SAVE.cos.length?["hat","shirt","pants","shoes","pet"].map(sl=>COS.filter(c=>c.slot===sl&&SAVE.cos.includes(c.id)).map(c=>`<div class="it ${(SAVE.eq||{})[sl]===c.id?"on":""}" data-invc="${c.id}" title="${buffText(c)}"><i style="background:#${c.c.toString(16).padStart(6,"0")}"></i><span>${c.n}<br><small style="opacity:.75;font-size:10px">${buffText(c)}</small></span></div>`).join("")).join(""):`<div style="opacity:.7;font-weight:600">Buy outfits in the Bling shop</div>`)+
   `<h4 style="margin-top:10px">GUN SKINS</h4>`+GUN_SKINS.filter(g=>SAVE.gunSkins.includes(g.id)).map(g=>`<div class="it ${SAVE.gunSkin===g.id?"on":""}" data-invg="${g.id}" title="${skinPerks(g)}"><i style="background:#${g.c.toString(16).padStart(6,"0")}"></i><span>${g.n}<br><small style="opacity:.75;font-size:10px">${skinPerks(g)}</small></span></div>`).join("")}
@@ -1182,10 +1215,12 @@ function resetGame(){for(const sd of broken.splice(0)){sd.hp=sd.maxHp;if(sd.inst
  Object.assign(P,{maxHp,hp:maxHp,sh:Math.min(100,(duel()?50:0)+SAVE.shL*15+G.sh),items:{band:0,med:0,ss:0,bs:0},using:null,inv:order.map(k=>({k,ammo:magOf(k)})),superC:0,hyperC:0,ultCd:0,slowT:0,slideT:0,slideCd:0,slamming:0,ghost:false,sel:0,reserve:120+SAVE.guns.length*30,cd:0,reloading:0,kills:0,alive:true,zoom:false,mats:300+100*(SAVE.matL||0),gold:0,kick:0,sprint:false,stam:100,tired:false,pitch:-.1});
  Object.assign(storm,{r:HALF*1.15,target:HALF*1.15,cx:0,cz:0,tcx:0,tcz:0,timer:90,phase:0,shrinking:false,dmg:1});
  mouseDown=false;for(const k in keys)keys[k]=false;$("feed").innerHTML="";$("dmg").style.opacity=0;$("stormfx").style.opacity=0}
-function start(){$("bpBtn").style.display="none";$("bp").style.display="none";if(ranked()&&(SAVE.totalKills||0)<RANK_UNLOCK){flash(`RANKED UNLOCKS AT ${RANK_UNLOCK.toLocaleString()} ELIMINATIONS`,2);enterLobby();return}LOBBY=false;document.body.classList.remove("lobby");$("lobbyhud").style.display="none";$("inv").style.display="none";$("lobbybar").style.display="none";if((MODES[modeI][2]||(duel()&&oppI))&&!NET){startOnline();return}begin([])}
+function start(){READY=false;$("bpBtn").style.display="none";$("bp").style.display="none";if(ranked()&&(SAVE.totalKills||0)<RANK_UNLOCK){flash(`RANKED UNLOCKS AT ${RANK_UNLOCK.toLocaleString()} ELIMINATIONS`,2);enterLobby();return}LOBBY=false;document.body.classList.remove("lobby");$("lobbyhud").style.display="none";$("inv").style.display="none";$("lobbybar").style.display="none";if((MODES[modeI][2]||(duel()&&oppI))&&!NET){startOnline();return}begin([])}
 // Map vote: everyone picks; the map with the most votes is played. Online, the match's host counts
 // the votes and tells everyone; against bots, the bots vote too.
-let VOTE=null;
+// READY: the match has really begun (everyone is on the map). While you vote for a map or wait for players nobody else
+// is there yet, and any key that redraws the screen counted as "last one standing": a free win with all its rewards.
+let VOTE=null,READY=false;
 function showVote(players,done){const arena=!!duel();const list=arena?ARENA_MAPS:ISLAND_MAPS;const v={list,arena,votes:{},mine:-1,done,players,ends:performance.now()+10000,decided:false};VOTE=v;
  if(!NET){const nb=1+Math.floor(Math.random()*3);for(let k=0;k<nb;k++)v.votes["bot"+k]=Math.floor(Math.random()*list.length)}
  unlockMouse();$("menu").style.display="none";$("vote").style.display="block";drawVote();
@@ -1201,7 +1236,7 @@ function drawVote(){const v=VOTE;if(!v)return;const c=tally(v);const left=Math.m
   v.list.map((m,i)=>`<div class="vc ${v.mine===i?"on":""}" data-vote="${i}"><span>${m.n}</span><i>${c[i]} vote${c[i]===1?"":"s"}</i></div>`).join("")+`</div>`}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-vote]");if(!t||!VOTE)return;VOTE.mine=+t.dataset.vote;VOTE.votes.me=VOTE.mine;netSend({t:"vote",i:VOTE.mine});drawVote()});
 function begin(players){showVote(players,mi=>playOn(players,mi))}
-function playOn(players,mapI){P.matchStart=performance.now();if(touch){try{const q=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(q&&q.catch)q.catch(()=>{})}catch(e){}}resetGame();started=true;$("shop").style.display="none";document.body.classList.remove("home");$("menu").style.display="none";lockMouse();
+function playOn(players,mapI){READY=false;P.matchStart=performance.now();if(touch){try{const q=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(q&&q.catch)q.catch(()=>{})}catch(e){}}resetGame();started=true;$("shop").style.display="none";document.body.classList.remove("home");$("menu").style.display="none";lockMouse();
  if(duel()){buildArena(mapI);themeForArena(mapI)}else applyIsland(mapI);
  if(duel()){
   // Gunfight: everyone starts on the arena floor, teams at opposite ends; the arena's walls are the storm.
@@ -1214,10 +1249,10 @@ function playOn(players,mapI){P.matchStart=performance.now();if(touch){try{const
   else{duelLoadout();flash(`${duel().toUpperCase()}! FIRST TO ${winKills()} · TODAY'S FREE GUN: ${WEAPONS[dailyFree()].name}`,2.6)}
  }else{
  // sky drop: start high in the sky above a random spot, glide down
- const a=R(0,6.28);P.pos.set(Math.cos(a)*HALF*.45,130,Math.sin(a)*HALF*.45);P.vel.set(0,0,0);dropping=true;flash("SKYDIVING! STEER WITH WASD",2.5);
+ const a=R(0,6.28);P.pos.set(Math.cos(a)*HALF*.45,130,Math.sin(a)*HALF*.45);P.vel.set(0,0,0);dropping=true;flash(touch?"SKYDIVING! STEER WITH THE JOYSTICK":"SKYDIVING! STEER WITH WASD",2.5);
  for(const pl of players)addRemote(pl);}
- spawnBots();hud()}
-function end(win,by){if(!started)return;started=false;$("board").style.display="none";$("respawn").style.display="none";P.mesh.visible=true;setTimeout(netClose,400);
+ spawnBots();READY=true;hud()}
+function end(win,by){if(!started)return;started=READY=false;$("board").style.display="none";$("respawn").style.display="none";P.mesh.visible=true;setTimeout(netClose,400);
  const place=win?1:teamsAlive()+1;
  const coins=Math.round((20+P.kills*15+(win?100:place<=3?40:place<=5?20:0))*(1+.15*(SAVE.coinL||0)));
  let tro=(win?30:place<=3?14:place<=5?7:-5)+P.kills*2;tro=Math.max(-SAVE.trophies,tro);
@@ -1282,7 +1317,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   if(P.zip){P.zip.t=Math.min(1,P.zip.t+40/P.zip.len*dt);P.pos.lerpVectors(P.zip.st,P.zip.en,P.zip.t).y-=4.2;P.vel.set(0,0,0);
    if(keys.Space||P.zip.t>=1){const dir=P.zip.en.clone().sub(P.zip.st).normalize();P.vel.set(dir.x*14,8,dir.z*14);P.zip=null}}
   if(keys.Space&&P.onGround){P.vel.y=13*(1+.1*(SAVE.jmpL||0)+gear().jump);P.onGround=false}
-  const wasAir=!P.onGround;P.onGround=P.zip?false:moveChar(P,P.pos,P.vel,dt);if(P.onGround&&dropping){dropping=false;flash("FIND A CHEST! (F)",2)}
+  const wasAir=!P.onGround;P.onGround=P.zip?false:moveChar(P,P.pos,P.vel,dt);if(P.onGround&&dropping){dropping=false;flash(touch?"FIND A CHEST, THEN TAP OPEN!":"FIND A CHEST! (F)",2)}
   if(P.onGround&&wasAir&&P.slamming){aoe(P.pos,12*P.slamming,90*P.slamming,0xffd23f);P.slamming=0}
   P.mesh.position.copy(P.pos);P.mesh.rotation.y=P.yaw+Math.PI;animate(P.mesh,Math.hypot(P.vel.x,P.vel.z),dt,P);
   P.mesh.userData.ra.rotation.x=-1.35-P.pitch*.8;P.mesh.userData.la.rotation.x=-1.2-P.pitch*.8;
@@ -1310,7 +1345,8 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  // camera: over the right shoulder
  const zoom=P.zoom&&!dropping;const dist=dropping?14:zoom?3.2:7;
  camera.fov+=((zoom?(weapon()===WEAPONS.sn?25:50):P.sprint&&started?82:70)-camera.fov)*.15;camera.updateProjectionMatrix();
- camOff.set(zoom?1.3:1.9,0,dist).applyAxisAngle(new THREE.Vector3(1,0,0),P.pitch).applyAxisAngle(up,P.yaw);
+ // (closer to the middle on a phone held upright, or you'd be half off the screen)
+ camOff.set((zoom?1.3:1.9)*Math.min(1,camera.aspect*1.15),0,dist).applyAxisAngle(new THREE.Vector3(1,0,0),P.pitch).applyAxisAngle(up,P.yaw);
  const head=P.pos.clone().add(new THREE.Vector3(0,P.slideT>0?2.2:3.6,0));
  let desired=head.clone().add(camOff);
  // keep the camera out of walls

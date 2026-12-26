@@ -60,6 +60,13 @@
   @media (min-width:1600px){#start .chars{grid-template-columns:repeat(6,1fr)}}
   @media (max-height:520px){#start h1{font-size:30px;margin:0}#start .c>p:first-of-type{font-size:12px;margin:4px 0 0}#start .ch ul{display:none}#start .ch{padding:8px}#start .chars{margin-top:8px;gap:8px}#start .keys{display:none}}
   #start{place-items:stretch center}#start .c{height:100vh;height:100dvh;padding-top:12px;padding-bottom:12px}
+  *{scrollbar-width:thin;scrollbar-color:#ffffff55 transparent}
+  #msg{width:max-content;max-width:92vw}
+  #start .chars{align-content:start}
+  /* phones and iPads: the moves are along the top, so the health bars go under them */
+  @media (max-aspect-ratio:1/1){body.touch #hud{top:70px} body.touch #feed{top:156px} body.touch #msg{top:25%}}
+  @media (max-width:640px){#msg{font-size:23px}}
+  @media (max-height:520px){#start .c{height:auto;display:block}#start .chars{overflow:visible}#start #play{bottom:6px;margin-top:8px}body.touch #msg{top:31%;font-size:21px}body.touch #feed{right:86px}}
 </style>
 </head>
 <body>
@@ -666,7 +673,7 @@ let T = 0, last = performance.now();
 const camBase = V(); let camReady = false;
 function loop(now) {
   if (document.hidden) setTimeout(() => loop(performance.now()), 100); else requestAnimationFrame(loop); // keeps going in a hidden tab
-  let dt = Math.min(document.hidden ? 1 : 0.05, (now - last) / 1000); last = now;
+  let dt = Math.max(0, Math.min(document.hidden ? 1 : 0.05, (now - last) / 1000)); last = now;
   if (slowT > 0) { slowT -= dt; dt *= 0.35; }
   T += dt;
   if (started && me) {

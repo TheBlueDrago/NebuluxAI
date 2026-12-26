@@ -33,6 +33,12 @@
   body.touch #me{left:170px}
   @media (max-aspect-ratio:1/1){ body.touch #me{left:14px;bottom:170px} }
 
+#msg{width:max-content;max-width:92vw}
+/* phones: every fighter fits, and the button to start stays in sight */
+.c{max-height:100dvh} #start #play{position:sticky;bottom:4px;z-index:2}
+@media (max-width:520px){h1{font-size:46px;line-height:1.05}.cards{gap:8px}.card{width:calc(50% - 4px);box-sizing:border-box;padding:9px}.card p{font-size:11px}#msg{font-size:24px}}
+@media (max-height:520px) and (min-width:640px){h1{font-size:30px;line-height:1.1}#start .c>p{margin:4px 0;font-size:13px}#start .cards{gap:6px;flex-wrap:nowrap}#start .card{flex:1 1 0;width:auto;min-width:0;padding:7px;border-width:3px}#start .card p{font-size:10.5px}}
+
 /* title card */
 #start > .c,#start > .center{background:linear-gradient(165deg,rgba(24,18,52,.72),rgba(10,8,28,.78));border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:22px 30px;box-shadow:0 24px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-sizing:border-box;max-width:min(760px,96vw)}
 @media (max-height:460px){#start > .c,#start > .center{padding:12px 18px;border-radius:16px}}
@@ -234,7 +240,7 @@ function hpBar() {
 
 // ---------- fighters ----------
 const fighters = [];
-const NAMES = ["Rex", "Nova", "Bolt", "Pixel", "Ziggy", "Mako", "Juno", "Spike", "Echo"];
+const NAMES = ["Rex", "Nova", "Bolt", "Pixel", "Ziggy", "Mako", "Juno", "Pogo", "Echo"];
 function addFighter(type, team, human, name) {
   const body = makeBody(type, team); scene.add(body.g);
   const spawnZ = team === 0 ? L / 2 - 4 : -L / 2 + 4;

@@ -39,6 +39,13 @@
   #knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.7);border:3px solid #000}
   .tb{position:fixed;width:66px;height:66px;border-radius:50%;border:3px solid #000;background:rgba(30,30,30,.7);color:#fff;font:900 13px Segoe UI,sans-serif;touch-action:none}
 
+#msg{width:max-content;max-width:92vw}
+/* phones and iPads: nothing on top of each other */
+body.touch #top{width:max-content;max-width:96vw} body.touch #top div{white-space:nowrap} body.touch #hud{right:290px}
+@media (max-aspect-ratio:1/1){body.touch #hud{right:auto} body.touch #msg{top:34%;font-size:20px} body.touch #feed{top:282px} body.touch .tb[data-a="R"]{right:130px!important;bottom:194px!important}}
+@media (max-width:420px){body.touch #top{font-size:13px;gap:6px} body.touch #top div{padding:4px 9px}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){body.touch #mini{left:14px;right:auto;top:10px;width:96px;height:96px} body.touch #msg{top:128px;font-size:20px} body.touch #feed{right:auto;left:120px;top:46px;align-items:flex-start}}
+
 /* title card */
 #start > .c,#start > .center{background:linear-gradient(165deg,rgba(24,18,52,.72),rgba(10,8,28,.78));border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:22px 30px;box-shadow:0 24px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-sizing:border-box;max-width:min(760px,96vw)}
 @media (max-height:460px){#start > .c,#start > .center{padding:12px 18px;border-radius:16px}}
@@ -489,7 +496,7 @@ $("play").onclick = () => {
   BOT_NAMES.forEach((n) => addFighter(n, false, pick([0xe53935, 0x43a047, 0xfdd835, 0x8e24aa, 0xff7043, 0x00897b, 0x6d4c41])));
   for (const f of fighters) { f.glide = true; f.pos.y = rnd(90, 120); }
   me.guns[0] = "Pistol"; me.ammo[0] = 12; for (const f of fighters) if (!f.human && Math.random() < 0.5) { f.guns[0] = "Pistol"; f.ammo[0] = 12; }
-  nextPhase(); drawInv(); started = true; show("Glide down and pick where to land!\nFind chests (E) and survive the storm", 3.5);
+  nextPhase(); drawInv(); started = true; show(`Glide down and pick where to land!\nFind chests (${document.body.classList.contains("touch") ? "tap Pick up" : "E"}) and survive the storm`, 3.5);
   if (!touch) setTimeout(() => cvs.requestPointerLock?.(), 50);
 };
 
@@ -539,10 +546,11 @@ function tick() {
   if (me) {
     const back = V(Math.sin(me.yaw), 0, Math.cos(me.yaw)), right = V(Math.cos(me.yaw), 0, -Math.sin(me.yaw));
     const head = me.pos.clone().setY(me.pos.y + 2.4);
-    const camPos = head.clone().addScaledVector(back, 5.5 * Math.cos(me.pitch)).addScaledVector(right, 1.3).add(V(0, -me.pitch * 4 + 0.6, 0));
+    const side = Math.min(1.3, camera.aspect * 0.75); // a tall screen shows less to the sides: closer to the middle, so you stay on it
+    const camPos = head.clone().addScaledVector(back, 5.5 * Math.cos(me.pitch)).addScaledVector(right, side).add(V(0, -me.pitch * 4 + 0.6, 0));
     camPos.y = Math.max(camPos.y, 0.6);
     camera.position.copy(camPos);
-    const look = head.clone().addScaledVector(back, -30).addScaledVector(right, 1.3); look.y = head.y + Math.tan(me.pitch) * 30;
+    const look = head.clone().addScaledVector(back, -30).addScaledVector(right, side); look.y = head.y + Math.tan(me.pitch) * 30;
     camera.lookAt(look);
     sun.position.copy(me.pos).add(V(30, 60, 20)); sun.target.position.copy(me.pos);
   } else { camera.position.set(Math.sin(T * 0.1 + clock.elapsedTime * 0.05) * 160, 90, Math.cos(clock.elapsedTime * 0.05) * 160); camera.lookAt(0, 0, 0); }
