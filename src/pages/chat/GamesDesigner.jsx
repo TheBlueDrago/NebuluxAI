@@ -12,9 +12,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, Gamepad2, RefreshCw, Plus, X, Crown, Rocket, Paperclip } from "lucide-react";
 import BlackholeIcon from "@/components/BlackholeIcon";
 import SendOrStopButton from "@/components/chat/SendOrStopButton";
-import useMessageQueue from "@/hooks/useMessageQueue";
+import useSteer from "@/hooks/useSteer";
 import useBuildMode, { DISCUSS_NOTE, resolveIntent } from "@/hooks/useBuildMode";
 import { base44 } from "@/api/base44Client";
+import { PLANS_OPEN } from "@/lib/salesOpen";
 import AiChooser from "@/components/AiChooser";
 import DownloadZip from "@/components/designer/DownloadZip";
 import { loadImages, onImagesChange, addImageFile, expandImages, packImages } from "@/lib/siteImages";
@@ -44,6 +45,7 @@ import { hasProFeatures } from "@/lib/plans";
 import { useDesignerAi } from "@/hooks/useDesignerAi";
 import { useAppShell } from "@/components/AppShellContext";
 import useEscape from "@/hooks/useEscape";
+import { useAutoGrow } from "@/hooks/useAutoGrow";
 import useDialogFocus from "@/hooks/useDialogFocus";
 import { isNetworkError, OFFLINE_NOTE } from "@/lib/netError";
 import { isErrNote } from "@/lib/errNote";
@@ -53,7 +55,6 @@ const TAKEN_KEY = "infinity-ai-taken-games";
 const MODEL = "claude_sonnet_4_6";
 const SPACE5_MODEL = "claude-sonnet-5";
 const MODELS = { ai: "automatic", code: MODEL, opus5: "claude_opus_4_8", fable: SPACE5_MODEL };
-const AI_NAMES = { ai: "Nebulux AI", code: "Galaxy", opus5: "Space", fable: "Nebula" };
 
 const RESERVED = ["home", "www", "admin", "api", "mail", "infinity", "ai", "app", "login", "register", "support", "blog", "game", "games"];
 
@@ -166,7 +167,7 @@ function sanitize(s) {
   return s.toLowerCase().replace(/[^a-z.-]+/g, "-").replace(/\.{2,}/g, ".").replace(/^[-.]+|[-.]+$/g, "");
 }
 
-export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrade, aiExhausted, onSpendAI, aiCodeExhausted, onSpendAICode, galaxy5Exhausted, onSpendGalaxy5, space5Exhausted, onSpendSpace5, remaining, plan, lightMode, onToggleLight }) {
+export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrade, aiExhausted, onSpendAI, aiCodeExhausted, onSpendAICode, galaxy5Exhausted, onSpendGalaxy5, space5Exhausted, onSpendSpace5, plan, lightMode, onToggleLight }) {
   const shell = useAppShell();
   const location = useLocation();
   const startFresh = !!location.state?.fresh;
@@ -206,6 +207,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
   const [live, setLive] = useState("");
   const fileInputRef = useRef(null);
   const scrollRef = useRef(null);
+  const inputBoxRef = useRef(null);
   const reqIdRef = useRef(0);
   const abortRef = useRef(null);
   const messagesRef = useRef(messages);
@@ -225,6 +227,8 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lastAi, imagesVersion]
   );
+  // Before the first page there's nothing to preview, so on a phone the ideas get the whole screen (it's side by side on a computer).
+  const blank = !messages.length && !loading && !previewHtml && previewMode === "preview";
 
   // HTML that arrives with images embedded (a published site/game opened for editing,
   // a saved draft) gets placeholders instead, so they aren't sent to the AI every time.
@@ -298,7 +302,8 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
   }, []);
 
   useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    // (not on the start screen: its title would be scrolled away)
+    if (scrollRef.current && (messages.length || loading)) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, loading, live]);
 
   // A published game name is claimed forever, unless it's your own game being re-published.
@@ -541,7 +546,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
         role: "ai",
         text: true,
         content:
-          data?.outOfCredits || e?.response?.status === 503
+          (data?.error && e.response.status < 500) || e?.response?.status === 503 // "You've hit your 5-hour limit", "the AI is busy": as they are
             ? why
             : isNetworkError(e)
               ? OFFLINE_NOTE
@@ -550,7 +555,6 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
     } finally {
       if (reqIdRef.current === myId) {
         setLoading(false);
-        q.runNext();
       }
     }
   };
@@ -569,7 +573,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
     );
   };
 
-  const q = useMessageQueue({ run: runPrompt, remaining, names: AI_NAMES, selectedAi, onChangeAi: setSelectedAi });
+  const q = useSteer();
 
   const send = () => {
     const text = input.trim();
@@ -587,6 +591,8 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
   };
 
   const queued = loading;
+  const hint = queued ? "Type to change what it's doing" : previewHtml ? "What should I change?" : "Describe the game you want...";
+  useAutoGrow(inputBoxRef, input, hint);
   const canSend = input.trim().length > 0 && (queued || !sendExhausted);
 
   const handleKeyDown = (e) => {
@@ -620,7 +626,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
         const lim = gameLimit(plan);
         const usedThisMonth = (owned || []).filter((g) => inThisMonth(g.created_date)).length;
         if (usedThisMonth >= lim) {
-          setPublishErr(`Your ${plan} plan allows ${lim} new game${lim === 1 ? "" : "s"} per month. Delete one in Settings → Published Games${orUpgrade()}.`);
+          setPublishErr(`Your ${plan} plan allows ${lim} new game${lim === 1 ? "" : "s"} per month. Delete one in Settings → Privacy → Published games${orUpgrade()}.`);
           return;
         }
       }
@@ -710,12 +716,15 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
-          <button
-            onClick={onUpgrade}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-600 to-fuchsia-600 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
-          >
-            <Crown className="w-4 h-4" /> Upgrade
-          </button>
+          {/* nothing can be bought while plans are "coming soon" */}
+          {PLANS_OPEN && (
+            <button
+              onClick={onUpgrade}
+              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-600 to-fuchsia-600 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
+            >
+              <Crown className="w-4 h-4" /> Upgrade
+            </button>
+          )}
           <DownloadZip html={previewHtml} name={gameName || "game"} plan={plan} onUpgrade={onUpgrade} />
           <button
             onClick={() => setShowPublish(true)}
@@ -729,12 +738,12 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
       {/* Body */}
       <div className="relative z-10 flex-1 flex flex-col md:flex-row overflow-hidden">
         {/* Chat */}
-        <section className="md:w-[40%] w-full md:h-full h-[45%] flex flex-col border-b md:border-b-0 md:border-r border-slate-700/50 bg-slate-900/40">
+        <section className={`md:w-[40%] w-full md:h-full ${blank ? "h-full" : "h-[45%]"} flex flex-col border-b md:border-b-0 md:border-r border-slate-700/50 bg-slate-900/40`}>
           <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth">
             {messages.length === 0 && !loading && (
-              <div className="h-full flex flex-col items-center justify-center text-center px-4">
+              <div className="min-h-full flex flex-col items-center justify-center text-center px-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-fuchsia-500 to-indigo-500 flex items-center justify-center mb-3">
-                  <Gamepad2 className="w-6 h-6 text-white" />
+                  <Gamepad2 className="w-6 h-6 text-[#fff]" />
                 </div>
                 <p className="text-slate-300 font-medium">Describe your game</p>
                 <p className="text-slate-400 text-sm mt-1">Nebulux AI will build it live</p>
@@ -831,13 +840,14 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
             <SessionMeter estimate={{ text: input, tier: TIER_OF_AI[selectedAi], kind: "build" }} />
             {sendExhausted && !loading && <OutOfCredits tier={TIER_OF_AI[selectedAi]} />}
             <div className="flex items-end gap-2 bg-slate-800/70 rounded-2xl border border-slate-700/50 focus-within:border-fuchsia-500/50 transition-colors">
-              <textarea aria-label="Describe your game"
+              <textarea aria-label="Message the game designer"
+                ref={inputBoxRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
-                placeholder={queued ? "Type to change what it's doing" : "Describe the game you want..."}
+                placeholder={hint}
                 rows={1}
                 className="flex-1 bg-transparent resize-none outline-none text-slate-100 placeholder:text-slate-500 px-4 py-3 max-h-32 text-sm"
               />
@@ -870,7 +880,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
         </section>
 
         {/* Preview */}
-        <section className="md:flex-1 w-full md:h-full h-[55%] flex flex-col bg-slate-950">
+        <section className={`md:flex-1 w-full md:h-full h-[55%] ${blank ? "hidden md:flex" : "flex"} flex-col bg-slate-950`}>
           <div className="flex items-center gap-1 px-3 h-10 border-b border-slate-700/50 bg-slate-900/60">
             <button
               onClick={() => setPreviewMode("preview")}
@@ -902,7 +912,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center bg-slate-950 text-center p-6">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-indigo-500 flex items-center justify-center mb-3">
-                  <Gamepad2 className="w-7 h-7 text-white" />
+                  <Gamepad2 className="w-7 h-7 text-[#fff]" />
                 </div>
                 <p className="text-slate-300 font-medium">Your game preview will appear here</p>
                 <p className="text-slate-400 text-sm mt-1">Describe what you want to build in the chat</p>

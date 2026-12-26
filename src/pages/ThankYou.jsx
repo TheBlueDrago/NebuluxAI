@@ -58,7 +58,7 @@ function ThankYou() {
         <>
           <p className="text-slate-400 mt-3 text-center max-w-md">We're confirming your payment.</p>
           <p className="text-slate-400 mt-2 text-center max-w-md text-sm">
-            Bought a plan or credits? They'll be ready shortly, in Settings → Subscriptions → Your purchases. {help}
+            Bought a plan or usage credits? They'll be ready shortly. Your purchases are listed in Settings → Billing → Subscription and team. {help}
           </p>
           <p className="text-slate-400 mt-2 text-center max-w-md text-sm">
             Bought something on a site made with Nebulux AI? The site's owner is the seller and will deliver it.

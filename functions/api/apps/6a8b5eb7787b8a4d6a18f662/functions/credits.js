@@ -10,8 +10,8 @@ export async function onRequest(context) {
   try {
     const user = await currentUser(request);
     if (!user) return json({ error: "Please sign in." }, 401);
-    // { action: "my-activity" }: this month's activity record kept for Monitor (question
-    // counts and the start of the latest few), for Settings → Download my data. Own data only.
+    // { action: "my-activity" }: this month's activity record kept for Monitor (how many messages,
+    // to which AI and when, never the words), for Settings → Download my data. Own data only.
     const body = request.method === "POST" ? await request.clone().json().catch(() => ({})) : {};
     if (body && body.action === "my-activity") return json({ activity: await activityOf(env.PUBLISHED_HTML, user.id) });
     // { action: "set-daily-limit", limit }: how many dollars of usage credits may be spent per day

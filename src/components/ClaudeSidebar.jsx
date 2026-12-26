@@ -59,6 +59,8 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
   const [pins, setPins] = useState(pinnedIds);
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false);
+  // Then the menu scrolls, so "Learn more" opens inside it instead of beside it.
+  const shortScreen = window.innerHeight <= 660;
   const app = useInstallApp();
   // Ctrl+, (Cmd+, on a Mac) opens Settings, like Claude.
   useEffect(() => {
@@ -123,13 +125,15 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
       {/* Chat | Code switch at the top, like the Claude app */}
       {!(collapsed && !mobile) ? (
         <div className="mx-3 mb-2 grid grid-cols-2 gap-1 rounded-lg bg-[var(--cl-hover)] p-1 text-[13px]">
-          <button onClick={go(shell.goHome)} className={`rounded-md py-1.5 ${path !== "/chat/code" ? "bg-[var(--cl-card)] text-[var(--cl-text)]" : "text-[var(--cl-faint)] hover:text-[var(--cl-text)]"}`}>Chat</button>
-          <button onClick={go(shell.goCode)} className={`rounded-md py-1.5 ${path === "/chat/code" ? "bg-[var(--cl-card)] text-[var(--cl-text)]" : "text-[var(--cl-faint)] hover:text-[var(--cl-text)]"}`}>Code</button>
+          <button onClick={go(shell.goHome)} className={`rounded-md py-1.5 ${path !== "/chat/code" ? "bg-[var(--cl-chip)] text-[var(--cl-text)]" : "text-[var(--cl-faint)] hover:text-[var(--cl-text)]"}`}>Chat</button>
+          <button onClick={go(shell.goCode)} className={`rounded-md py-1.5 ${path === "/chat/code" ? "bg-[var(--cl-chip)] text-[var(--cl-text)]" : "text-[var(--cl-faint)] hover:text-[var(--cl-text)]"}`}>Code</button>
         </div>
       ) : (
         <div className="px-2 mb-1"><NavRow icon={Code} label="Nebulux Code" onClick={go(shell.goCode)} collapsed active={path === "/chat/code"} /></div>
       )}
 
+      {/* On a phone held sideways there isn't room for both, so the tools and the chats scroll together. */}
+      <div className="flex-1 min-h-0 flex flex-col [@media(max-height:520px)]:block [@media(max-height:520px)]:overflow-y-auto">
       {/* new chat + tools */}
       <nav className="px-2 space-y-0.5">
         <NavRow icon={Plus} label="New chat" accent onClick={go(shell.newChat)} collapsed={collapsed && !mobile} />
@@ -158,7 +162,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
               />
             </div>
           )}
-          <div className="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-2 mt-1 pb-2">
+          <div className="flex-1 min-h-0 overflow-y-auto [@media(max-height:520px)]:overflow-visible sidebar-scroll px-2 mt-1 pb-2">
             {list.length === 0 && <p className="px-2 py-3 text-[13px] text-[var(--cl-faint)]">{needle ? "No chats match" : "No chats yet"}</p>}
             {list.map((c) => (
               <div
@@ -193,7 +197,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
                         <MoreHorizontal className="w-4 h-4" />
                       </button>
                     )}
-                    <span className={`absolute right-1 items-center gap-0.5 bg-[var(--cl-hover)] rounded-md ${actionsFor === c.id ? "flex" : "hidden [@media(hover:hover)]:group-hover:flex"}`}>
+                    <span className={`absolute right-1 items-center gap-0.5 bg-[var(--cl-hover)] rounded-md ${actionsFor === c.id ? "flex" : "hidden [@media(any-hover:hover)]:group-hover:flex"}`}>
                       <button onClick={(e) => (e.stopPropagation(), togglePin(c.id))} className="p-1 rounded hover:text-[var(--cl-accent)]" title={pins.includes(c.id) ? "Unpin" : "Pin"} aria-label="Pin chat">
                         {pins.includes(c.id) ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
                       </button>
@@ -219,6 +223,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
       ) : (
         <div className="flex-1" />
       )}
+      </div>
 
       {/* account */}
       <div className={`relative p-2 border-t border-[color-mix(in_srgb,var(--cl-border)_60%,transparent)] ${collapsed && !mobile ? "z-[60]" : ""}`} data-acct>
@@ -226,7 +231,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
         {menu && (
           // When the sidebar is closed it's only 56px wide: the menu keeps its normal width and
           // opens out beside it, above the page, instead of being squeezed.
-          <div className={`absolute bottom-full mb-1 rounded-xl border border-[var(--cl-border)] bg-[var(--cl-card)] shadow-2xl py-1.5 text-[14px] ${collapsed && !mobile ? "left-2 w-[272px] z-[60]" : "left-2 right-2 z-10"}`}>
+          <div className={`absolute bottom-full mb-1 rounded-xl border border-[var(--cl-border)] bg-[var(--cl-card)] shadow-2xl py-1.5 text-[14px] ${isAdmin ? "[@media(max-height:660px)]:max-h-[calc(100dvh-5.25rem)] [@media(max-height:660px)]:overflow-y-auto" : "[@media(max-height:580px)]:max-h-[calc(100dvh-5.25rem)] [@media(max-height:580px)]:overflow-y-auto"} ${collapsed && !mobile ? "left-2 w-[272px] z-[60]" : "left-2 right-2 z-10"}`}>
             <p className="px-3 pt-1 pb-2 text-[13px] text-[var(--cl-faint)] truncate">{currentUser?.email}</p>
             <button onClick={() => { setMenu(false); setMore(false); openProfile("general"); if (mobile) onClose?.(); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 text-left text-[var(--cl-text)] hover:bg-[color-mix(in_srgb,var(--cl-hover)_70%,transparent)]">
               <Settings className="w-4 h-4 text-[var(--cl-muted)]" />
@@ -269,7 +274,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
                 <ChevronRight className="w-4 h-4 text-[var(--cl-faint)]" />
               </button>
               {more && (
-                <div className={`${mobile ? "relative mx-3 mb-1" : "absolute left-full bottom-0 ml-1 w-48"} rounded-xl border border-[var(--cl-border)] bg-[var(--cl-card)] shadow-2xl py-1.5`}>
+                <div className={`${mobile || shortScreen ? "relative mx-3 mb-1" : "absolute left-full bottom-0 ml-1 w-48"} rounded-xl border border-[var(--cl-border)] bg-[var(--cl-card)] shadow-2xl py-1.5`}>
                   {[["About Nebulux AI", "/about"], ["Guides", "/guides"], ["Terms of Service", "/terms"], ["Privacy Policy", "/privacy"], ["Safety", "/safety"]].map(([l, h]) => (
                     <a key={h} href={h} target="_blank" rel="noopener" onClick={() => { setMenu(false); setMore(false); }} className="block px-3 py-1.5 text-[var(--cl-text)] hover:bg-[color-mix(in_srgb,var(--cl-hover)_70%,transparent)]">{l}</a>
                   ))}

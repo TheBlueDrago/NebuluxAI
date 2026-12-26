@@ -209,6 +209,19 @@ assert(ua.USAGE_MIN === 5 && ua.USAGE_MAX === 500 && ua.USAGE_RECOMMENDED === 10
 assert(ua.usageAmount("5") === 5 && ua.usageAmount("$500") === 500 && ua.usageAmount("4") === null && ua.usageAmount("501") === null && ua.usageAmount("7.5") === null, "an amount typed in has to be whole dollars from $5 to $500");
 assert(ua.USAGE_CREDITS_ON_SALE === false, "usage credits can't be bought while payments are turned off (cloudflare-lib/payments.js)");
 
+// ---- Monitor's "Reset limits" (admin-credits.js) ----
+{
+  await S.openPool(db, "u5", L, Date.now(), "pro");
+  sq.prepare("UPDATE token_pool SET s_used = 100000, w_used = 1000000 WHERE user_id = 'u5'").run();
+  assert(S.poolView(await S.readPool(db, "u5"), L).out === "week", "someone who has used up both limits");
+  await S.openPool(db, "u6", L, Date.now(), "pro");
+  await S.chargePool(db, "u6", await S.readPool(db, "u6"), 500, L);
+  await S.resetPool(db, "u5");
+  const v5 = S.poolView(await S.readPool(db, "u5"), L);
+  assert(!v5.out && v5.session.used === 0 && v5.week.used === 0 && v5.session.resetAt === null, "after a reset both are empty, and the 5 hours start with their next message");
+  assert((await S.openPool(db, "u5", L, Date.now(), "pro")).ok && (await S.readPool(db, "u6")).sUsed === 500, "they can write again right away, and nobody else's limits changed");
+}
+
 // ---- spending usage credits past the 5-hour limit ($1 for every 10,000 tokens) ----
 assert(U.TOKENS_PER_DOLLAR === 10000 && U.costOf(10000) === 1 && U.costOf(2300) === 0.23, "usage credits: $1 for every 10,000 tokens (an everyday reply is about $0.23)");
 me = { id: "u7", role: "user", email: "kid7@example.com" };

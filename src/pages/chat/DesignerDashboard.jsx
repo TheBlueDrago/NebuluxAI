@@ -19,6 +19,7 @@ import { zipToSite } from "@/lib/zipSite";
 import { siteAddress } from "@/lib/siteNaming";
 import { checkUpload } from "@/lib/fileCheck";
 import { hasProFeatures, hasSpace } from "@/lib/plans";
+import { useAutoGrow } from "@/hooks/useAutoGrow";
 
 const SUGGESTIONS = [
   "A portfolio site for a photographer",
@@ -206,7 +207,7 @@ function SiteCard({ site, onEdit, onToggleHidden, onDelete, inGallery, onToggleG
         <button
           onClick={() => onDelete(site)}
           title="Delete"
-          className="flex items-center justify-center px-2.5 py-1.5 rounded-lg bg-red-900/50 text-red-300 text-xs hover:bg-red-900/70 transition-colors"
+          className="flex items-center justify-center px-2.5 py-1.5 rounded-lg border border-red-500/40 text-red-400 text-xs hover:bg-red-500/10 transition-colors"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
@@ -229,6 +230,7 @@ export default function DesignerDashboard() {
   // Sites an admin took down (see functions/page-status.js), so owners can tell.
   const [takenDown, setTakenDown] = useState(() => new Set());
   const textareaRef = useRef(null);
+  useAutoGrow(textareaRef, prompt);
 
   const opusAllowed = hasProFeatures(effPlan);
   const fableAllowed = hasSpace(effPlan);
@@ -376,7 +378,7 @@ export default function DesignerDashboard() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-black text-slate-100 overflow-hidden relative">
+    <div className="h-[100dvh] flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-black text-slate-100 overflow-hidden relative">
       <div className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-indigo-600/15 rounded-full blur-[120px]" />
 
       {sidebarOpen && <Sidebar />}
@@ -430,7 +432,7 @@ export default function DesignerDashboard() {
               }}
               placeholder="A landing page for a coffee brand, with a menu and contact form..."
               rows={3}
-              className="w-full bg-transparent resize-none outline-none text-slate-100 placeholder:text-slate-500 text-sm sm:text-base"
+              className="w-full bg-transparent resize-none outline-none text-slate-100 placeholder:text-slate-500 text-sm sm:text-base max-h-72"
             />
             <div className="flex items-center justify-between mt-2">
               <AiChooser value={selectedAi} onChange={setSelectedAi} plan={effPlan} allowFable={true} />

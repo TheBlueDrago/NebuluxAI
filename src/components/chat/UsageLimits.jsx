@@ -71,7 +71,7 @@ function ExtraUsage({ credits, text, muted, cl }) {
   return (
     <div className={`mt-5 pt-4 border-t ${box}`}>
       <p className={`text-[14px] font-medium ${text}`}>Extra usage</p>
-      <p className={`mt-1 text-[12.5px] ${muted}`}>Usage credits keep every AI going when you hit your 5-hour limit, until it resets. They can't extend your weekly limit, and what they pay for still counts toward it: when the week is used up, upgrade or use the API.</p>
+      <p className={`mt-1 text-[12.5px] ${muted}`}>Usage credits keep every AI going when you hit your 5-hour limit, until it resets. They can't extend your weekly limit, and what they pay for still counts toward it{USAGE_CREDITS_ON_SALE ? ": when the week is used up, upgrade or use the API." : ". They can't be bought yet: payments are turned off for now."}</p>
       <div className="mt-3 flex items-center justify-between gap-3">
         <div>
           <p className={`text-[13px] ${muted}`}>Usage credits</p>

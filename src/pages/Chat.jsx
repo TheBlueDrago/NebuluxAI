@@ -69,10 +69,10 @@ function ChatLayout() {
 
   // The profile opens over whatever page is showing (see openProfile), so that page stays put behind it.
   const profileView = loc.state?.profile;
-  // Settings and the account menu open the Claude-style window; the other views are the older one.
+  // Settings (and old "main" links) open the Settings window; one account job at a time opens the small one.
   const claudeView = profileView === "main" || profileView === "settings" || SETTINGS_TABS.includes(profileView);
   const profileOpen = !!profileView && !claudeView;
-  const showTabbar = ["/chat/designer", "/chat/designer/build"].includes(loc.pathname) && !isBanned && !isBlocked && !isUnverified;
+  const showTabbar = ["/chat/designer", "/chat/designer/build", "/chat/game-designer"].includes(loc.pathname) && !isBanned && !isBlocked && !isUnverified;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black overflow-hidden relative">
@@ -96,15 +96,13 @@ function ChatLayout() {
       <ClaudeSettings open={claudeView} initialTab={profileView} onClose={closeProfile} />
       <Profile
         open={profileOpen}
-        initialView={profileView || "main"}
+        initialView={profileView || ""}
         onClose={closeProfile}
         onBack={() => {
           const from = loc.state?.profileFrom;
           if (from && (from === "main" || from === "settings" || SETTINGS_TABS.includes(from))) openProfile(from);
           else closeProfile();
         }}
-        onMonitor={() => navigate("/chat/monitor", { replace: true })}
-        onPromos={() => navigate("/chat/promos", { replace: true })}
       />
       <TeamWelcomePopup onAddPeople={() => openProfile("membership")} />
       <PromoExpiredPopup />
@@ -114,8 +112,8 @@ function ChatLayout() {
           onChat={shell.goHome}
           onCode={shell.goCode}
           onDesigner={shell.goDesigner}
-          onSettings={() => openProfile("main")}
-          profileOpen={profileOpen}
+          onSettings={() => openProfile("general")}
+          profileOpen={!!profileView}
         />
       )}
     </div>

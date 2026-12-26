@@ -164,6 +164,13 @@ export async function chargePool(db, userId, row, used, limits = POOL_LIMITS.fre
   return toRow(r);
 }
 
+// Monitor's "Reset limits" (admin-credits.js): both windows are empty again, and the 5 hours start with the
+// person's next message, just like after an upgrade.
+export async function resetPool(db, userId) {
+  await ensure(db);
+  await db.prepare("UPDATE token_pool SET s_start = 0, s_used = 0, w_used = 0 WHERE user_id = ?").bind(userId).run();
+}
+
 // "2 hours 10 minutes", "3 days 4 hours", "12 minutes" (the limit's message).
 export function waitText(ms) {
   const mins = Math.max(1, Math.ceil(ms / 60000)), d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;

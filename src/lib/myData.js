@@ -1,11 +1,10 @@
 import { base44 } from "@/api/base44Client";
 import { siteUrl } from "@/lib/blackholeDomain";
 
-// Settings → Security → Download my data: a copy of what Nebulux AI keeps about this
-// account (including the AI activity record the Privacy Policy describes), as one JSON file.
-// Each part is loaded on its own, so one that fails is noted in the file instead of stopping
-// the rest. Chats aren't in it: they're kept in this browser and have their own backup
-// (src/lib/chatBackup.js).
+// Settings → Security → Download my data: a copy of what Nebulux AI keeps about this account, as one JSON file:
+// the parts below, and everything else the server has (cloudflare-lib/mydata.js: birthday, limits, friends,
+// messages, comments, avatar, devices, connected apps...). Each part is loaded on its own, so one that fails is
+// noted in the file instead of stopping the rest.
 export const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o && o[k] !== undefined && o[k] !== null).map((k) => [k, o[k]]));
 
 const PURCHASE_FIELDS = ["productName", "productId", "quantity", "amount", "currency", "status", "created_date", "paidAt", "canceledAt"];
@@ -15,9 +14,9 @@ export async function collectMyData(user) {
   const out = {
     app: "nebulux-ai",
     kind: "my-data",
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
-    account: pick(user, ["id", "email", "full_name", "role", "created_date"]),
+    account: { ...pick(user, ["id", "email", "role", "created_date"]), [user?.name_set ? "username" : "nameForNow"]: user?.full_name || undefined },
   };
   const part = async (name, load) => {
     try {
@@ -27,11 +26,14 @@ export async function collectMyData(user) {
     }
   };
   await Promise.all([
-    part("credits", async () => {
+    part("plan", async () => {
       const d = (await base44.functions.invoke("credits")).data || {};
-      return pick(d, ["plan", "planSource", "tiers", "bonus", "resetsAt"]);
+      return pick(d, ["plan", "planSource", "planEndsAt"]);
     }),
-    // What's kept about your AI use this month: counts, and the start of your latest questions.
+    // Chats saved with the account, so they show on every device (functions/.../chat-sync.js).
+    part("chats", async () => (await base44.functions.invoke("chat-sync", { action: "load" })).data?.chats || []),
+    part("saved", async () => (await base44.functions.invoke("my-data", {})).data?.data || {}),
+    // How often each AI was used this month (cloudflare-lib/credits.js activity).
     part("aiActivityThisMonth", async () => (await base44.functions.invoke("credits", { action: "my-activity" })).data?.activity || null),
     part("purchases", async () => {
       const rows = await base44.entities.Base44Purchase.filter({ appUserId: user.id }, "-created_date", 200);
@@ -59,6 +61,11 @@ export async function collectMyData(user) {
       return d ? pick(d, ["gameName", "title", "genre", "html"]) : null;
     }),
   ]);
+  // The server's parts stand next to the others instead of inside one.
+  if (out.saved && !out.saved.error) {
+    const { saved, ...rest } = out;
+    return { ...rest, ...saved };
+  }
   return out;
 }
 

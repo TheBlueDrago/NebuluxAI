@@ -374,7 +374,7 @@ function FriendsTab({ onPlay }) {
   const [who, setWho] = useState("");
   const [note, setNote] = useState("");
   const [copied, setCopied] = useState(false);
-  const load = useCallback(() => base44.functions.invoke("social", { action: "friends" }).then((r) => setD(r?.data)).catch(() => setD({ friends: [], incoming: [], outgoing: [], code: "" })), []);
+  const load = useCallback(() => base44.functions.invoke("social", { action: "friends" }).then((r) => setD({ friends: [], incoming: [], outgoing: [], code: "", ...r?.data })).catch(() => setD({ friends: [], incoming: [], outgoing: [], code: "" })), []);
   useEffect(() => {
     load();
     const t = setInterval(load, 30000);

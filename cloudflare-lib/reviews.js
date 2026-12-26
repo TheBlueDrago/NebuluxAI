@@ -4,6 +4,7 @@
 // starred out, and links, numbers, accounts and personal details aren't posted at all. A comment reported by
 // three different people is hidden until an admin looks at it (Monitor → Reported comments).
 import { cleanChat } from "./chatFilter.js";
+import { chosenName } from "./username.js";
 
 export const COMMENT_MAX = 300;
 export const HIDE_AT = 3;
@@ -50,7 +51,7 @@ export async function addComment(db, kind, item, user, raw, now = Date.now()) {
   if (c.text.length < 2) return { error: "Write a little more." };
   const same = await db.prepare("SELECT id FROM comments WHERE kind = ? AND item = ? AND user_id = ? AND text = ?").bind(kind, item, user.id, c.text).first();
   if (same) return { error: "You already posted that." };
-  await db.prepare("INSERT INTO comments (kind, item, user_id, name, text, at) VALUES (?, ?, ?, ?, ?, ?)").bind(kind, item, user.id, shortName(user.full_name || user.name), c.text, now).run();
+  await db.prepare("INSERT INTO comments (kind, item, user_id, name, text, at) VALUES (?, ?, ?, ?, ?, ?)").bind(kind, item, user.id, shortName(chosenName(user)), c.text, now).run();
   return { ok: true };
 }
 // One report per person per comment; the third hides it until an admin decides.

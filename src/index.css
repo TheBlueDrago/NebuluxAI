@@ -246,8 +246,8 @@ body * { scrollbar-width: thin; }
 .claude-composer .bg-slate-800\/70:hover { background-color: var(--cl-border) !important; }
 
 /* Claude-style screens (sidebar, chat home): one set of colors for dark, one for light mode. */
-:root { --cl-bg: #0c0a1d; --cl-side: #080616; --cl-card: #17132f; --cl-border: #2d2654; --cl-text: #f3f0ff; --cl-muted: #c6bfeb; --cl-faint: #8c85b8; --cl-hover: #1f1a40; --cl-accent: #c86cf2; --cl-accent2: #6f5cff; --cl-focus: #5a4ba3; }
-:root.light { --cl-bg: #f7f4ff; --cl-side: #efe9ff; --cl-card: #ffffff; --cl-border: #ddd3f7; --cl-text: #1b1433; --cl-muted: #3e3466; --cl-faint: #786da3; --cl-hover: #e6defc; --cl-accent: #9b4dca; --cl-accent2: #6a4cff; --cl-focus: #b9a8ef; }
+:root { --cl-bg: #0c0a1d; --cl-side: #080616; --cl-card: #17132f; --cl-border: #2d2654; --cl-text: #f3f0ff; --cl-muted: #c6bfeb; --cl-faint: #8c85b8; --cl-hover: #1f1a40; --cl-accent: #c86cf2; --cl-accent2: #6f5cff; --cl-focus: #5a4ba3; --cl-chip: #3a3070; }
+:root.light { --cl-bg: #f7f4ff; --cl-side: #efe9ff; --cl-card: #ffffff; --cl-border: #ddd3f7; --cl-text: #1b1433; --cl-muted: #3e3466; --cl-faint: #786da3; --cl-hover: #e6defc; --cl-accent: #9b4dca; --cl-accent2: #6a4cff; --cl-focus: #b9a8ef; --cl-chip: #ffffff; }
 
 /* Account and settings window (Profile.jsx): Claude's flat look, in both themes. */
 .claude-modal { background: var(--cl-card) !important; border-color: var(--cl-border) !important; color: var(--cl-text); }
@@ -292,7 +292,14 @@ html[data-chat-font="system"] .font-serif { font-family: ui-sans-serif, system-u
 
 /* Phones and tablets: the chat box tool buttons are big enough for a thumb. */
 @media (pointer: coarse) {
-  .nx-tools button { min-width: 38px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+  .nx-tools button { min-width: 38px; min-height: 38px; align-items: center; justify-content: center; }
+  /* (not the ones hidden on phones, like Browser: its panel only exists on wider screens) */
+  .nx-tools button:not(.hidden) { display: inline-flex; }
+}
+/* On phones that row of buttons stays one row: the space around each is enough. */
+@media (pointer: coarse) and (max-width: 640px) {
+  .nx-tools { column-gap: 0; padding-left: 4px; padding-right: 4px; }
+  .nx-tools > div > button { padding-left: 5px; padding-right: 5px; }
 }
 
 /* Phones and tablets: side menu rows are easier to tap. */

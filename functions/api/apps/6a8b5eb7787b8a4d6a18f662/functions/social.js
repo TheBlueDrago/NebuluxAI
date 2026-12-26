@@ -9,10 +9,11 @@
 // { action: "send", to, text } / { action: "messages", with } -> chat with a friend (filtered)
 // { action: "players", game }                  -> { players: [name] } (no sign-in needed)
 // { action: "playingCounts" }                  -> { counts: { game: n } } (no sign-in needed)
-import { json } from "../../../../../cloudflare-lib/published.js";
+import { json, refuseBlocked } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";
 import { cleanChat } from "../../../../../cloudflare-lib/chatFilter.js";
+import { chosenName } from "../../../../../cloudflare-lib/username.js";
 
 export const DEFAULT_AVATAR = { skin: "#f5c99a", shirt: "#d62828", pants: "#2a4a8a", hat: "straw", hatColor: "#f2c94c", face: "smile", design: "plain", legs: "pants", back: "none", trail: "none", walk: "normal" };
 const HATS = ["none", "straw", "tricorn", "bandana", "helmet", "cap", "crown", "tophat", "viking", "wizard", "headphones", "halo"];
@@ -76,8 +77,8 @@ function ensure(db) {
 }
 
 const userName = async (db, id) => {
-  const r = await db.prepare("SELECT json_extract(data, '$.full_name') AS n FROM rows WHERE entity = 'User' AND id = ?").bind(id).first().catch(() => null);
-  return (r && r.n) || "Player";
+  const r = await db.prepare("SELECT json_extract(data, '$.full_name') AS full_name, json_extract(data, '$.name_set') AS name_set FROM rows WHERE entity = 'User' AND id = ?").bind(id).first().catch(() => null);
+  return chosenName(r) || "Player";
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -117,6 +118,11 @@ export async function onRequestPost({ request, env }) {
     if (!user) return json({ error: "Sign in to use friends and avatars." }, 401);
     await ensure(db);
     const me = user.id;
+    // A suspended or banned account can look, and take friends away, but not reach anyone.
+    if (["send", "add", "accept", "setAvatar", "playing"].includes(body.action)) {
+      const refused = await refuseBlocked(env, user);
+      if (refused) return refused;
+    }
 
     if (body.action === "avatar") {
       const r = await db.prepare("SELECT data FROM avatars WHERE user_id = ?").bind(me).first();
@@ -208,7 +214,7 @@ export async function onRequestPost({ request, env }) {
       // A friend code (the end of their account id), or an exact username used by only one person.
       let rows = (await db.prepare("SELECT id FROM rows WHERE entity = 'User' AND upper(substr(replace(id, '-', ''), -8)) = ? LIMIT 2").bind(who.toUpperCase()).all()).results || [];
       if (rows.length > 1) return json({ error: "That friend code matches more than one person. Try their username." }, 409);
-      if (!rows.length) rows = (await db.prepare("SELECT id FROM rows WHERE entity = 'User' AND lower(json_extract(data, '$.full_name')) = lower(?) LIMIT 2").bind(who).all()).results || [];
+      if (!rows.length) rows = (await db.prepare("SELECT id FROM rows WHERE entity = 'User' AND json_extract(data, '$.name_set') AND lower(json_extract(data, '$.full_name')) = lower(?) LIMIT 2").bind(who).all()).results || [];
       if (!rows.length) return json({ error: "Nobody found with that friend code or username." }, 404);
       if (rows.length > 1) return json({ error: "More than one person has that username. Ask them for their friend code." }, 409);
       const them = rows[0].id;

@@ -360,8 +360,10 @@ assert(s === 200 && b.open === JSON.parse(store.get("contact")).messages.length,
 {
   const { publicName } = await import(R + "cloudflare-lib/published.js");
   const { makerName } = await import(R + "src/lib/blackholeDomain.js");
-  assert(publicName({ full_name: "Nebulux AI" }) === "" && publicName({ full_name: "Admin Bob" }) === "", "official-sounding first names aren't published");
-  assert(publicName({ full_name: "Maya Chen" }) === "Maya" && publicName({ full_name: "Steam Fan" }) === "Steam", "normal names are");
+  const chose = (full_name) => ({ full_name, name_set: true }); // they've picked a username
+  assert(publicName(chose("Nebulux AI")) === "" && publicName(chose("Admin Bob")) === "", "official-sounding first names aren't published");
+  assert(publicName(chose("Maya Chen")) === "Maya" && publicName(chose("Steam Fan")) === "Steam", "normal names are");
+  assert(publicName({ full_name: "maya.chen2011" }) === "" && publicName(null) === "", "no name is published before someone has picked a username (it starts as part of their email)");
   assert(makerName("Nebulux AI Official") === "" && makerName("Support Team") === "" && makerName("a@b.com") === "", "records can't show an official-looking maker");
   assert(makerName("Maya") === "Maya", "normal maker names still show");
 }

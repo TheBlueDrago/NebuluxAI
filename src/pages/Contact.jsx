@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, Phone, Loader2, CheckCircle2, Briefcase, Handshake } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -11,7 +11,7 @@ import EmailText from "@/components/EmailText";
 // Keys must match TOPICS in cloudflare-lib/contact.js.
 const TOPICS = [
   ["account", "Account or sign-in"],
-  ["billing", "Plans, credits or payments"],
+  ["billing", "Plans, usage or payments"],
   ["bug", "Something isn't working"],
   ["ai", "A problem with an AI reply"],
   ["security", "A security problem or scam"],
@@ -39,6 +39,17 @@ export default function Contact() {
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const typo = useEmailTypo(email);
+  const replyTo = signedInEmail && !otherEmail ? signedInEmail : email.trim();
+  // "For your business" and "Partners": pick the topic and go to the message, which is further down on phones.
+  const messageBox = useRef(null);
+  const write = (t) => {
+    setTopic(t);
+    setSent(false);
+    setTimeout(() => {
+      messageBox.current?.focus({ preventScroll: true });
+      messageBox.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 30);
+  };
 
   useEffect(() => {
     base44.auth.me().then((u) => setSignedInEmail(u?.email || "")).catch(() => {});
@@ -59,7 +70,7 @@ export default function Contact() {
     setBusy(true);
     setError("");
     try {
-      const res = await base44.functions.invoke("contact", { action: "send", topic, message, email: signedInEmail && !otherEmail ? signedInEmail : email.trim(), website });
+      const res = await base44.functions.invoke("contact", { action: "send", topic, message, email: replyTo, website });
       if (res.data?.error) setError(res.data.error);
       else setSent(true);
     } catch (err) {
@@ -93,14 +104,14 @@ export default function Contact() {
               <span className="block text-white font-medium">{CONTACT_PHONE}</span>
             </span>
           </a>
-          <button type="button" onClick={() => setTopic("business")} className="w-full text-left flex items-center gap-4 rounded-2xl bg-slate-900/60 border border-slate-700/50 p-5 hover:border-indigo-500/50">
+          <button type="button" onClick={() => write("business")} className="w-full text-left flex items-center gap-4 rounded-2xl bg-slate-900/60 border border-slate-700/50 p-5 hover:border-indigo-500/50">
             <span className="w-12 h-12 shrink-0 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center"><Briefcase className="w-6 h-6 text-sky-300" /></span>
             <span>
               <span className="block text-white font-medium">For your business</span>
               <span className="block text-sm text-slate-400">Websites, selling online, teams</span>
             </span>
           </button>
-          <button type="button" onClick={() => setTopic("partnership")} className="w-full text-left flex items-center gap-4 rounded-2xl bg-slate-900/60 border border-slate-700/50 p-5 hover:border-indigo-500/50">
+          <button type="button" onClick={() => write("partnership")} className="w-full text-left flex items-center gap-4 rounded-2xl bg-slate-900/60 border border-slate-700/50 p-5 hover:border-indigo-500/50">
             <span className="w-12 h-12 shrink-0 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/30 flex items-center justify-center"><Handshake className="w-6 h-6 text-fuchsia-300" /></span>
             <span>
               <span className="block text-white font-medium">Partners, investors and acquirers</span>
@@ -113,7 +124,7 @@ export default function Contact() {
             <div className="text-center space-y-3">
               <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
               <h2 className="text-xl font-semibold text-white">Message sent</h2>
-              <p className="text-sm text-slate-400">Thanks — we'll reply to {signedInEmail || email}.</p>
+              <p className="text-sm text-slate-400">Thanks! We'll reply to {replyTo}.</p>
             </div>
           ) : (
             <form onSubmit={submit} className="relative space-y-4">
@@ -145,18 +156,18 @@ export default function Contact() {
               )}
               <label className="block text-sm">
                 <span className="text-slate-400">Message</span>
-                <textarea required rows={5} value={message} onChange={(e) => setMessage(e.target.value.slice(0, 2000))} className={`${field} resize-none`} />
+                <textarea ref={messageBox} required rows={5} value={message} onChange={(e) => setMessage(e.target.value.slice(0, 2000))} className={`${field} resize-none`} />
               </label>
               {error && <p className="text-sm text-red-400">{error}</p>}
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-lg py-2.5"
+                className="w-full inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-[#fff] font-medium rounded-lg py-2.5"
               >
                 {busy && <Loader2 className="w-4 h-4 animate-spin" />} Send
               </button>
               <p className="text-[11px] text-slate-400 text-center">
-                We'll never ask for your password or card number. To report a published site or game, use the Report link on it. See our{" "}
+                We'll never ask for your password or card number. To report a published site or game, use <Link to="/report" className="underline">Report a page</Link>. See our{" "}
                 <Link to="/privacy" className="underline">Privacy Policy</Link>.
               </p>
             </form>

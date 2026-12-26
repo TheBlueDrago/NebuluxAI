@@ -3,7 +3,7 @@
 // Run: node scripts/test-own-backend.mjs
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
-import { handleEntities, create } from "../cloudflare-lib/db.js";
+import { handleEntities, create, getRow } from "../cloudflare-lib/db.js";
 import { handleAuth, sessionUser } from "../cloudflare-lib/auth.js";
 
 const assert = (c, m) => {
@@ -117,9 +117,19 @@ assert(r.status === 200 && r.body.length === 0, "promo codes are hidden from nor
 r = await call(null, "POST", "entities/PublishedGame", { name: "x" });
 assert(r.status === 401, "signed out: can't publish");
 
-// Deleting your account removes your sign-in too.
+// A username follows the same rules on the server as in the app.
+r = await call(newTok, "PUT", "entities/User/me", { full_name: "  Star   Fox ", name_set: true });
+assert(r.status === 200 && r.body.full_name === "Star Fox", "a username is saved, tidied");
+r = await call(newTok, "PUT", "entities/User/me", { full_name: "Nebulux Support" });
+assert(r.status === 400 && /official/.test(r.body.message), "a name that looks official is refused");
+r = await call(newTok, "PUT", "entities/User/me", { full_name: "<b>hi</b>" });
+assert(r.status === 400 && (await getRow(db, "User", me.id)).full_name === "Star Fox", "so is one with other characters, and the old name stays");
+
+// An account isn't deleted on its own: delete-account.js takes everything that belongs to it along (test-child.mjs).
 r = await call(newTok, "DELETE", `entities/User/${me.id}`);
-assert(r.status === 200 && !(await sessionUser(db, req(newTok))), "deleting your account signs you out everywhere");
+assert(r.status === 403 && (await sessionUser(db, req(newTok))), "nobody deletes just the account record and leaves the rest behind");
+r = await call(bossTok, "DELETE", `entities/User/${me.id}`);
+assert(r.status === 200 && !(await sessionUser(db, req(newTok))), "when an account record goes, it's signed out everywhere");
 
 // "Continue with Google" (Google's answer is faked here).
 const { googleStart, googleCallback } = await import("../cloudflare-lib/auth.js");

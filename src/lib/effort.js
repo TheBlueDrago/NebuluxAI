@@ -1,8 +1,8 @@
 import { useState, useCallback } from "react";
 
 // Effort levels for every AI. Higher levels let Gemini think longer (slower,
-// smarter) and cost more credits; the server (chatCompletion.js / credits.js)
-// applies the thinking settings and the credit multiplier.
+// smarter), which uses more tokens; the server (chatCompletion.js / creditSession.js)
+// applies the thinking settings and counts the real tokens.
 export const EFFORTS = [
   { id: "low", label: "Low", mult: 1, hint: "Fastest replies. Great for quick questions." },
   { id: "medium", label: "Medium", mult: 1, hint: "Balanced speed and smarts. The default." },

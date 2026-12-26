@@ -25,9 +25,9 @@ export function limitError(kind, plan, owned, now = new Date()) {
   const rows = Array.isArray(owned) ? owned : [];
   if (kind === "site") {
     const lim = siteLimit(plan);
-    return rows.length >= lim ? `Your ${plan} plan allows ${lim} website${lim === 1 ? "" : "s"}. Delete one in Settings → Published Websites${orUpgrade()}.` : "";
+    return rows.length >= lim ? `Your ${plan} plan allows ${lim} website${lim === 1 ? "" : "s"}. Delete one in Settings → Privacy → Published websites${orUpgrade()}.` : "";
   }
   const lim = gameLimit(plan);
   const used = rows.filter((g) => sameMonth(g.created_date, now)).length;
-  return used >= lim ? `Your ${plan} plan allows ${lim} new game${lim === 1 ? "" : "s"} per month. Delete one in Settings → Published Games${orUpgrade()}.` : "";
+  return used >= lim ? `Your ${plan} plan allows ${lim} new game${lim === 1 ? "" : "s"} per month. Delete one in Settings → Privacy → Published games${orUpgrade()}.` : "";
 }

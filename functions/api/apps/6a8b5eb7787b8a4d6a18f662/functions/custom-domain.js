@@ -12,7 +12,7 @@
 // with "SSL and Certificates: Edit" on that zone). KV (PUBLISHED_HTML):
 //   domain:<hostname>   -> { site, owner, id }   (read by the router)
 //   sitedomain:<site>   -> { hostname, id }
-import { json } from "../../../../../cloudflare-lib/published.js";
+import { json, refuseBlocked } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { pageFor } from "../../../../../cloudflare-lib/pagesource.js";
 import { allow } from "../../../../../cloudflare-lib/ratelimit.js";
@@ -232,6 +232,8 @@ export async function onRequestPost(context) {
     }
 
     if (body.action === "add") {
+      const refused = await refuseBlocked(env, user);
+      if (refused) return refused;
       if (current) return json({ error: "This website already has a domain. Remove it first to use a different one." }, 400);
       const hostname = cleanHostname(body.hostname);
       if (!hostname) {

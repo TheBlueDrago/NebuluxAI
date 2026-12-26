@@ -18,7 +18,7 @@ const day = (iso) => {
   return Number.isFinite(t) ? new Date(t).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
 };
 
-// Settings → Subscriptions → Your purchases: what this account has paid for, from its own
+// Settings → Billing → Subscription and team → Your purchases: what this account has paid for, from its own
 // Base44Purchase records (only the payment functions can write them; people can read their own).
 // Checkouts that were never paid aren't listed.
 export default function PurchaseHistory() {

@@ -1,6 +1,7 @@
 // Offline test for bans and blocks (cloudflare-lib/bans.js): an account an admin banned or
 // blocked can't publish, use promo codes, claim referral credits, invite team members or feature
-// a site, and editing its own User row can't lift that. Base44 (fetch) and KV are faked.
+// a site, its websites and games are offline until it's lifted (as the Terms say), and editing its own
+// User row can't lift that. Base44 (fetch) and KV are faked.
 // Run: node scripts/test-bans.mjs
 const assert = (c, m) => {
   if (!c) {
@@ -91,6 +92,69 @@ assert(r.status === 400 && !/blocked/.test(r.data.error || ""), "after the ban i
   assert(banned && banned.removed && !banned.html, "a banned owner's direct-write page isn't served");
   const fine = await pageFor(req, kv, "site", "fine");
   assert(fine && fine.html && fine.html.includes("Hello"), "someone else's is");
+}
+
+// Suspended, banned or removed: the websites and games they published through the app go offline, and come
+// back when it's lifted (Terms, "Suspension and removal").
+{
+  const { pageFor, ownerOffline, OFFLINE_WHY } = await import(R("cloudflare-lib/pagesource.js"));
+  const { applyGrant } = await import(R("cloudflare-lib/credits.js"));
+  const { OFFLINE_KEY, forgetRemoved } = await import(R("cloudflare-lib/bans.js"));
+  const { useOwnDb } = await import(R("cloudflare-lib/published.js"));
+  const doc = (t) => `<!DOCTYPE html><html><body><h1>${t}</h1></body></html>`;
+  const recs = { PublishedSite: [{ id: "s1", name: "shop", html: "", created_by_id: "sus1", created_date: "2026-09-01" }, { id: "s2", name: "blog", html: "", created_by_id: "good1", created_date: "2026-09-01" }],
+    PublishedGame: [{ id: "g1", name: "tag", html: "", created_by_id: "sus1", created_date: "2026-09-01" }, { id: "g2", name: "golf", html: "", created_by_id: "good1", created_date: "2026-09-01" }] };
+  globalThis.fetch = async (url) => {
+    const u = new URL(String(url)), m = /\/entities\/(PublishedSite|PublishedGame)$/.exec(u.pathname);
+    if (!m) return new Response("[]");
+    const q = JSON.parse(u.searchParams.get("q") || "{}");
+    return new Response(JSON.stringify(recs[m[1]].filter((x) => !q.name || x.name === q.name)));
+  };
+  const pages = { "site:shop": [doc("Shop"), "sus1"], "site:blog": [doc("Blog"), "good1"], "game:tag": [doc("Tag"), "sus1"], "game:golf": [doc("Golf"), "good1"] };
+  const kv2 = { ...kv, get: async (k, t) => (pages[k] ? pages[k][0] : kv.get(k, t)), getWithMetadata: async (k) => (pages[k] ? { value: pages[k][0], metadata: { owner: pages[k][1] } } : { value: null, metadata: null }) };
+  store.set("showcase", JSON.stringify({ shop: { owner: "sus1", title: "Shop", added: "2026-09-02" }, blog: { owner: "good1", title: "Blog", added: "2026-09-01" } }));
+  const req = new Request("https://x/");
+  const open = async (kind, name) => (await pageFor(req, kv2, kind, name)) || {};
+  const post = async (name, body) => (await (await import(R(F + name + ".js"))).onRequestPost({ request: new Request("https://x/", { method: "POST", headers: { "cf-connecting-ip": "6.6.6." + Math.floor(Math.random() * 250) }, body: JSON.stringify(body) }), env: { PUBLISHED_HTML: kv2 } })).json();
+  const lists = async () => {
+    const plays = await (await (await import(R(F + "game-plays.js"))).onRequest({ request: req, env: { PUBLISHED_HTML: kv2 } })).json();
+    const gallery = await (await (await import(R(F + "showcase.js"))).onRequest({ request: req, env: { PUBLISHED_HTML: kv2 } })).json();
+    return { out: plays.takenDown.join(), gallery: gallery.sites.map((s) => s.name).join() };
+  };
+  assert((await open("site", "shop")).html && (await open("game", "tag")).html, "before: the website and the game are online");
+  await applyGrant(kv2, "sus1", { blockedUntil: new Date(Date.now() + 864e5).toISOString() });
+  let s = await open("site", "shop"), g = await open("game", "tag");
+  assert(s.offline && !s.html && g.offline && !g.html && s.removed === OFFLINE_WHY && !/block|ban|suspend/i.test(s.removed), "suspended: both are offline, without telling visitors why");
+  const page = await post("get-site-html", { name: "shop" });
+  assert(/This site is offline/.test(page.html) && !page.html.includes("<h1>Shop"), "visitors see that the site is offline");
+  assert(/This game is offline/.test((await post("get-game-html", { name: "tag" })).html), "...and the game");
+  const direct = await (await (await import(R("functions/published/%5Bkind%5D/%5Bname%5D.js"))).onRequestGet({ params: { kind: "site", name: "shop" }, env: { PUBLISHED_HTML: kv2 } })).text();
+  assert(/This site is offline/.test(direct), "the page's other address is offline too");
+  assert(/isn't taking messages/.test((await post("site-form", { site: "shop", fields: { name: "A" } })).error || ""), "its forms take no messages");
+  let l = await lists();
+  assert(l.out === "tag" && l.gallery === "blog", `the Arcade and the gallery leave them out (${l.out} | ${l.gallery})`);
+  assert((await open("site", "blog")).html && (await open("game", "golf")).html, "nobody else's pages change");
+  await applyGrant(kv2, "sus1", { blockedUntil: new Date(Date.now() - 1000).toISOString() });
+  l = await lists();
+  assert((await open("site", "shop")).html && l.out === "" && l.gallery === "shop,blog", "when the suspension is over, they're back by themselves");
+  await applyGrant(kv2, "sus1", { banned: true, blockedUntil: null });
+  assert((await open("site", "shop")).offline && JSON.parse(store.get(OFFLINE_KEY)).sus1 === "", "banned: offline with no end date");
+  await applyGrant(kv2, "sus1", { banned: false });
+  assert((await open("site", "shop")).html && !("sus1" in JSON.parse(store.get(OFFLINE_KEY))), "unbanned: online again");
+  await applyGrant(kv2, "sus1", { removed: true, email: "sus@example.com" });
+  assert((await open("game", "tag")).offline, "removed: offline");
+  await forgetRemoved(kv2, { userId: "sus1", email: "sus@example.com" });
+  assert(!("sus1" in JSON.parse(store.get(OFFLINE_KEY))), "deleting the account clears it from the list");
+  await applyGrant(kv2, "sus1", { networkLimit: true, removed: false });
+  assert(!("sus1" in JSON.parse(store.get(OFFLINE_KEY) || "{}")), "an account that's only on hold isn't on the list");
+  // An admin is never blocked by mistake (the same rule as everywhere else).
+  store.set("grant:boss1", JSON.stringify({ banned: true }));
+  const row = { id: "boss1", entity: "User", data: JSON.stringify({ role: "admin" }) };
+  useOwnDb({ prepare: () => ({ bind: () => ({ first: async () => row }) }) });
+  const bossOff = await ownerOffline(kv2, "boss1");
+  row.data = JSON.stringify({ role: "user" });
+  assert(!bossOff && (await ownerOffline(kv2, "boss1")), "an admin's pages stay online, anyone else's with the same ban don't");
+  useOwnDb(null);
 }
 
 // Monitor's "Take down all their pages": every page the account really owns goes offline, but

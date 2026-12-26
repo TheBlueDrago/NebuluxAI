@@ -5,7 +5,8 @@ import { checkGameServer, watchLiveGames } from "@/lib/liveGames";
 
 // Monitor → Game server: the live server behind real players in Nebula Royale, Nebula Brawl and the Arcade
 // (nebula-royale/server, a Cloudflare Worker). Shows if it's up, if it has the latest deploy, and who is playing now.
-const DEPLOY = "cd C:\bhai\nebula-royale\server; node C:\NebuluxSites\node_modules\wrangler\bin\wrangler.js deploy";
+// (String.raw: in a normal string the backslashes would turn into other characters and scramble the command.)
+const DEPLOY = String.raw`cd C:\bhai\nebula-royale\server; node C:\NebuluxSites\node_modules\wrangler\bin\wrangler.js deploy`;
 const nice = (k) => k.replace(/^nebula/, "Nebula ").replace(/(royale|brawl)$/, (m) => " " + m[0].toUpperCase() + m.slice(1)).replace(/\s+/g, " ").trim();
 
 export default function GameServer() {

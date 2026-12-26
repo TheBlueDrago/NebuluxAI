@@ -8,9 +8,10 @@
 // boards in LOW_BOARDS (fewest strokes, and so on).
 // KV (PUBLISHED_HTML): board:<game>:<board>. Only written when the board changes, to keep
 // within the free KV write limit.
-import { json } from "../../../../../cloudflare-lib/published.js";
+import { json, refuseBlocked } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";
+import { chosenName } from "../../../../../cloudflare-lib/username.js";
 
 const SIZE = 10;
 // Only these games' boards exist, so nobody can make up names to fill KV.
@@ -104,10 +105,12 @@ export async function onRequestPost({ request, env }) {
     if (body.action === "score") {
       const user = await currentUser(request);
       if (!user) return json({ error: "Sign in to get on the leaderboard.", top: show(list) }, 401);
+      const refused = await refuseBlocked(env, user);
+      if (refused) return refused;
       if (!(await allow(`board:${user.id}`, 10, 60))) return json({ error: TOO_MANY, top: show(list) }, 429);
       const score = Math.round(Number(body.score) * 100) / 100;
       if (!Number.isFinite(score) || score < 0 || score > MAX_SCORE) return json({ error: "That score doesn't look right.", top: show(list) }, 400);
-      const name = String(user.full_name || "").replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 24) || "Player";
+      const name = chosenName(user).replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 24) || "Player";
       const next = addScore(list, { uid: user.id, name, score }, low);
       // At most 40 board changes a day per player (KV writes are shared by the whole site).
       if (next && (await allow(`board-day:${user.id}`, 40, 86400))) await kv.put(key, JSON.stringify(next));

@@ -19,7 +19,7 @@ import EffortPicker from "@/components/chat/EffortPicker";
 import BlackholeIcon from "@/components/BlackholeIcon";
 import ThinkingDots from "@/components/ThinkingDots";
 import SendOrStopButton from "@/components/chat/SendOrStopButton";
-import useMessageQueue from "@/hooks/useMessageQueue";
+import useSteer from "@/hooks/useSteer";
 import useBuildMode, { resolveIntent } from "@/hooks/useBuildMode";
 
 // Nebulux Code has no modes: it does whichever the message needs.
@@ -29,6 +29,7 @@ const BOTH_NOTE =
   "If the person asks you to make, build, write, fix or change something (a game, a page, an app, a script...), give the FULL working code in fenced code blocks, never partial snippets or placeholders, with a short note on what it does and how to use it. " +
   "If they ask a question or want to plan or talk, answer in plain conversational text, with short snippets only where they help.";
 import useStickToBottom from "@/hooks/useStickToBottom";
+import { useAutoGrow } from "@/hooks/useAutoGrow";
 import { isNetworkError, OFFLINE_NOTE } from "@/lib/netError";
 import { secretKeyIn } from "@/lib/privateInfo";
 import { historyBlock } from "@/lib/chatHistory";
@@ -203,7 +204,6 @@ export default function CodePage({ userInitial }) {
   const buildMode = useBuildMode("code");
   const [effort, setEffort] = useEffort();
   const [ai, setAi] = useState("code");
-  const remaining = { ai: credits.aiRemaining, code: credits.aiCodeRemaining, opus5: credits.galaxy5Remaining, fable: credits.space5Remaining };
   const exhausted = { ai: credits.aiExhausted, code: credits.aiCodeExhausted, opus5: credits.galaxy5Exhausted, fable: credits.space5Exhausted }[ai];
   const spend = (c) => credits.sync?.(c) ?? credits.spendAICode?.(c);
   const [live, setLive] = useState("");
@@ -548,7 +548,7 @@ export default function CodePage({ userInitial }) {
     } finally {
       if (reqIdRef.current === myId) {
         setLoading(false);
-        if (!q.runNext()) runRef.current = { active: false, start: 0, tokens: 0 };
+        runRef.current = { active: false, start: 0, tokens: 0 };
       }
     }
   };
@@ -568,8 +568,8 @@ export default function CodePage({ userInitial }) {
      
   }, []);
 
-  const q = useMessageQueue({ run: (t) => runPrompt(t), remaining: { [ai]: remaining[ai] ?? (exhausted ? 0 : Infinity) }, names: AI_NAMES, selectedAi: ai });
-  useStickToBottom(scrollRef, [messages, loading, live, q.queue.length], messages.filter((m) => m.role === "user").length);
+  const q = useSteer();
+  useStickToBottom(scrollRef, [messages, loading, live], messages.filter((m) => m.role === "user").length);
 
   const runRef = useRef({ active: false, start: 0, tokens: 0 });
   const stop = (steerArg) => {
@@ -648,6 +648,7 @@ export default function CodePage({ userInitial }) {
   };
 
   const queued = loading;
+  useAutoGrow(inputBoxRef, input, panel);
   const canSend = input.trim().length > 0 && (queued || !exhausted);
 
   const newCodeChat = () => {

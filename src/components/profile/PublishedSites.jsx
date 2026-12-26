@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { askConfirm } from "@/lib/dialogs";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Globe, Loader2, Pencil, Trash2, Eye, EyeOff } from "lucide-react";
@@ -6,28 +6,33 @@ import { base44 } from "@/api/base44Client";
 import { siteLimit } from "@/lib/publishLimits";
 import { loadDesignerHtmlIntoProject } from "@/lib/designerStore";
 
+const PLAN_NAMES = { free: "Free", pro: "Pro", team: "Team", enterprise: "Enterprise", secret: "Secret" };
+
+// Settings, Privacy, Published websites: this person's own (admins look after everyone's in Monitor). plan is ""
+// while it isn't known yet.
 export default function PublishedSites({ user, plan, onBack }) {
   const navigate = useNavigate();
   const [sites, setSites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
 
-  const load = async () => {
-    setLoading(true);
+  const uid = user?.id;
+  const load = useCallback(async () => {
+    if (!uid) return;
     setErr("");
     try {
-      const list = await base44.entities.PublishedSite.list("-updated_date", 200);
-      setSites((list || []).filter((s) => user?.role === "admin" || s.created_by_id === user?.id));
+      const list = await base44.entities.PublishedSite.filter({ created_by_id: uid }, "-updated_date", 200);
+      setSites((list || []).filter((s) => s.created_by_id === uid));
     } catch (e) {
-      setErr(e?.message || "Could not load websites");
+      setErr(e?.message || "Couldn't load your websites. Please try again.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [uid]);
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
   const edit = async (s) => {
     let html = s.html || "";
@@ -69,18 +74,18 @@ export default function PublishedSites({ user, plan, onBack }) {
       </button>
       <div className="flex items-center gap-2 mb-1">
         <Globe className="w-5 h-5 text-sky-300" />
-        <h3 className="text-lg font-semibold text-white">Published Websites</h3>
+        <h3 className="text-lg font-semibold text-white">Published websites</h3>
       </div>
       <p className="text-xs text-slate-500 mb-4">
-        {sites.length}/{lim} used on your {plan} plan · deleting one frees a slot
+        {plan && !loading ? `${sites.length} of ${lim} used on the ${PLAN_NAMES[plan] || plan} plan. Deleting one frees a place.` : "\u00a0"}
       </p>
 
       {loading ? (
         <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-slate-400" /></div>
       ) : sites.length === 0 ? (
-        <p className="text-slate-500 text-sm py-6 text-center">You haven't published any websites yet.</p>
+        <p className="text-slate-500 text-sm py-6 text-center">{err ? "" : "You haven't published any websites yet."}</p>
       ) : (
-        <div className="space-y-2 max-h-72 overflow-y-auto sidebar-scroll pr-1">
+        <div className="space-y-2 max-h-[min(26rem,55dvh)] overflow-y-auto sidebar-scroll pr-1">
           {sites.map((s) => (
             <div key={s.id} className="rounded-xl bg-slate-800 border border-slate-700/50 p-3">
               <p className="text-sm font-medium text-slate-100 truncate">{s.name}</p>
@@ -91,12 +96,12 @@ export default function PublishedSites({ user, plan, onBack }) {
                 </button>
                 <button
                   onClick={() => toggleHidden(s)}
-                  className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs transition-colors ${s.hidden ? "bg-emerald-600/80 text-white hover:bg-emerald-500" : "bg-slate-700 text-slate-200 hover:bg-slate-600"}`}
+                  className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs transition-colors ${s.hidden ? "bg-emerald-700 text-[#fff] hover:bg-emerald-600" : "bg-slate-700 text-slate-200 hover:bg-slate-600"}`}
                 >
                   {s.hidden ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                   {s.hidden ? "Republish" : "Unpublish"}
                 </button>
-                <button onClick={() => remove(s)} className="flex items-center justify-center px-2.5 py-1.5 rounded-lg bg-red-900/50 text-red-300 text-xs hover:bg-red-900/70 transition-colors">
+                <button onClick={() => remove(s)} aria-label={`Delete ${s.name}`} className="flex items-center justify-center px-2.5 py-1.5 rounded-lg border border-red-500/40 text-red-400 text-xs hover:bg-red-500/10 transition-colors">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -104,7 +109,7 @@ export default function PublishedSites({ user, plan, onBack }) {
           ))}
         </div>
       )}
-      {err && <p className="text-sm text-red-400 mt-3">{err}</p>}
+      {err && <p className="text-sm text-red-400 mt-3" role="alert">{err}</p>}
     </div>
   );
 }

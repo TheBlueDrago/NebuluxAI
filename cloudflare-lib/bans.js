@@ -29,11 +29,31 @@ export async function emailRemoved(kv, email) {
   }
 }
 
+// Accounts whose websites and games are offline: suspended, banned or removed (the Terms, "Suspension and
+// removal"). applyGrant (credits.js) keeps this one list, { <account id>: "<until>", or "" with no end }, so the
+// Arcade and the gallery can leave their pages out with a single read. Whether one page may be served is decided
+// from the account's own grant (pagesource.js ownerOffline).
+export const OFFLINE_KEY = "offline-owners";
+export async function noteOffline(kv, userId, grant, now = new Date()) {
+  const { banned, removed, blockedUntil } = grant || {};
+  const list = (await kv.get(OFFLINE_KEY, "json").catch(() => null)) || {};
+  const want = blockedBy({}, { banned, removed, blockedUntil }, now) ? (banned || removed ? "" : blockedUntil) : undefined;
+  if (list[userId] === want) return;
+  if (want === undefined) delete list[userId];
+  else list[userId] = want;
+  await kv.put(OFFLINE_KEY, JSON.stringify(list));
+}
+export async function offlineOwners(kv, now = new Date()) {
+  const list = (kv && (await kv.get(OFFLINE_KEY, "json").catch(() => null))) || {};
+  return new Set(Object.keys(list).filter((id) => !list[id] || new Date(list[id]) > now));
+}
+
 // Takes an account off the removed list (Monitor → Removed accounts), the on-hold list and the blocked emails:
 // when the account itself is deleted, or its 12 months are over.
 export async function forgetRemoved(kv, { userId, email }) {
   if (!kv) return;
   if (email && (await emailRemoved(kv, email))) await kv.delete(removedEmailKey(email));
+  await noteOffline(kv, userId, null);
   for (const key of ["removed-users", "net-held"]) {
     const list = await kv.get(key, "json").catch(() => null);
     if (Array.isArray(list) && list.some((r) => r.userId === userId)) await kv.put(key, JSON.stringify(list.filter((r) => r.userId !== userId)));

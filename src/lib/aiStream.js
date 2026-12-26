@@ -4,6 +4,7 @@ import { statusNote, serverText } from "@/lib/netError";
 export const WEB_SEARCH_SETTING = false;
 const noWeb = () => { try { return localStorage.getItem("nx-web") === "off"; } catch { return false; } };
 import { startActivity, updateActivity, finishActivity } from "@/lib/aiActivity";
+import { limitsState } from "@/lib/creditRefresh";
 
 // Calls the chatCompletion function in streaming mode so replies appear as they're
 // written instead of after one long wait. The server sends newline-delimited JSON:
@@ -42,7 +43,7 @@ export async function streamChat(body, onDelta, { signal, waits = BUSY_RETRY_WAI
           if (key) updateActivity(key, { chars: t.length });
           onDelta?.(t);
         }, { signal, onMeta: (meta) => key && updateActivity(key, { meta }) });
-        if (key) finishActivity(key, res.cut ? "out" : "done", { used: res.used, resetsAt: res.credits?.limits?.session?.resetAt || null });
+        if (key) finishActivity(key, res.cut ? "out" : "done", { used: res.used, resetsAt: limitsState(res.credits?.limits).resetAt });
         return res;
       } catch (e) {
         if (wrote || !e?.response?.data?.busy || attempt >= waits.length || signal?.aborted) throw e;
@@ -54,7 +55,7 @@ export async function streamChat(body, onDelta, { signal, waits = BUSY_RETRY_WAI
   } catch (e) {
     if (key) {
       const d = e?.response?.data;
-      if (d?.outOfCredits) finishActivity(key, "out", { resetsAt: d.resetsAt || null });
+      if (d?.sessionLimit) finishActivity(key, "out", { resetsAt: limitsState(d.credits?.limits).resetAt });
       else finishActivity(key, signal?.aborted ? "stopped" : "error");
     }
     throw e;

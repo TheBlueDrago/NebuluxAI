@@ -49,7 +49,7 @@ export default function BadgeToggle({ siteName, userId }) {
             disabled={saving}
             className={`relative w-10 h-6 rounded-full transition-colors ${on ? "bg-indigo-500" : "bg-slate-700"} disabled:opacity-60`}
           >
-            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${on ? "translate-x-4" : ""}`} />
+            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-[#fff] shadow transition-transform ${on ? "translate-x-4" : ""}`} />
           </button>
           <span className="text-slate-400 text-xs">
             {on ? "Shown in the corner of your website." : "Hidden. Turn it on to show it in the corner of your website."}

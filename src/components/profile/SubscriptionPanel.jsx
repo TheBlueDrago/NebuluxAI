@@ -13,7 +13,6 @@ const PLAN = {
   team: { name: "Team", price: "$20 a month" },
   secret: { name: "Secret", price: "$10 a month" },
   enterprise: { name: "Enterprise", price: "Per seat" },
-  admin: { name: "Admin", price: "Free" },
 };
 const fmtDate = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "long", day: "numeric" });
 function timeLeft(iso) {
@@ -25,12 +24,12 @@ function timeLeft(iso) {
   return `${Math.max(1, Math.floor(ms / 60000))} minutes left`;
 }
 
-// Profile → Settings → Subscriptions: the plan you're on, where it comes from, when it ends,
-// its usage limits, and the new-member offer when you have it.
+// Settings → Billing → Subscription and team: the plan you're on, where it comes from, when it ends,
+// its usage limits, your team and your purchases, and the new-member offer when you have it.
 export default function SubscriptionPanel({ onBack, onManagePeople }) {
-  const { credits } = useAppShell();
+  const { credits, planShown } = useAppShell(); // planShown: "" until the plan is known, so nobody on Pro reads "Free"
   const navigate = useNavigate();
-  const plan = PLAN[credits.plan] || PLAN.free;
+  const plan = planShown ? PLAN[planShown] || PLAN.free : null;
   const { planSource: source, planEndsAt: endsAt, offer, seats } = credits;
   // Stripe's own page for the card and canceling; plans from before Stripe still go through support.
   const manage = async () => {
@@ -44,11 +43,11 @@ export default function SubscriptionPanel({ onBack, onManagePeople }) {
   };
 
   let status;
-  if (source === "trial") status = `${TRIAL_WORDS} Your free week of Pro lasts until ${fmtDate(endsAt)} (${timeLeft(endsAt)}). After that you're back on Free unless you choose to buy Pro. No card needed.`;
+  if (!plan) status = "Loading your plan…";
+  else if (source === "trial") status = `${TRIAL_WORDS} Your free week of Pro lasts until ${fmtDate(endsAt)} (${timeLeft(endsAt)}). After that you're back on Free unless you choose to buy Pro. No card needed.`;
   else if (source === "paid") status = "Paid. You can change your card or cancel any time.";
   else if (source === "grant") status = endsAt ? `Given to you by Nebulux AI until ${fmtDate(endsAt)}.` : "Given to you by Nebulux AI, with no end date.";
   else if (source === "member") status = credits.plan === "enterprise" ? "Through your organization's Enterprise plan." : "Through your team's plan.";
-  else if (source === "admin") status = "Admin account: every feature, free.";
   else status = "You're on the Free plan: up to 100,000 tokens every 5 hours and 1,000,000 a week, shared by every AI.";
 
   return (
@@ -58,18 +57,18 @@ export default function SubscriptionPanel({ onBack, onManagePeople }) {
       </button>
       <div className="flex items-center gap-2 mb-4">
         <CreditCard className="w-5 h-5 text-indigo-300" />
-        <h3 className="text-lg font-semibold text-white">Subscriptions</h3>
+        <h3 className="text-lg font-semibold text-white">Subscription and team</h3>
       </div>
 
       <div className="rounded-2xl bg-slate-800/60 border border-slate-700/50 p-4">
         <div className="flex items-center justify-between gap-2">
           <p className="text-white font-semibold text-lg">
-            {plan.name}
+            {plan ? plan.name : "Your plan"}
             {source === "trial" && (
-              <span className="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">Free trial</span>
+              <span className="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">Free week</span>
             )}
           </p>
-          <span className="text-sm text-slate-300">{credits.plan === "enterprise" && seats ? `${seats} seats` : plan.price}</span>
+          <span className="text-sm text-slate-300">{!plan ? "" : credits.plan === "enterprise" && seats ? `${seats} seats` : source === "trial" || source === "grant" || source === "member" ? "Free for you" : plan.price}</span>
         </div>
         <p className="mt-2 text-sm text-slate-400 flex gap-1.5">
           {source === "trial" && <Clock className="w-4 h-4 shrink-0 mt-0.5 text-emerald-300" />}
@@ -100,10 +99,10 @@ export default function SubscriptionPanel({ onBack, onManagePeople }) {
       </div>
 
       <div className="mt-5 space-y-2">
-        {source !== "admin" && source !== "member" && (
+        {plan && source !== "member" && (
           <button
             onClick={() => navigate("/chat/shop")}
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white font-medium hover:opacity-90"
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-[#fff] font-medium hover:opacity-90"
           >
             {credits.plan === "free" || source === "trial" ? "Choose a plan" : "Change plan"} <ArrowRight className="w-4 h-4" />
           </button>
@@ -113,7 +112,7 @@ export default function SubscriptionPanel({ onBack, onManagePeople }) {
             <Users className="w-4 h-4" /> Manage people
           </button>
         )}
-        {/* Settings has no Membership button any more: members see their team (and can leave it) here. */}
+        {/* Members see their team (and can leave it) here. */}
         {source === "member" && (
           <button onClick={onManagePeople} className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-medium hover:bg-slate-700">
             <Users className="w-4 h-4" /> Your team

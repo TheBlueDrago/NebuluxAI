@@ -57,7 +57,7 @@ export default function SiteAI({ site }) {
           <p className="text-[12.5px] text-slate-400 mt-0.5">You pay for every answer from your API balance ({b.balanceText || "$0.00"} left). When it runs out, the AI stops answering until you add more.</p>
         </div>
         <button role="switch" aria-checked={!!cfg.on} aria-label="AI for visitors" disabled={busy} onClick={() => save({ on: !cfg.on })} className={`w-11 h-6 rounded-full relative transition-colors shrink-0 ${cfg.on ? "bg-blue-500" : "bg-slate-700"}`}>
-          <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${cfg.on ? "left-[22px]" : "left-0.5"}`} />
+          <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-[#fff] shadow transition-all ${cfg.on ? "left-[22px]" : "left-0.5"}`} />
         </button>
       </div>
       {(!b.agreed || !b.useApi) && (

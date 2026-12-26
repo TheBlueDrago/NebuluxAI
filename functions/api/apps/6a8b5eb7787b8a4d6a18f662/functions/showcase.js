@@ -8,11 +8,17 @@ import { isBlocked } from "../../../../../cloudflare-lib/reports.js";
 import { readShowcase, setShowcase, MAX_SHOWCASE } from "../../../../../cloudflare-lib/showcase.js";
 import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";
 import { accountBlocked, BLOCKED_MESSAGE } from "../../../../../cloudflare-lib/bans.js";
+import { offlineAmong } from "../../../../../cloudflare-lib/pagesource.js";
 
-const list = async (kv) =>
-  Object.entries(await readShowcase(kv))
+// (without the sites of a suspended or banned account: those are offline)
+const list = async (kv) => {
+  const all = Object.entries(await readShowcase(kv));
+  const off = await offlineAmong(kv, all.map(([, e]) => e.owner));
+  return all
+    .filter(([, e]) => !off.has(e.owner))
     .map(([name, e]) => ({ name, title: e.title || "", added: e.added, remix: !e.noRemix }))
     .sort((a, b) => String(b.added).localeCompare(String(a.added)));
+};
 
 export async function onRequest(context) {
   const { request, env } = context;

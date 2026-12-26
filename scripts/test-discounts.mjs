@@ -36,9 +36,10 @@ const fails = async (p, text) => {
 // Prices
 assert(D.discountedPrice(5, 20) === 4 && D.discountedPrice(1, 30) === 0.7, "20% off $5 is $4; 30% off $1 is $0.70");
 assert(D.discountedPrice(1, 90) === 0.5 && D.discountedPrice(4, 100) === 0.5, "never below the $0.50 payment minimum");
-assert(D.discountApplies("all", "pro") && D.discountApplies("all", "credits-space-50") && !D.discountApplies("all", "enterprise"), "'everything' covers plans and packs");
-assert(D.discountApplies("plans", "team") && !D.discountApplies("plans", "credits-ai-10"), "'all plans' is plans only");
-assert(D.discountApplies("credits-galaxy", "credits-galaxy-25") && !D.discountApplies("credits-galaxy", "credits-space-25"), "one AI's packs");
+assert(D.discountApplies("plans", "pro") && D.discountApplies("plans", "team") && !D.discountApplies("plans", "enterprise") && !D.discountApplies("plans", "usage"), "'all plans' is Pro and Team, never Enterprise or usage credits");
+assert(D.discountApplies("pro", "pro") && !D.discountApplies("pro", "team"), "a code for one plan is only for that plan");
+assert(D.discountApplies("all", "team") && D.targetLabel("all") === "All plans", "an older code for everything means every plan");
+assert(!D.discountApplies("credits-galaxy", "credits-galaxy-25") && D.DISCOUNT_TARGETS.length === 3, "credit packs aren't sold any more, so no code is for them");
 
 // Admin creates codes
 store.set("promos", "[]");
@@ -51,7 +52,7 @@ assert(await fails(P.createPromo(kv, req, { code: "BAD2", kind: "discount", pct:
 const a = { id: "ua" }, b = { id: "ub" }, c = { id: "uc" };
 let d = await P.checkDiscount(kv, req, a, "save20", "pro");
 assert(d.pct === 20 && d.target === "plans", "the code is 20% off plans");
-assert(await fails(P.checkDiscount(kv, req, a, "SAVE20", "credits-ai-10"), "only for"), "not for credit packs");
+assert(await fails(P.checkDiscount(kv, req, a, "SAVE20", "usage"), "only for"), "not for usage credits");
 const r = await P.redeemPromo(kv, req, a, "save20");
 assert(r.kind === "discount" && r.pct === 20, "redeeming a discount code in the Shop just returns the discount");
 await P.checkDiscount(kv, req, a, "SAVE20", "pro", { claim: true });
@@ -63,8 +64,8 @@ assert(await fails(P.checkDiscount(kv, req, c, "SAVE20", "pro"), "used up"), "a 
 purchases = [{ appUserId: "ua", status: "paid", productName: "Pro Plan (promo SAVE20)" }];
 assert(await fails(P.checkDiscount(kv, req, a, "SAVE20", "team"), "already used"), "someone who paid with the code can't use it again");
 
-// Ending, deactivating, and the free-credit codes still working
-await P.createPromo(kv, req, { code: "OLD", kind: "discount", pct: 50, target: "all", expiresAt: "2000-01-01" });
+// Ending, deactivating, and the old free-credit codes, which don't work any more
+await P.createPromo(kv, req, { code: "OLD", kind: "discount", pct: 50, expiresAt: "2000-01-01" });
 assert(await fails(P.checkDiscount(kv, req, c, "OLD", "pro"), "ended"), "an ended code is refused");
 list = await P.readPromos(kv);
 await P.updatePromo(kv, req, { id: list.find((p) => p.code === "SAVE20").id, active: false, pct: 30 });
@@ -72,6 +73,15 @@ assert(await fails(P.checkDiscount(kv, req, c, "SAVE20", "pro"), "not valid"), "
 assert((await P.readPromos(kv)).find((p) => p.code === "SAVE20").pct === 30, "admins can change the %");
 assert(await fails(P.checkDiscount(kv, req, c, "FREE10", "pro"), "not valid"), "a free-credit code isn't a discount");
 assert(await fails(P.redeemPromo(kv, req, c, "FREE10"), "not valid"), "free-credit codes don't give credits any more");
+{
+  // One left over from before: it can't be redeemed or changed, only deleted.
+  const all = await P.readPromos(kv);
+  store.set("promos", JSON.stringify([{ id: "old1", code: "GIFT50", aiModel: "ai", credits: 50, active: true }, ...all]));
+  assert(await fails(P.redeemPromo(kv, req, c, "GIFT50"), "not valid") && !store.has("bonus:uc"), "an old free-credit code gives nothing");
+  assert(await fails(P.updatePromo(kv, req, { id: "old1", credits: 900 }), "only delete"), "and can't be changed");
+  await P.deletePromo(kv, req, "old1");
+  assert(!(await P.readPromos(kv)).some((p) => p.id === "old1"), "but it can be deleted");
+}
 
 // Guessing codes with many accounts from one network: only wrong codes count, per network.
 {
@@ -106,7 +116,7 @@ assert(await fails(P.redeemPromo(kv, req, c, "FREE10"), "not valid"), "free-cred
 
   cache.clear();
   // Credit codes are single-use, so a class shares a discount code.
-  await P.createPromo(kv, req, { code: "CLASS10", kind: "discount", pct: 10, target: "all" });
+  await P.createPromo(kv, req, { code: "CLASS10", kind: "discount", pct: 10, target: "plans" });
   let ok = 0;
   for (let i = 0; i < 40; i++) {
     me = 200 + i;

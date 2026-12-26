@@ -2,7 +2,7 @@
 //   { action: "list" }               -> { keys: [{ id, name, prefix, created_at, last_used, uses }] }
 //   { action: "create", name, model } -> { key, keys }   (the full key, shown once; model "all" or one AI's name)
 //   { action: "revoke", id }         -> { keys }
-import { json } from "../../../../../cloudflare-lib/published.js";
+import { json, refuseBlocked } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { listKeys, createKey, revokeKey, setLimit } from "../../../../../cloudflare-lib/apikeys.js";
 import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";
@@ -15,6 +15,8 @@ export async function onRequestPost({ request, env }) {
   const body = await request.json().catch(() => ({}));
   const action = String(body.action || "list");
   if (action === "create") {
+    const refused = await refuseBlocked(env, user);
+    if (refused) return refused;
     if (!(await allow(`apikey-new:${user.id}`, 10, 3600))) return json({ error: TOO_MANY }, 429);
     // A key needs the API billing agreement and money added first (prepaid; every request is charged).
     const a = await account(env.DB, user.id);

@@ -16,6 +16,11 @@ for (const f of ["components/ChatBox.jsx", "components/CodePage.jsx", "component
   assert(send && /q\.setSteer\(/.test(send) && /stop\(/.test(send) && /runPrompt\(text/.test(send), `${name}: a message sent mid-reply stops it and is sent now`);
   assert(!/q\.push\(/.test(src) && !/isAfterMsg/.test(src), `${name}: nothing is put in a queue`);
 }
-const hook = read("hooks/useMessageQueue.js");
-assert(!/isAfterMsg|shouldQueue/.test(hook), "the queue rule for \"after you finish\" messages is gone");
+const hook = read("hooks/useSteer.js");
+assert(!/queue\b.*=|push|isAfterMsg|shouldQueue/.test(hook), "there's no message list left at all");
+for (const f of ["components/WebsiteDesigner.jsx", "pages/chat/GamesDesigner.jsx"]) {
+  const src = read(f), rule = /\(data\?\.error && e\.response\.status < 500\) \|\| e\?\.response\?\.status === 503/;
+  assert(rule.test(src) && !/outOfCredits/.test(src), `${f.split("/").pop()}: "You've hit your 5-hour limit" is shown as it is, not as "something went wrong"`);
+}
+assert(/d\?\.sessionLimit\) finishActivity\(key, "out"/.test(read("lib/aiStream.js")), "a message refused for the limit gets the limit mark beside its chat");
 assert(/once you're done \("after you finish…"\), finish what you were doing first, then do that too/.test(hook), "the AI is told to finish first, then do an \"after you finish\" request");

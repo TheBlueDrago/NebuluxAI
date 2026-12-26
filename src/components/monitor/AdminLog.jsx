@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { useMonitorTick } from "@/lib/monitorTick";
 
 const TIER = { ai: "Nebulux AI", aiCode: "Galaxy", galaxy5: "Space", space5: "Nebula" };
+const API_AI = { "nebulux-ai": "Nebulux AI", galaxy: "Galaxy", space: "Space", nebula: "Nebula", orbit: "Orbit" };
 
 // One line for each kind of admin action (cloudflare-lib/audit.js).
 function describe({ what, details: d = {} }) {
@@ -20,6 +21,20 @@ function describe({ what, details: d = {} }) {
     }
     case "credits":
       return `${d.delta > 0 ? "Gave" : "Took"} ${Math.abs(d.delta)} ${TIER[d.tier] || d.tier} credits ${d.delta > 0 ? "to" : "from"} ${who}`;
+    case "limits-reset":
+      return `Reset the usage limits of ${who}`;
+    case "remove-account":
+      return `Removed the account ${who} (blocked for 12 months, then deleted)`;
+    case "restore-account":
+      return `Restored the account ${who}`;
+    case "delete-child":
+      return `Deleted an under-13 account and its information (${d.userId})`;
+    case "decline-terms":
+      return `Someone pressed "I don't agree" to the user agreement, so their account was removed (${who})`;
+    case "unblock-email":
+      return "Let the email of a deleted, banned account sign up again";
+    case "end-free-week":
+      return `Ended the free week of Pro of ${who}${d.endTrial === "abuse" ? " (abusing the offer)" : d.endTrial === "terms" ? " (breaking the Terms)" : ""}`;
     case "referral-revoke":
       return `Revoked a referral reward from ${who}`;
     case "promo-create":
@@ -35,6 +50,14 @@ function describe({ what, details: d = {} }) {
       return `Took down all ${d.count} page${d.count === 1 ? "" : "s"} of ${d.userId}`;
     case "restore":
       return `Put back ${d.kind} "${d.name}"`;
+    case "api-credit":
+      return `Added $${Number(d.dollars || 0).toFixed(2)} of ${API_AI[d.model] || d.model} API balance for ${d.to || who}`;
+    case "waitlist-export":
+      return `Downloaded the waitlist (${d.count} email${d.count === 1 ? "" : "s"})`;
+    case "payments-paused":
+      return "Turned on the shop notice that payments are paused";
+    case "payments-resumed":
+      return "Turned off the shop notice";
     case "enterprise-status":
       return `Enterprise application ${d.id}: ${d.status}`;
     case "enterprise-activate":
@@ -44,7 +67,7 @@ function describe({ what, details: d = {} }) {
   }
 }
 
-// Monitor → Admin log: who changed plans, credits, bans, promo codes or take-downs, and when.
+// Monitor → Admin log: who changed plans, usage limits, bans, promo codes or take-downs, and when.
 // Anything here you don't recognise means an admin account may be in the wrong hands.
 export default function AdminLog() {
   const [entries, setEntries] = useState(null);
@@ -79,7 +102,7 @@ export default function AdminLog() {
         </button>
       </div>
       <p className="text-[11px] text-slate-500 mb-3">
-        Every change to plans, credits, bans, promo codes and take-downs. If you see something you didn't do, change your password right away.
+        Every change to plans, usage limits, bans, promo codes and take-downs. If you see something you didn't do, change your password right away.
       </p>
       {error && <p className="text-red-400 text-sm mb-2">{error}</p>}
       {!entries ? (

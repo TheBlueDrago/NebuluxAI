@@ -5,7 +5,7 @@
 //   { action: "report", id }                            signed in: flag a comment
 //   { action: "delete", id }                            your own comment (or an admin: any)
 //   { action: "reported" } / { action: "keep", id }     admins: Monitor's Reported comments
-import { json } from "../../../../../cloudflare-lib/published.js";
+import { json, refuseBlocked } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";
 import { itemOf, readReviews, rate, addComment, reportComment, deleteComment, reportedComments, keepComment } from "../../../../../cloudflare-lib/reviews.js";
@@ -37,6 +37,8 @@ export async function onRequestPost({ request, env }) {
     return json(r, r.error ? 400 : 200);
   }
   if (!item) return json({ error: "Unknown game or site." }, 400);
+  const refused = await refuseBlocked(env, user);
+  if (refused) return refused;
   if (action === "rate") {
     if (body.kind !== "game") return json({ error: "Only games have star ratings." }, 400);
     if (!(await allow(`review-rate:${user.id}`, 60, 3600))) return json({ error: TOO_MANY }, 429);

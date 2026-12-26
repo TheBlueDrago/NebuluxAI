@@ -9,7 +9,7 @@ const assert = (c, m) => { if (!c) { console.error("FAIL", m); failed++; } else 
 const sq = new DatabaseSync(":memory:");
 const stmt = (t) => { let a = []; const st = () => sq.prepare(t); const api = { bind: (...x) => ((a = x), api), all: async () => ({ results: st().all(...a) }), first: async () => st().get(...a) || null, run: async () => { const r = st().run(...a); return { meta: { changes: Number(r.changes) } }; } }; return api; };
 const DB = { prepare: stmt, batch: async (list) => { for (const s of list) await s.run(); } };
-const ann = { id: "u1", full_name: "Ann Lee" }, bo = { id: "u2", full_name: "Bo" }, admin = { id: "a1", role: "admin", full_name: "Owner" };
+const ann = { id: "u1", full_name: "Ann Lee", name_set: true }, bo = { id: "u2", full_name: "Bo", name_set: true }, admin = { id: "a1", role: "admin", full_name: "Owner" };
 
 assert(itemOf("game", "Neon-Drift") === "neon-drift" && itemOf("game", "../x") === null && itemOf("user", "x") === null, "only a game or a gallery site, by its plain name");
 assert((await rate(DB, "game", "neon-drift", "u1", 9)).error && (await rate(DB, "game", "neon-drift", "u1", 0)).error, "ratings are 1 to 5 stars");
@@ -29,6 +29,8 @@ await addComment(DB, "game", "neon-drift", bo, "this shit is hard");
 r = await readReviews(DB, "game", "neon-drift", "u2");
 assert(r.comments.length === 2 && r.comments.some((c) => c.text === "this **** is hard"), "swear words are starred out");
 assert(r.comments.find((c) => /drifting/.test(c.text)).name === "Ann" && !JSON.stringify(r).includes("Lee"), "only a first name is shown");
+assert((await addComment(DB, "game", "no-name-yet", { id: "u9", full_name: "sam.carter2012" }, "I like this one a lot")).ok, "someone who hasn't picked a username can comment");
+{ const c = (await readReviews(DB, "game", "no-name-yet", null)).comments[0]; assert(c && c.name === "Player" && !JSON.stringify(c).includes("sam"), "and shows as Player, not as the start of their email"); }
 assert(r.comments.find((c) => /hard/.test(c.text)).mine && !r.comments.find((c) => /drifting/.test(c.text)).mine, "you can tell which comments are yours");
 assert(!JSON.stringify(r).includes("u1"), "account ids aren't sent with comments");
 await addComment(DB, "game", "neon-drift", ann, "x".repeat(900) + " end");

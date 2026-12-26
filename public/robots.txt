@@ -10,7 +10,6 @@ Disallow: /buy
 Disallow: /billing
 Disallow: /report
 Disallow: /ThankYou
-Disallow: /promo-success
 Disallow: /reset-password
 Disallow: /forgot-password
 Disallow: /oauth

@@ -8,6 +8,8 @@ import { waReady, waEnsure, signatureOk, waKey, waSend, markRead, useCode, toWha
 import { orbitGenerate } from "../api/apps/6a8b5eb7787b8a4d6a18f662/functions/chatCompletion.js";
 import { ageStatus } from "../../cloudflare-lib/agegate.js";
 import { allow } from "../../cloudflare-lib/ratelimit.js";
+import { accountBlocked, BLOCKED_MESSAGE } from "../../cloudflare-lib/bans.js";
+import { getRow } from "../../cloudflare-lib/db.js";
 
 export const LINKED_TEXT = "Linked! This WhatsApp is now connected to your Nebulux AI account. Ask me anything here, and in any Nebulux AI chat you can say \"send this to my WhatsApp\". Send STOP any time to unlink.";
 export const HELLO_TEXT = "Hi! This is Nebulux AI. To chat with me here, link your WhatsApp first: on nebuluxai.com open Settings, then Connectors, then WhatsApp, press Connect, and send me the code it shows.";
@@ -76,6 +78,12 @@ export async function handle(env, m, gen = orbitGenerate) {
   if (!text) return waSend(env, wa, TEXT_ONLY);
   const age = await ageStatus(db, link.user_id).catch(() => ({}));
   if (age.blocked) return;
+  // A suspended or banned account can't use the AI here either (told once a day why nothing comes back).
+  const account = await getRow(db, "User", link.user_id).catch(() => null);
+  if (account && (await accountBlocked(env.PUBLISHED_HTML, account))) {
+    if (await allow(`wa-blocked:${k}`, 1, 86400)) await waSend(env, wa, BLOCKED_MESSAGE);
+    return;
+  }
   const today = new Date().toISOString().slice(0, 10);
   const n = link.day === today ? Number(link.n) || 0 : 0;
   if (n >= DAILY_MAX) {

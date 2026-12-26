@@ -177,6 +177,22 @@ r = await call({ action: "write", app: "whatsapp", op: "send", text: "x", confir
 failWindow = false;
 assert(r.status === 400 && r.d.window, "15d. if WhatsApp itself says the 24 hours passed, that's explained too");
 
+// 15e. A suspended or banned account gets no answers here either, and is told once.
+{
+  const was = db.prepare, grants = { "grant:u1": { banned: true } };
+  db.prepare = (sql) => (/FROM rows WHERE entity = \? AND id = \?/.test(sql) ? { bind: () => ({ first: async () => ({ id: "u1", data: JSON.stringify({ email: "sam@example.com", role: "user" }) }) }) } : was(sql));
+  const banned = { ...env, PUBLISHED_HTML: { get: async (k) => grants[k] || null } };
+  const before = sent.length;
+  let asked = 0;
+  const count = async () => (asked++, { text: "An answer" });
+  await H.handle(banned, msg(SAM, "hello?"), count);
+  assert(asked === 0 && sent.length === before + 1 && /account has been blocked/.test(sent.at(-1).text), "15e. a banned account isn't answered on WhatsApp, and is told why");
+  grants["grant:u1"] = { banned: false };
+  await H.handle(banned, msg(SAM, "hello?"), count);
+  assert(asked === 1, "15f. once it's lifted, WhatsApp answers again");
+  db.prepare = was;
+}
+
 // 16. STOP unlinks.
 await H.handle(env, msg(SAM, "STOP"), gen);
 assert(sent.at(-1).text === H.UNLINKED_TEXT && db.links.size === 0 && !db.conns.has("u1|whatsapp"), "16. STOP unlinks the number and removes the connection");

@@ -68,6 +68,8 @@ assert(r.body.chats.length === 0 && r.body.deleted[0].id === "a", "deleting a ch
 const huge = { id: "h", title: "Pics", messages: [{ role: "user", content: "look", images: ["data:image/png;base64," + "A".repeat(MAX_CHAT_BYTES)] }] };
 const kept = storable(huge);
 assert(kept && !kept.messages[0].images && /picture/.test(kept.messages[0].note), "big attached pictures aren't kept with the account (the text is)");
+const small = storable({ id: "s", title: "Pic", messages: [{ role: "user", content: "what is this", image: "data:image/png;base64,AAAA" }, { role: "ai", content: "a cat" }] });
+assert(!JSON.stringify(small).includes("AAAA") && small.messages[0].content === "what is this" && small.messages[1].content === "a cat" && !small.messages[1].note, "nor is a small one");
 r = await call({ action: "clear" });
 r = await call({ action: "load" });
 assert(r.body.chats.length === 0 && r.body.deleted.length === 0, "deleting the account removes all its chats");

@@ -2,7 +2,7 @@
 // from your prepaid API balance (functions/v1/site-chat.js). Owner (or admin) only.
 //   { site }                                      -> { on, model, instructions, billing: { agreed, useApi, balanceText } }
 //   { site, action: "set", on, model, instructions } -> same
-import { json, badName, siteOwner } from "../../../../../cloudflare-lib/published.js";
+import { json, badName, siteOwner, refuseBlocked } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { account, dollars } from "../../../../../cloudflare-lib/apibilling.js";
 
@@ -20,6 +20,8 @@ export async function onRequestPost({ request, env }) {
   const key = `siteai:${site}`;
   let cfg = (await kv.get(key, "json").catch(() => null)) || { on: false, model: "nebulux-ai", instructions: "" };
   if (body.action === "set") {
+    const refused = await refuseBlocked(env, user);
+    if (refused) return refused;
     const a = env.DB ? await account(env.DB, user.id) : { agreedAt: null };
     if (body.on && !a.agreedAt) return json({ error: "Agree to API billing on the Nebulux Platform (nebuluxai.com/api) first." }, 400);
     cfg = {

@@ -4,6 +4,7 @@
 import { ENTITY, findByName, kvKey } from "../../../cloudflare-lib/published.js";
 import { isBlocked } from "../../../cloudflare-lib/reports.js";
 import { HEADERS, removedPage, preparePage } from "../../../cloudflare-lib/pageserve.js";
+import { ownerOffline, OFFLINE_WHY } from "../../../cloudflare-lib/pagesource.js";
 
 export async function onRequestGet(context) {
   const { params, env } = context;
@@ -24,6 +25,8 @@ export async function onRequestGet(context) {
     const owner = stored && stored.metadata && stored.metadata.owner;
     if (!rows.length || (owner && !rows.some((r) => r.created_by_id === owner))) return new Response("Not found", { status: 404 });
     const rec = (owner && rows.find((r) => r.created_by_id === owner)) || rows[0];
+    // Suspended, banned or removed: the account's pages are offline until that's lifted.
+    if (await ownerOffline(kv, owner || rec.created_by_id)) return new Response(removedPage(kind, OFFLINE_WHY, true), { headers: HEADERS });
     badge = rec.showBadge === true;
   } catch {
     // If Base44 is unreachable, still serve what's stored rather than failing the page.

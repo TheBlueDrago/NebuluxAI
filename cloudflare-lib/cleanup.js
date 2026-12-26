@@ -3,6 +3,7 @@
 //   deleted (accountdelete.js) and its email address comes off the blocked list (bans.js REMOVED_DAYS);
 // - the scrambled code that remembers a free week, 12 months after its account was deleted (trials.js);
 // - the scrambled code of an under-13 sign-up, after 12 months (childblock.js);
+// - the scrambled code of an account deleted while it was suspended or banned, when that ends (banblock.js);
 // - signed-in devices and emailed codes that have expired (auth.js).
 // Cloudflare Pages has no timer, so functions/_middleware.js calls this with every request: it looks at the
 // clock at most once an hour on each copy of the server, and only the first call of the day does the work.
@@ -10,6 +11,7 @@ import { getRow } from "./db.js";
 import { REMOVED_DAYS, forgetRemoved } from "./bans.js";
 import { expireTrials } from "./trials.js";
 import { expireChildBlocks } from "./childblock.js";
+import { expireBans } from "./banblock.js";
 import { deleteAccountData } from "./accountdelete.js";
 
 const HOUR = 3600000;
@@ -51,6 +53,7 @@ export async function dailyCleanup(env, now = Date.now()) {
   await step(expireRemoved(env, now));
   await step(expireTrials(env.DB, now));
   await step(expireChildBlocks(env.DB, now));
+  await step(expireBans(env.DB, now));
   await step(env.DB.prepare("DELETE FROM sessions WHERE expires < ?").bind(now).run());
   await step(env.DB.prepare("DELETE FROM codes WHERE expires < ?").bind(now).run());
   return true;

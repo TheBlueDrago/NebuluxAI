@@ -87,7 +87,7 @@ export default function TeamWelcomePopup({ onAddPeople }) {
                 ? `Your organization has ${team.cap + 1} seats: you and ${team.cap} more. ${team.used} added, ${left} still free. Add the people in your organization so they can use Nebulux AI.`
                 : `Your ${team.plan === "secret" ? "Secret" : "Team"} plan has room for ${team.cap} more ${team.cap === 1 ? "person" : "people"}. ${team.used} added, ${left} still free.`}
             </p>
-            <p className="text-slate-500 text-xs mt-2">You can also add them later from your account → Settings → Membership.</p>
+            <p className="text-slate-500 text-xs mt-2">You can also add them later in Settings → Billing → Subscription and team.</p>
             <div className="flex gap-3 mt-5">
               <button onClick={close} className="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-medium hover:bg-slate-700">
                 Later

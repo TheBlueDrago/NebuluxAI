@@ -316,7 +316,7 @@ export default function GamesFront() {
     </form>
   );
   return (
-    <div className="games-home h-screen flex flex-col bg-[#232527] text-slate-100 overflow-hidden relative">
+    <div className="games-home h-[100dvh] flex flex-col bg-[#232527] text-slate-100 overflow-hidden relative">
       {sidebarOpen && <Sidebar />}
 
       {/* Top bar */}

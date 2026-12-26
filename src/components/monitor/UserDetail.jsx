@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { X, Loader2, Clock, MessageSquare } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import CreditControls from "./CreditControls";
+import LimitControls from "./LimitControls";
 import useEscape from "@/hooks/useEscape";
 import useDialogFocus from "@/hooks/useDialogFocus";
 
@@ -49,7 +49,7 @@ export default function UserDetail({ user, onClose }) {
           </button>
         </div>
 
-        <CreditControls userId={user.id} />
+        <LimitControls userId={user.id} name={user.full_name || user.email} />
 
         {error && <p className="text-red-400 text-sm mt-6">{error}</p>}
         {!data && !error && (

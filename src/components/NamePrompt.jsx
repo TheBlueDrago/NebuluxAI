@@ -3,21 +3,12 @@ import { createPortal } from "react-dom";
 import { Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import BlackholeIcon from "@/components/BlackholeIcon";
+import { cleanDisplayName } from "../../cloudflare-lib/username.js";
 
 // Right after the user agreement, once per account: "What should Nebulux AI call you?" The answer
 // becomes their username (the account's name). Marked done on the account (name_set) and on this
 // device, so it's asked only once.
 const doneKey = (id) => `nx-name-set:${id}`;
-const BAD = /\b(fuck|shit|bitch|cunt|nigg|fag|slut|whore|porn|sex|nazi|hitler)/i;
-
-export function cleanDisplayName(raw) {
-  const n = String(raw || "").replace(/\s+/g, " ").trim();
-  if (n.length < 2 || n.length > 30) return { error: "Use 2 to 30 characters." };
-  if (!/^[\p{L}\p{N} _.'-]+$/u.test(n)) return { error: "Use letters, numbers, spaces, or _ . ' -" };
-  if (BAD.test(n)) return { error: "Please pick a friendlier name." };
-  if (/nebulux|blackhole|admin|moderator|official|support|staff/i.test(n)) return { error: "That name looks official, so pick another one." };
-  return { name: n };
-}
 
 export default function NamePrompt({ user, ready, onDone }) {
   const [open, setOpen] = useState(false);
@@ -37,9 +28,13 @@ export default function NamePrompt({ user, ready, onDone }) {
       onDone?.();
       return;
     }
-    setName(String(user.full_name || "").split("@")[0].slice(0, 30));
+    // Suggested: the first name from Google. An email sign-up starts empty, because the name it has for now is the
+    // start of the email address, which nobody should publish by just pressing Continue.
+    const now = String(user.full_name || "").trim();
+    const fromEmail = now.toLowerCase() === String(user.email || "").split("@")[0].toLowerCase();
+    setName(fromEmail ? "" : now.split("@")[0].split(/\s+/)[0].slice(0, 30));
     setOpen(true);
-  }, [ready, user?.id, user?.name_set, user?.full_name, onDone]);
+  }, [ready, user?.id, user?.name_set, user?.full_name, user?.email, onDone]);
 
   // Like the agreement: the app behind it waits.
   useEffect(() => {
@@ -69,8 +64,8 @@ export default function NamePrompt({ user, ready, onDone }) {
       }
       setOpen(false);
       onDone?.(c.name);
-    } catch {
-      setErr("Couldn't save that. Check your internet and try again.");
+    } catch (e2) {
+      setErr((e2?.status === 400 && e2.message) || "Couldn't save that. Check your internet and try again.");
     } finally {
       setBusy(false);
     }
@@ -85,7 +80,7 @@ export default function NamePrompt({ user, ready, onDone }) {
         <h2 id="name-title" className="mt-3 text-lg font-semibold text-white">
           What should Nebulux AI call you?
         </h2>
-        <p className="mt-1 text-sm text-slate-400">This is your username. You can use a nickname. Don't use your full real name if you're a kid.</p>
+        <p className="mt-1 text-sm text-slate-400">This is your username. Other people can see it in games, so a nickname is best. Don't use your full real name.</p>
         <input
           autoFocus
           value={name}

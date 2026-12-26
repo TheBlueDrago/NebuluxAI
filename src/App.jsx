@@ -19,7 +19,6 @@ const Chat = lazy(() => import('@/pages/Chat'));
 const Billing = lazy(() => import('@/pages/Billing'));
 const ThankYou = lazy(() => import('@/pages/ThankYou'));
 const Plans = lazy(() => import('@/pages/Plans'));
-const PromoSuccess = lazy(() => import('@/pages/PromoSuccess'));
 import SiteView from '@/pages/SiteView';
 const Buy = lazy(() => import('@/pages/Buy'));
 const Report = lazy(() => import('@/pages/Report'));
@@ -162,7 +161,6 @@ const AuthenticatedApp = () => {
           <Route path="settings" element={<SettingsView />} />
         </Route>
         <Route path="/billing" element={<Billing />} />
-        <Route path="/promo-success" element={<PromoSuccess />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>

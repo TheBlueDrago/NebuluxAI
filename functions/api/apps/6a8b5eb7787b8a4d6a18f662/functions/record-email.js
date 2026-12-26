@@ -6,6 +6,7 @@
 import { json } from "../../../../../cloudflare-lib/published.js";
 import { currentUser, applyGrant } from "../../../../../cloudflare-lib/credits.js";
 import { noteAccount } from "../../../../../cloudflare-lib/networks.js";
+import { mirrorGrant } from "../../../../../cloudflare-lib/db.js";
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -21,7 +22,10 @@ export async function onRequestPost(context) {
     // admin's network is marked exempt whenever they load the app from a new one.
     if (firstVisit || user.role === "admin") {
       const { over } = await noteAccount(env.PUBLISHED_HTML, request, user);
-      if (over) await applyGrant(env.PUBLISHED_HTML, user.id, { networkLimit: true });
+      if (over) {
+        await applyGrant(env.PUBLISHED_HTML, user.id, { networkLimit: true });
+        await mirrorGrant(env.DB, user.id, { networkLimit: true }); // Nebulux Orbit reads it on the row
+      }
     }
     return json({ ok: true });
   } catch {

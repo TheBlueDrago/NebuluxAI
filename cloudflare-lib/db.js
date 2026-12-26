@@ -8,6 +8,8 @@
 // Who may read or change what is RULES below, copied from the Base44 entity settings
 // (base44/entities/*.jsonc). The data sets are small, so queries filter in memory.
 
+import { cleanDisplayName } from "./username.js";
+
 const OWNER = "owner"; // created_by_id is the user
 const ADMIN = "admin";
 const PUBLIC = "public";
@@ -34,7 +36,7 @@ const RULES = {
 
 // Fields only an admin (or the server itself) may set on a user; a person can't give
 // themselves a plan, credits, admin rights or lift their own ban.
-const PROTECTED_USER_FIELDS = ["role", "plan", "planExpiresAt", "banned", "blockedUntil", "blockReason", "bonus", "email", "removed", "status", "noTrial"];
+const PROTECTED_USER_FIELDS = ["role", "plan", "planExpiresAt", "banned", "blockedUntil", "blockReason", "bonus", "email", "removed", "status", "noTrial", "networkLimit", "seats", "endTrial"];
 const SYSTEM_FIELDS = ["id", "created_date", "updated_date", "created_by_id", "created_by", "entity"];
 
 export class DbError extends Error {
@@ -138,6 +140,21 @@ export async function getRow(db, entity, id) {
   return row ? flat(row) : null;
 }
 
+// A plan, ban, suspension or removal (credits.js applyGrant), put on the account's own row as well. Signing in,
+// Nebulux Orbit and Monitor's list read it there, so it's written on the server, right after the grant, and never
+// left to the browser. null takes a field off. Lifting a ban also lifts the accounts-per-network hold.
+const GRANT_FIELDS = ["plan", "planExpiresAt", "banned", "blockedUntil", "removed", "seats", "endTrial", "networkLimit"];
+export async function mirrorGrant(db, userId, patch) {
+  const row = {};
+  for (const f of GRANT_FIELDS) if (f in patch) row[f] = patch[f];
+  if (patch.banned === false && !("networkLimit" in patch)) row.networkLimit = null;
+  if (!db || !userId || !Object.keys(row).length) return;
+  await db
+    .prepare("UPDATE rows SET data = json_patch(data, ?), updated_date = ? WHERE entity = 'User' AND id = ?")
+    .bind(JSON.stringify(row), new Date().toISOString(), userId)
+    .run();
+}
+
 const isSystem = (user) => !!(user && user.system);
 const asUser = (user) => (isSystem(user) ? { id: "system", role: "admin" } : user);
 
@@ -199,7 +216,15 @@ export async function update(db, entity, user, id, data) {
   const self = entity === "User" && u && u.id === id;
   if (!self && !allowed(RULES[entity].write, rec, u)) throw new DbError(u ? 403 : 401, "Not allowed");
   let changes = clean(data);
-  if (entity === "User" && u.role !== "admin") for (const f of PROTECTED_USER_FIELDS) delete changes[f];
+  if (entity === "User" && u.role !== "admin") {
+    for (const f of PROTECTED_USER_FIELDS) delete changes[f];
+    // A new username follows the same rules here as in the app (no swearing, nothing that looks official).
+    if ("full_name" in changes && String(changes.full_name || "").trim() !== String(rec.full_name || "").trim()) {
+      const c = cleanDisplayName(changes.full_name);
+      if (c.error) throw new DbError(400, c.error);
+      changes.full_name = c.name;
+    }
+  }
   const { id: _i, created_date, updated_date: _u, created_by_id, ...old } = rec;
   const next = { ...old, ...changes };
   const now = new Date().toISOString();
@@ -212,8 +237,8 @@ export async function remove(db, entity, user, id) {
   const u = asUser(user);
   const rec = await getRow(db, entity, id);
   if (!rec) throw new DbError(404, "Not found");
-  const self = entity === "User" && u && u.id === id;
-  if (!self && !allowed(RULES[entity].write, rec, u)) throw new DbError(u ? 403 : 401, "Not allowed");
+  // (People delete their own account with delete-account.js, which takes everything that belongs to it along.)
+  if (!allowed(RULES[entity].write, rec, u)) throw new DbError(u ? 403 : 401, "Not allowed");
   await db.prepare("DELETE FROM rows WHERE entity = ? AND id = ?").bind(entity, id).run();
   if (entity === "User") {
     await db.prepare("DELETE FROM logins WHERE user_id = ?").bind(id).run();

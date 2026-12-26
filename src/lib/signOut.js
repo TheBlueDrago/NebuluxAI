@@ -48,7 +48,7 @@ export function signInAgain() {
 }
 
 // The pages that need a sign-in (App.jsx's routes inside ProtectedRoute). Everything else is public.
-export const PRIVATE_PAGES = /^\/(chat|billing|promo-success)(\/|$)/;
+export const PRIVATE_PAGES = /^\/(chat|billing)(\/|$)/;
 // The page this visit opened on. The sign-in check runs once, when the app opens, and a saved "who was signed in"
 // may already have moved the home page on to /chat by the time it fails. A sign-in token in the address is left out.
 export const FIRST_PAGE = (() => {

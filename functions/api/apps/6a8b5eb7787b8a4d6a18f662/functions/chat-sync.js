@@ -19,19 +19,18 @@ export async function ensureTable(db) {
     .run();
 }
 
-// A chat as it's stored: title, time and messages, with anything too big (attached pictures)
-// left out so one chat can't fill the storage.
+// Pictures and files someone attached are never kept with their account (the Privacy Policy says so).
+function withoutPictures(m) {
+  const { images, image, attachments, files, ...rest } = m || {};
+  return images || image || attachments || files ? { ...rest, note: "(a picture was attached here; it isn't kept with your account)" } : rest;
+}
+
+// A chat as it's stored: title, time and messages, without pictures, and with the oldest messages left out when
+// it's too big, so one chat can't fill the storage.
 export function storable(chat) {
   if (!chat || typeof chat !== "object") return null;
-  const out = { id: String(chat.id || "").slice(0, 100), title: String(chat.title || "Chat").slice(0, 200), created_date: chat.created_date || Date.now(), messages: Array.isArray(chat.messages) ? chat.messages : [], ...(chat.kind === "code" ? { kind: "code" } : {}) };
+  const out = { id: String(chat.id || "").slice(0, 100), title: String(chat.title || "Chat").slice(0, 200), created_date: chat.created_date || Date.now(), messages: Array.isArray(chat.messages) ? chat.messages.map(withoutPictures) : [], ...(chat.kind === "code" ? { kind: "code" } : {}) };
   let s = JSON.stringify(out);
-  if (s.length > MAX_CHAT_BYTES) {
-    out.messages = out.messages.map((m) => {
-      const { images, image, attachments, files, ...rest } = m || {};
-      return images || image || attachments || files ? { ...rest, note: "(a picture was attached here; it isn't kept with your account)" } : rest;
-    });
-    s = JSON.stringify(out);
-  }
   while (s.length > MAX_CHAT_BYTES && out.messages.length > 1) {
     out.messages = out.messages.slice(Math.ceil(out.messages.length / 4));
     s = JSON.stringify(out);

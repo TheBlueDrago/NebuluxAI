@@ -236,7 +236,7 @@ export default function UserActions({ user, onApply, onDeleted }) {
         <button
           onClick={removeAccount}
           disabled={busy}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-950 border border-red-700/60 text-red-200 text-xs font-medium hover:bg-red-900 disabled:opacity-50"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-red-500/50 text-red-400 text-xs font-medium hover:bg-red-500/10 disabled:opacity-50"
         >
           <UserX className="w-3.5 h-3.5" /> Remove account
         </button>
@@ -244,15 +244,15 @@ export default function UserActions({ user, onApply, onDeleted }) {
           <button
             onClick={deleteChild}
             disabled={busy}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-950 border border-red-700/60 text-red-200 text-xs font-medium hover:bg-red-900 disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-red-500/50 text-red-400 text-xs font-medium hover:bg-red-500/10 disabled:opacity-50"
           >
             <Trash2 className="w-3.5 h-3.5" /> Delete (under 13)
           </button>
         )}
       </div>
       <p className="text-[11px] text-slate-500">
-        A ban or block stops them using the AI, publishing, promo codes, referral credits and team invites. Pages they already published stay up until you
-        take them down.
+        A ban or block stops them using the AI, publishing, promo codes and team invites, and takes their websites and games offline.
+        They come back when it ends or you unblock them. A page you take down stays down.
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <button

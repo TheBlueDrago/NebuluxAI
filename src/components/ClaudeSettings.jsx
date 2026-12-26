@@ -1,24 +1,29 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { WEB_SEARCH_SETTING } from "@/lib/aiStream";
 import { createPortal } from "react-dom";
-import { X, Search, Settings as Gear, UserCircle, ShieldCheck, CreditCard, Gauge, Briefcase, Brain, Code, Plug, KeyRound, Monitor, Sun, Moon, Github, Globe, Chrome, Check, ChevronRight, ArrowUpRight } from "lucide-react";
+import { X, Search, Settings as Gear, UserCircle, ShieldCheck, Lock, CreditCard, Gauge, Briefcase, Brain, Code, Plug, KeyRound, Monitor, Sun, Moon, Github, Globe, Chrome, Check, ChevronRight, ArrowUpRight } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAppShell } from "@/components/AppShellContext";
 import { readAboutMe, saveAboutMe, ABOUT_MAX } from "@/lib/aboutMe";
+import { cleanDisplayName } from "../../cloudflare-lib/username.js";
 import { savedToken, forgetToken, connect } from "@/lib/githubClient";
 import { showNotice } from "@/lib/dialogs";
 import ConnectorsPane from "@/components/ConnectorsPane";
+import SharedChats from "@/components/settings/SharedChats";
+import SecurityTab from "@/components/settings/SecurityTab";
+import { Btn, H, Row, Segmented, Select, Toggle } from "@/components/settings/parts";
 import { LANGUAGES, readLanguage, saveLanguage, readMotion, saveMotion, readNotify, saveNotify } from "@/lib/prefs";
 import UsageLimits from "@/components/chat/UsageLimits";
 
 // The Settings window, laid out like Claude's: a search box and grouped sections on the left,
 // the section on the right. Only things Nebulux really has (and that are free) are listed.
-// The bigger account jobs (password, two-step, deleting the account, published sites and
-// games, referrals) open the older account window, which has them all.
+// The bigger account jobs (two-step sign-in, deleting the account, published sites and games,
+// subscription and team) open in a small window of their own (components/Profile.jsx).
 const GROUPS = [
   ["Settings", [
     ["general", "General", Gear],
     ["account", "Account", UserCircle],
+    ["security", "Security", Lock],
     ["privacy", "Privacy", ShieldCheck],
     ["billing", "Billing", CreditCard],
     ["usage", "Usage", Gauge],
@@ -35,37 +40,20 @@ const FONTS = [["default", "Nebulux Serif"], ["system", "System"], ["mono", "Mon
 const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* fine */ } };
 
-const Row = ({ title, sub, children }) => (
-  <div className="flex items-center justify-between gap-4 py-4 border-b border-[color-mix(in_srgb,var(--cl-border)_70%,transparent)]">
-    <div className="min-w-0">
-      <p className="text-[15px] text-[var(--cl-text)]">{title}</p>
-      {sub && <p className="text-[13.5px] text-[var(--cl-muted)] mt-0.5">{sub}</p>}
-    </div>
-    <div className="shrink-0">{children}</div>
-  </div>
-);
-const H = ({ children, first }) => <h2 className={`text-[17px] font-semibold text-[var(--cl-text)] ${first ? "" : "mt-10"} mb-1`}>{children}</h2>;
-const Btn = ({ children, onClick, danger, disabled }) => (
-  <button onClick={onClick} disabled={disabled} className={`rounded-lg border px-3 py-1.5 text-[13.5px] disabled:opacity-50 disabled:pointer-events-none ${danger ? "border-red-500/40 text-red-400 hover:bg-red-500/10" : "border-[var(--cl-border)] text-[var(--cl-text)] hover:bg-[var(--cl-hover)]"}`}>{children}</button>
-);
-const Toggle = ({ on, onChange, label }) => (
-  <button role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={`tap-area w-11 h-6 rounded-full relative transition-colors ${on ? "bg-blue-500" : "bg-[var(--cl-hover)]"}`}>
-    <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
-  </button>
-);
-const Segmented = ({ value, onChange, options }) => (
-  <div className="flex rounded-lg bg-[color-mix(in_srgb,var(--cl-hover)_60%,transparent)] p-0.5">
-    {options.map(([k, l]) => (
-      <button key={k} onClick={() => onChange(k)} aria-label={typeof l === "string" ? l : k} className={`px-3 py-1 [@media(pointer:coarse)]:py-2 rounded-md text-[14px] ${value === k ? "bg-[var(--cl-card)] text-[var(--cl-text)] shadow" : "text-[var(--cl-muted)]"}`}>{l}</button>
-    ))}
-  </div>
-);
-const Select = ({ value, onChange, options, label }) => (
-  <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="bg-transparent text-[14.5px] text-[var(--cl-text)] outline-none cursor-pointer text-right py-2.5 -my-2.5 pl-2">
-    {options.map(([k, l]) => <option key={k} value={k} className="bg-[var(--cl-card)]">{l}</option>)}
-  </select>
-);
-
+// What each page has on it, so the search box finds "password" or "delete" and not just the names on the left.
+const FIND = {
+  general: "theme light dark appearance font motion animation language reply notifications",
+  account: "username name email delete account password",
+  security: "password two-step sign-in verification code sign out log out devices shared computer download my data export safety",
+  privacy: "shared chats sharing links published websites games privacy policy terms of service",
+  billing: "plan upgrade subscription team seats members invoices cancel payment purchases",
+  usage: "limits tokens 5-hour weekly api key credits",
+  capabilities: "web search intro animation suggested follow-ups",
+  memory: "about you what nebulux knows",
+  code: "session cloud local github",
+  connectors: "apps gmail google calendar drive slack notion spotify whatsapp github chrome extension browser",
+  api: "keys developer platform",
+};
 
 export default function ClaudeSettings({ open, initialTab = "general", onClose }) {
   const shell = useAppShell();
@@ -100,6 +88,7 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
   useEffect(() => {
     if (!open) return;
     setTab(SETTINGS_TABS.includes(initialTab) ? initialTab : "general");
+    setQ("");
     setName(currentUser?.full_name || "");
     setAbout(readAboutMe(currentUser?.id));
     setAboutKept(readAboutMe(currentUser?.id));
@@ -118,6 +107,12 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [open, onClose]);
+
+  // On phones the tabs are one row you swipe: keep the one you're on in view.
+  const tabRow = useRef(null);
+  useEffect(() => {
+    tabRow.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [tab, open]);
 
   if (!open || typeof document === "undefined") return null;
 
@@ -142,8 +137,10 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
   };
   const saveProfile = async () => {
     if (name.trim() && name.trim() !== currentUser?.full_name) {
+      const c = cleanDisplayName(name); // the same rules as when they first picked it
+      if (c.error) return showNotice(c.error);
       try {
-        await base44.auth.updateMe({ full_name: name.trim() });
+        await base44.auth.updateMe({ full_name: c.name, name_set: true });
       } catch {
         return showNotice("Couldn't save your name. Please try again.");
       }
@@ -177,23 +174,28 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
     account: (
       <>
         <H first>Account</H>
-        <label className="block text-[13.5px] text-[var(--cl-muted)] mt-4 mb-1">Full name</label>
+        <label htmlFor="nx-username" className="block text-[13.5px] text-[var(--cl-muted)] mt-4 mb-1">Username</label>
         <div className="flex gap-2">
-          <input aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} className="flex-1 rounded-lg bg-[var(--cl-bg)] border border-[var(--cl-border)] focus:border-[var(--cl-focus)] px-3 py-2 outline-none text-[var(--cl-text)] text-[14.5px]" />
+          <input id="nx-username" value={name} onChange={(e) => setName(e.target.value)} className="flex-1 rounded-lg bg-[var(--cl-bg)] border border-[var(--cl-border)] focus:border-[var(--cl-focus)] px-3 py-2 outline-none text-[var(--cl-text)] text-[14.5px]" />
           <button onClick={saveProfile} disabled={sameName} className="rounded-lg bg-[var(--cl-text)] text-[var(--cl-bg)] px-4 text-[13.5px] font-medium disabled:opacity-50 disabled:cursor-not-allowed">Save</button>
         </div>
+        <p className="mt-1.5 text-[13px] text-[var(--cl-muted)]">Other people can see it in games, on leaderboards and next to your comments. Don't use your full real name.</p>
         <Row title="Email" sub={currentUser?.email} />
-        <Row title="Password" sub="Get a link to set a new one."><Btn onClick={() => openProfile("security", tab)}>Change</Btn></Row>
-        <Row title="Two-step sign-in" sub="A code by email when you sign in."><Btn onClick={() => openProfile("twostep", tab)}>Manage</Btn></Row>
-        <Row title="Delete account" sub="Removes your account and everything you published."><Btn danger onClick={() => openProfile("delete", tab)}>Delete account</Btn></Row>
+        <Row title="Password and sign-in" sub="Your password, two-step sign-in, and signing out on other devices."><Btn onClick={() => setTab("security")}>Open Security</Btn></Row>
+        <Row title="Delete account" sub="Removes your account, your chats and everything you published."><Btn danger onClick={() => openProfile("delete", tab)}>Delete account</Btn></Row>
       </>
     ),
+    security: <SecurityTab user={currentUser} onTwoStep={() => openProfile("twostep", tab)} />,
     privacy: (
       <>
         <H first>Privacy</H>
-        <p className="text-[14px] text-[var(--cl-muted)]">Nebulux never sells your data. Your chats are used to answer you, not to train models.</p>
+        <p className="text-[14px] text-[var(--cl-muted)]">
+          Nebulux never sells your data, and we don't use your chats to train AI models. To write answers, what you type goes to Google Gemini (or Cloudflare's AI when Gemini is busy). On the plan we use, Google may use it to
+          improve its products, so don't put passwords or other secrets in a chat.
+        </p>
+        <SharedChats />
         <Row title="Published websites" sub="Take sites down or delete them."><Btn onClick={() => openProfile("sites", tab)}>Manage <ChevronRight className="inline w-3.5 h-3.5" /></Btn></Row>
-        <Row title="Published games"><Btn onClick={() => openProfile("games", tab)}>Manage <ChevronRight className="inline w-3.5 h-3.5" /></Btn></Row>
+        <Row title="Published games" sub="Take games down or delete them."><Btn onClick={() => openProfile("games", tab)}>Manage <ChevronRight className="inline w-3.5 h-3.5" /></Btn></Row>
         <Row title="Privacy Policy"><Btn onClick={() => window.open("/privacy", "_blank", "noopener")}>Read <ArrowUpRight className="inline w-3.5 h-3.5" /></Btn></Row>
         <Row title="Terms of Service"><Btn onClick={() => window.open("/terms", "_blank", "noopener")}>Read <ArrowUpRight className="inline w-3.5 h-3.5" /></Btn></Row>
       </>
@@ -225,7 +227,7 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
           <p className="text-[14px] text-[var(--cl-muted)]">Loading…</p>
         ) : (
           <>
-            <p className="text-[14px] text-[var(--cl-muted)]">Your prepaid API balance pays for API keys, the Playground and AI on your websites. Plan credits are never used for those.</p>
+            <p className="text-[14px] text-[var(--cl-muted)]">Your prepaid API balance pays for API keys, the Playground and AI on your websites. Your plan's limits are never used for those.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {[["nebulux-ai", "Nebulux AI"], ["galaxy", "Galaxy"], ["space", "Space"], ["nebula", "Nebula"]].map(([id, n]) => (
                 <div key={id} className="rounded-xl border border-[var(--cl-border)] p-3">
@@ -293,7 +295,7 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
               <p className="text-[15px] text-[var(--cl-text)]">GitHub for Nebulux Code</p>
               <p className="text-[13px] text-[var(--cl-muted)]">{gh ? `Connected${ghUser ? ` as ${ghUser}` : ""}` : "Only in Nebulux Code (Pro and up): open and save code in your repositories."}</p>
             </div>
-            {gh ? <Btn onClick={() => { forgetToken(); setGh(""); setGhUser(""); }}>Disconnect</Btn> : <Btn onClick={go(shell.goCode)}>Connect in Nebulux Code</Btn>}
+            {gh ? <Btn onClick={() => { forgetToken(); setGh(""); setGhUser(""); }}>Disconnect</Btn> : <Btn onClick={go(shell.goCode)}>Connect</Btn>}
           </div>
           <div className="flex items-center gap-3 p-4">
             <Globe className="w-6 h-6 text-[var(--cl-text)]" />
@@ -323,23 +325,24 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
     ),
   }[tab];
 
+  // The pages the search box leaves on the left: by name, or by what's on them (FIND). Enter opens the first one.
   const ql = q.trim().toLowerCase();
+  const found = GROUPS.map(([group, items]) => [group, items.filter(([k, l]) => !ql || `${l} ${FIND[k] || ""}`.toLowerCase().includes(ql))]).filter(([, items]) => items.length);
   return createPortal(
     <div className="fixed inset-0 z-[80] bg-black/60 flex items-center justify-center p-0 sm:p-6" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label="Settings" onClick={(e) => e.stopPropagation()} className="w-full max-w-6xl h-full sm:h-[min(860px,calc(100dvh-3rem))] sm:rounded-2xl bg-[var(--cl-bg)] border border-[var(--cl-border)] shadow-2xl flex flex-col sm:flex-row overflow-hidden">
-        <nav className="sm:w-60 shrink-0 border-b sm:border-b-0 sm:border-r border-[var(--cl-border)] p-2 pr-12 sm:p-3 flex flex-row sm:flex-col overflow-x-auto sm:overflow-x-visible sm:overflow-y-auto">
+        <nav ref={tabRow} className="max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:w-60 shrink-0 border-b sm:border-b-0 sm:border-r border-[var(--cl-border)] p-2 pr-12 sm:p-3 flex flex-row sm:flex-col overflow-x-auto sm:overflow-x-visible sm:overflow-y-auto">
           <div className="hidden sm:flex items-center gap-2 rounded-lg border border-[var(--cl-border)] bg-[var(--cl-card)] px-3 py-2 mb-3">
             <Search className="w-4 h-4 text-[var(--cl-muted)]" />
-            <input aria-label="Search settings" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="flex-1 bg-transparent outline-none text-[14.5px] text-[var(--cl-text)] placeholder:text-[var(--cl-faint)]" />
+            <input aria-label="Search settings" type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && found.length && setTab(found[0][1][0][0])} placeholder="Search" className="flex-1 bg-transparent outline-none text-[14.5px] text-[var(--cl-text)] placeholder:text-[var(--cl-faint)]" />
           </div>
-          {GROUPS.map(([group, items]) => {
-            const shown = items.filter(([, l]) => !ql || l.toLowerCase().includes(ql));
-            if (!shown.length) return null;
+          {!found.length && <p className="hidden px-2.5 py-1.5 text-[14px] text-[var(--cl-muted)] sm:block">Nothing found.</p>}
+          {found.map(([group, shown]) => {
             return (
               <div key={group} className="flex sm:block shrink-0 sm:mb-3">
                 <p className="hidden sm:block px-2.5 py-1.5 text-[13px] text-[var(--cl-faint)]">{group}</p>
                 {shown.map(([k, l, Icon]) => (
-                  <button key={k} onClick={() => setTab(k)} className={`shrink-0 sm:w-full flex items-center gap-2 sm:gap-3 rounded-lg px-3 sm:px-2.5 py-2 text-[14px] sm:text-[15px] text-left whitespace-nowrap ${tab === k ? "bg-[var(--cl-hover)] text-[var(--cl-text)]" : "text-[var(--cl-muted)] hover:bg-[color-mix(in_srgb,var(--cl-hover)_60%,transparent)] hover:text-[var(--cl-text)]"}`}>
+                  <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? "page" : undefined} className={`shrink-0 sm:w-full flex items-center gap-2 sm:gap-3 rounded-lg px-3 sm:px-2.5 py-2 text-[14px] sm:text-[15px] text-left whitespace-nowrap ${tab === k ? "bg-[var(--cl-hover)] text-[var(--cl-text)]" : "text-[var(--cl-muted)] hover:bg-[color-mix(in_srgb,var(--cl-hover)_60%,transparent)] hover:text-[var(--cl-text)]"}`}>
                     <Icon className="w-[18px] h-[18px]" />
                     <span className="flex-1">{l}</span>
                   </button>

@@ -16,7 +16,15 @@ export default function useStickToBottom(ref, deps, jumpKey) {
       atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
     };
     el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
+    // The list got shorter (the message box grew, or a phone's keyboard opened): keep the newest message in view.
+    const sized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+      if (atBottom.current) el.scrollTop = el.scrollHeight;
+    });
+    sized?.observe(el);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      sized?.disconnect();
+    };
   }, [ref]);
 
   useEffect(() => {

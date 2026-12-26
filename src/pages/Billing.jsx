@@ -219,7 +219,7 @@ function Billing() {
         </div>
 
         <p className="mt-5 pt-4 border-t border-slate-700/40 text-xs text-slate-400 leading-relaxed">
-          Every AI shares your usage limits, one that resets 5 hours after your first message and a weekly one, like Claude. Longer replies, more thinking and stronger AIs use more.
+          Every AI shares your usage limits, one that resets 5 hours after your first message and a weekly one. Longer replies, more thinking and stronger AIs use more.
         </p>
 
         {error && <p className="mt-4 text-sm text-red-400 text-center">{error}</p>}

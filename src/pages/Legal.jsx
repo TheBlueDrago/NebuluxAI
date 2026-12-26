@@ -61,7 +61,8 @@ export function Terms() {
         <li>Enter your real birthday. Entering a false birthday breaks these terms, and the account will be removed.</li>
         <li>If the birthday entered is under 13, the account and its information are deleted right away. A parent or guardian who thinks their child under 13 has an account can email <Mail /> to have the child's information removed (see "Children" in the <Link to="/privacy">Privacy Policy</Link>).</li>
         <li>Keep your login to yourself. You're responsible for what happens on your account.</li>
-        <li>One account per person. Creating extra accounts to collect free credits, free trials or discounts isn't allowed.</li>
+        <li>One account per person. Making extra accounts to get more free use, more free weeks or more discounts isn't allowed.</li>
+        <li>Other people can see your username, for example in games and next to your comments. Pick one that isn't rude and doesn't pretend to be someone else or our team, and don't use your full real name.</li>
       </ul>
 
       <h2>Payments are turned off for now</h2>
@@ -71,18 +72,17 @@ export function Terms() {
         <li>Before payments open we'll update these Terms. The parts below about paid plans, usage credits, API balances and selling on your site only apply once payments are open.</li>
       </ul>
 
-      <h2>Plans and credits</h2>
+      <h2>Plans and usage limits</h2>
       <ul>
         <li>Every AI on Nebulux AI shares two usage limits: <strong>100,000 tokens every 5 hours</strong>, counted from your first message, and <strong>1,000,000 tokens a week</strong>, which starts again every Thursday at 8:00 AM Central time. A token is about 4 characters. Right now the limits are the same on every plan. When one runs out, the AIs wait until it starts again.</li>
         <li>What counts is your message, any picture in it, the AI's reply and a quarter of its thinking, not the earlier messages in the chat. The stronger AIs use the limits up faster: Galaxy counts 1.5 times, Space 2 times and Nebula 3 times. Settings → Usage shows how much you've used.</li>
         <li><strong>Nebulux Orbit has its own limit and its own plans.</strong> Orbit has only a 5-hour limit, not a weekly one: 50 credits every 5 hours on Orbit Free. In Orbit, one credit is 2,000 tokens of what the AI writes and thinks, so 50 credits are the same 100,000 tokens. Orbit's paid plans, Orbit Starter (150 credits every 5 hours) and Orbit Expert (400 credits every 5 hours), can't be bought right now. Using Orbit doesn't use up your Nebulux AI limits, and Nebulux AI's plans (Free, Pro, Team and Enterprise) don't change Orbit's.</li>
-        <li>Promo codes can give free credits, or a percentage off at checkout once payments open.</li>
+        <li>Once payments open, a promo code can take a percentage off a plan. It never works on usage credits. Each person can use a code once, only on the plans it says it's for, and it may have an end date or a limited number of uses.</li>
         <li>On the Free plan you can use Nebulux AI. The stronger AIs, Galaxy, Space and Nebula, come with Pro and above, including the free week of Pro.</li>
-        <li>Credits have no cash value, can't be sold or transferred, and may expire as described in the app. If we can't deliver credits you paid for, we refund them (see "If we can't deliver something you paid for" below).</li>
+        <li>Usage credits have no cash value and can't be sold or moved to another account. If we can't deliver usage credits you paid for, we refund them (see "If we can't deliver something you paid for" below).</li>
         <li>Paid plans are charged through our payment providers at the price shown before you pay. They save your card and charge it each month, or each year on a yearly plan, while your plan renews; we never see or store your card number. Your password is stored by us, scrambled (hashed) so it can't be read, not even by us; keep it secret, and you're responsible for what's done with your account.</li>
         <li>Usage credits are bought as an amount of money, from $5 to $500. They're used only when your 5-hour limit runs out, until it resets. They never extend the weekly limit, and what they pay for still counts toward it. You can set how much of them may be spent a day.</li>
-        <li>Some promo codes give a discount instead of credits. Each person can use a discount code once, it only works on what it says it's for, and it may have an end date or a limited number of uses.</li>
-        <li>Credits or rewards gained by cheating — fake sign-ups, exploiting bugs — can be removed, and the account can be suspended.</li>
+        <li>Anything gained by cheating, such as fake sign-ups or using a bug on purpose, can be taken away, and the account can be suspended.</li>
       </ul>
 
       <h2>Free week of Pro</h2>
@@ -108,7 +108,7 @@ export function Terms() {
         <li>Enterprise is paused right now, like payments. Nobody can apply for it, buy it or be given it, and we aren't taking applications, until we turn it back on. When we do, we'll update these terms, and the rest of this section applies.</li>
         <li>The Enterprise plan is only for legally registered organizations. You apply with your organization's details, we check them, and we may decline an application.</li>
         <li>Enterprise is priced per seat. We send a quote before anything is charged, and turn the plan on once it's paid.</li>
-        <li>The organization's credits are shared by everyone on it. The person who applied manages who is on it and is responsible for how those people use Nebulux AI.</li>
+        <li>Each person on it has their own usage limits. The person who applied manages who is on it and is responsible for how those people use Nebulux AI.</li>
       </ul>
 
       <h2>AI answers</h2>
@@ -141,7 +141,8 @@ export function Terms() {
       <p>
         In a <strong>cloud session</strong>, your request is run on our servers, so it keeps going if you close the tab
         or go offline, and the reply is waiting when you come back. Replies are kept on our servers for about a day and
-        then deleted. A <strong>local session</strong> runs while your tab is open and keeps the chat in your browser.
+        then deleted. A <strong>local session</strong> runs while your tab is open. Both kinds of chats are saved with your
+        account, like your other chats.
       </p>
 
       <h2>Sign-in on websites you publish</h2>
@@ -162,7 +163,7 @@ export function Terms() {
         <li><strong>You are charged every time</strong> a request is made with one of your API keys, <strong>including every message you send in the Playground</strong>, and every answer the AI gives on your websites if you turned on AI for visitors.</li>
         <li>Each AI has its own prepaid balance (Nebulux AI, Galaxy, Space and Nebula), and a request is paid from the balance of the AI it uses. Prices: Nebulux AI $0.10 per request plus $0.10 per credit of reply (one credit per started 10,000 characters, more on high effort); Galaxy 2x, Space 3x, Nebula 5x. The smallest amounts you can add are $2, $3, $4 and $5.</li>
         <li>You need to agree to API billing and add money before you can make a key or use the Playground, and turn on <strong>Settings → Usage → Use API key credits</strong> before your keys and website AI work.</li>
-        <li>Money added to an API balance can't be moved between AIs or turned into plan credits, and requests stop when a balance runs out. We don't refund it just because you changed your mind, unless the law says we have to.</li>
+        <li>Money added to an API balance can't be moved between AIs or turned into usage credits, and requests stop when a balance runs out. We don't refund it just because you changed your mind, unless the law says we have to.</li>
         <li><strong>If we can't deliver an API balance you paid for, we refund the part you didn't get.</strong> For example, if we stop the API or one of its AIs while you still have money in that balance, or you were charged for a request that got no answer.</li>
         <li>You are responsible for everything done with your keys. Keep them secret; if one leaks, delete it. Requests already made stay charged.</li>
         <li>You must be 18 or older, or have a parent or guardian's permission, to add money.</li>
@@ -179,6 +180,14 @@ export function Terms() {
         <li>Payouts for your sales are sent after a waiting period, so that card disputes can come in first, and a payout can be held while we check a sale that looks like fraud (for example, buying from your own site). A sale that turns out to be fraudulent or is charged back isn't paid out.</li>
       </ul>
 
+      <h2>Games, friends and chat</h2>
+      <ul>
+        <li>You can play games by yourself or online with other people, add friends and message them, and rate and comment on games and websites. Be kind, and don't share personal details such as your full name, address, school or phone number.</li>
+        <li>Messages between friends, comments and game chat are filtered, but a filter can't catch everything. You can report a comment with the Report button next to it. For anything else, tell us at <Contact />.</li>
+        <li>Stardust, coins, trophies and other things you earn in our games are only for playing. They aren't real money, and they can't be bought with money or sold.</li>
+        <li>Nebula Royale and Nebula Brawl have a player account of their own: a player name and a password you choose, which work in both games. It's separate from your Nebulux AI account, so deleting one doesn't delete the other.</li>
+      </ul>
+
       <h2>Not allowed</h2>
       <p>You may not use Nebulux AI, or publish anything with it, that:</p>
       <ul>
@@ -187,24 +196,30 @@ export function Terms() {
         <li>spreads malware or harmful downloads, or attacks other systems;</li>
         <li>is illegal, sexual content involving minors, hate, harassment, threats, or graphic violence;</li>
         <li>copies other people's work in a way that breaks their copyright or trademark;</li>
-        <li>tries to get around credit limits, bans or other safety measures, or overloads the service.</li>
+        <li>cheats in online games or spoils them for other people on purpose;</li>
+        <li>tries to get around usage limits, bans or other safety measures, or overloads the service.</li>
       </ul>
+      <p>The same rules cover your username, your comments, your messages to friends and what you write in game chat.</p>
 
       <h2>Suspension and removal</h2>
       <p>We can suspend, ban or remove any account, paid or free, that breaks these terms, with or without warning. That means:</p>
       <ul>
         <li>doing or publishing anything listed under "Not allowed" above;</li>
-        <li>having more than one account, or making extra accounts to collect free credits, free weeks or discounts;</li>
+        <li>having more than one account, or making extra accounts to get more free use, free weeks or discounts;</li>
         <li>entering a false birthday;</li>
-        <li>cheating to get credits or rewards, such as fake sign-ups or exploiting bugs;</li>
+        <li>cheating, such as fake sign-ups or using a bug on purpose to get something you shouldn't have;</li>
         <li>publishing other people's work again and again without their permission (see "Copyright complaints" below).</li>
       </ul>
       <p>What each one does:</p>
       <ul>
-        <li><strong>Suspended:</strong> the account is blocked until a set date. Until then it can't use the AIs or publish, and its websites and games are offline. They come back when the suspension ends.</li>
+        <li><strong>Suspended:</strong> the account is blocked until a set date. Until then it can't use the AIs, publish, share chats, comment, rate, message friends or get on leaderboards, and its websites, games and shared chats are offline. They come back when the suspension ends.</li>
         <li><strong>Banned:</strong> the same, with no end date.</li>
         <li><strong>Removed:</strong> the account is signed out on every device, its websites and games go offline, and its email address can't be used to sign in or to make a new account again for 12 months, unless we restore it. After 12 months the account and everything in it is deleted.</li>
       </ul>
+      <p>
+        Deleting a suspended or banned account doesn't end the block. The same email address can't make a new account until
+        the suspension would have ended or, after a ban, for 12 months, unless we lift it.
+      </p>
       <p>
         To stop people from making lots of accounts, a new account made on an internet connection that has already made
         several accounts recently is held until we check it. That isn't a punishment: if it happens to you, tell us and
@@ -305,6 +320,7 @@ export function Privacy() {
           <li>We never sell your information: not your birthday, your password or other sign-in details, your chats, or anything else about you. We don't show ads or use tracking cookies.</li>
           <li>If you're signed in, your chats are saved with your account so they show on all your devices. The website and game you are working on (even before you publish), published websites and games, and game progress are kept on our servers with your account.</li>
           <li>What you ask the AI goes to Google Gemini, or Cloudflare's AI when Gemini is busy, to get an answer. Our team doesn't read your chats or what you send the AI, and our admin tools can't show them: they show only how much you use it. If the AI's safety filter refuses a message, we're told who sent it and why, never the words. We only see a chat if you send it to us yourself, by reporting a reply.</li>
+          <li>In games, comments and shared chats, other people see the username you pick, never your email address or the name from your Google account.</li>
           <li>You can download a copy of your data or delete your account at any time.</li>
           <li>If you connect other apps (like Zoom, Slack or Gmail), Nebulux AI reads them only when you ask. If you also use Nebulux Orbit, it checks your connected Gmail and Google Calendar on its own, so it can alert you, until you turn that off. We never sell what they read, and you can disconnect them at any time.</li>
           <li>We store your password, but only scrambled (hashed), so no one can read it, not even us. We never store your card: our payment providers keep it and charge it for renewals.</li>
@@ -313,7 +329,7 @@ export function Privacy() {
 
       <h2>What we collect</h2>
       <ul>
-        <li><strong>Account:</strong> your email address, and your name and picture if you sign in with Google.</li>
+        <li><strong>Account:</strong> your email address, the username you pick, when you joined and, if you sign in with Google, the name Google gives us. Until you pick a username, other people see "Player", "Anonymous" or no name, never the name from your email address or Google.</li>
         <li><strong>Birthday:</strong> the date you enter once after signing in, used only to check your account can use Nebulux AI and Nebulux Orbit. It's never shown to anyone, never sold and never shared, and it's deleted when your account is deleted. If it's under 13, the account is deleted right away (see "Children" below).</li>
         <li><strong>Forms on sites people make:</strong> if you fill in a form on a site made with Nebulux AI (a booking, an RSVP, a sign-up), what you type is kept for that site's owner to read, up to their latest 200 messages. Password and card-number fields are never sent, and the owner can delete messages at any time.</li>
         <li><strong>What you make:</strong> the sites and games you publish, and the website and game you are working on.</li>
@@ -324,30 +340,37 @@ export function Privacy() {
         <li><strong>Connected apps:</strong> if you connect an app in Settings → Connectors (for example Zoom, Slack, Notion, Gmail or Google Calendar), you sign in on that company's own page and choose to allow it. We keep the permission the app gives us, encrypted, and the name of the account you connected (usually its email address or username). Nebulux AI and Nebulux Orbit share these connections, so you only connect once. Nebulux AI reads an app only when you ask about it in a chat or open it in Connectors (Nebulux Orbit can also check two of them on its own, see the next point). For most apps that's what its page in Connectors shows under "What Nebulux sees" (for Zoom: your upcoming meetings' topic, start time and length). When you ask Notion or Dropbox about a topic, we search for it there: for Dropbox, the names of the matching files; for Notion, the matching pages and the text of the two best ones. What it reads is sent with your question to Google Gemini, or Cloudflare's AI when Gemini is busy, to write the answer; we don't keep a separate copy, and it stays only in the chat where you asked until you delete that chat. Nothing is sent, posted or added to an app unless you press Send or confirm it first.</li>
         <li><strong>Orbit's own checks of Gmail and Google Calendar:</strong> if you use Nebulux Orbit and connected Gmail or Google Calendar, Orbit checks them on its own, up to every 20 minutes, without being asked, so it can alert you to an important unread email or an event about to start. It reads only the sender and subject of those emails, and your upcoming events. An email alert keeps the email's sender and subject for 30 days, and an event alert keeps the event's title for 30 days; then they're deleted. This is on until you turn off "Orbit can message me first" in Orbit's Settings or disconnect the app. If you don't use Orbit, it never happens.</li>
         <li><strong>WhatsApp:</strong> if you link your WhatsApp by sending a code to Nebulux's WhatsApp number, we keep your number (encrypted) and your last few messages with Nebulux AI there (up to six), so it can follow the conversation. What you send there goes to Google Gemini, or Cloudflare's AI when Gemini is busy, to write the answers, like any chat. Nebulux only messages your own number, only after you write to it or ask it to in a chat, and it can't see your other WhatsApp chats. Send STOP there, or press Disconnect in Connectors, to unlink: that deletes your number and those messages. Meta, which runs WhatsApp, handles the messages under WhatsApp's own privacy policy.</li>
-        <li><strong>Usage:</strong> how many credits you use on each AI, your plan, and any promo code you redeem.</li>
+        <li><strong>Usage:</strong> how much of your usage limits you've used, how many messages you send to each AI and when (never the words), your plan, and any promo code you use.</li>
         <li><strong>Payments:</strong> payments are turned off right now, so we collect no payment details. Once they open: what you bought, when, and whether it renewed. Your card is entered on our payment provider's checkout page and saved by them, not by us. That page also asks for your name and full billing address, which the payment provider keeps to process your payment. If your plan renews every month or every year, they charge the saved card and only tell us that it was paid. We never see or store your card number, and we don't keep your billing address.</li>
         <li><strong>Sign-in:</strong> your email address, and your password stored scrambled (hashed with a random salt) so it can't be read back, not even by us. We also keep which devices are signed in (as a scrambled token that expires after 60 days), and short-lived codes we email you to confirm your address or reset your password (they expire within an hour). To warn you if someone else signs in, we remember which kinds of devices you use (the browser, system and country, scrambled) and email you when a new one signs in. For two-step verification we keep the secret key for your authenticator app and the devices you chose to remember.</li>
         <li><strong>Messages:</strong> what you send through the contact form or to support@nebuluxai.com, with your email address so we can reply. Emails to support are read by the AI (Google Gemini, or Cloudflare's AI when Gemini is busy) so it can write a first reply, and a person on our team gets a copy too. If you report an AI reply, that reply and the question you asked just before it are sent to us too.</li>
         <li><strong>Email choices:</strong> if you stop announcement emails with the link in one, we keep your email address on a do-not-send list, so they don't start again, even if you make a new account. Emails about your account, like sign-in codes, still come.</li>
         <li><strong>Voice:</strong> if you use the microphone button, your browser turns what you say into text (Chrome and Edge do this on Google's or Microsoft's servers). We only receive the text you then send.</li>
         <li><strong>Enterprise applications:</strong> Enterprise is paused right now, so we aren't taking applications and collect nothing for it. When it opens again, an application includes your organization's legal name, type, where it's registered, registration number or EIN, website, and your name, role, work email and phone. Only the Nebulux AI team sees them, to check the organization is real and send a quote. Deleting your account deletes your application too.</li>
-        <li><strong>Admin actions:</strong> when the Nebulux AI team changes an account's plan, credits, access or a promo code, deletes an under-13 account, or takes a page down, we record what changed, on which account, which team member did it and roughly where they were (city and country), to catch mistakes and misuse.</li>
+        <li><strong>Admin actions:</strong> when the Nebulux AI team changes an account's plan, usage limits, access or a promo code, deletes an under-13 account, or takes a page down, we record what changed, on which account, which team member did it and roughly where they were (city and country), to catch mistakes and misuse.</li>
         <li><strong>Sign-in safety:</strong> to stop people guessing passwords or sign-up codes, we briefly count sign-in tries for each email address and network. The counts are kept for at most an hour and aren't used for anything else. To stop people from making lots of accounts, we also remember for 30 days which new accounts were made from the same internet address.</li>
         <li><strong>Robot check:</strong> when you sign up or ask for a password reset, Cloudflare Turnstile checks that you're a person and not a bot. To do that, Cloudflare looks at your browser and connection (for example your IP address); it isn't used for ads and doesn't track you across websites.</li>
         <li><strong>AI on websites people make:</strong> if a website made with Nebulux AI has an AI chat and you use it, your messages pass through our servers to Google Gemini, or Cloudflare's AI when Gemini is busy, to get an answer. We don't keep what you wrote. The website's owner pays for each answer, so we record the cost and time (not the text), and we briefly count messages from each network so one visitor can't use it up.</li>
         <li><strong>Waitlist:</strong> if you leave your email on our "down for maintenance" page, we keep it only to tell you when Nebulux AI opens. Ask us at <Contact /> and we'll remove it.</li>
-        <li><strong>Shared chats:</strong> when you press Share on a chat, we keep a copy of it (what's in it at that moment) and your first name, so the people you send the link to can read it. They need a Nebulux AI account to open it. We also note who opened a shared Nebulux Code chat and when, to give the sharer their reward if a friend upgrades.</li>
+        <li><strong>Shared chats:</strong> when you press Share on a chat, we keep a copy of it (what's in it at that moment) and the first word of your username, so the people you send the link to can read it. They need a Nebulux AI account to open it. We don't record who opens it. You can stop sharing at any time, in Settings → Privacy or on the shared chat's own page: that deletes the copy.</li>
         <li><strong>Error reports:</strong> if something crashes in your browser, we get the error message, the page's address, your browser type and your account ID, never what you typed.</li>
         <li><strong>API and Playground:</strong> requests made with an API key or in the Playground pass through our servers to Google Gemini, or Cloudflare's AI when Gemini is busy, to get an answer. We keep which key was used, when, which AI and what it cost, not the text of the request or the answer.</li>
         <li><strong>Reports:</strong> when you report a site we keep your reason and note, plus a scrambled (hashed) form of your IP address so the same person can't report one page many times.</li>
-        <li><strong>Game progress:</strong> if you're signed in, what a game saves (levels, scores, unlocks) is kept with your account so you can carry on later, until you delete it on the game's page or delete your account. Some games have leaderboards: when you play one signed in, your best score is shown on it with your username (not your email) for everyone to see.</li>
-        <li><strong>Usage analytics:</strong> Cloudflare Web Analytics counts page visits (which pages are opened, how long they take to load, and which website sent you here) to help us see what's working. It uses no cookies, doesn't track you across other websites, and isn't used for ads.</li>
+        <li><strong>Game progress:</strong> if you're signed in, what a game saves (levels, scores, unlocks) is kept with your account so you can carry on later, until you delete it on the game's page or delete your account. Some games have leaderboards: when you play one signed in, your best score is shown on it with your username (never your email address) for everyone to see.</li>
+        <li><strong>Friends and messages:</strong> in Nebulux Games you can add a friend with their friend code (the last 8 characters of their account ID) or their exact username, and they have to accept. Friends see each other's username, avatar, whether they're playing and which game. Messages between friends are filtered (links, phone numbers and other personal details aren't sent) and kept with both accounts until one of you deletes their account. Our admin tools never show them.</li>
+        <li><strong>Who's playing:</strong> while you're signed in and in a game, we keep which game it is and when you were last there. Only the latest is kept, not a history. Other people see how many are playing, and the list in a game shows the usernames of up to 30 people playing it right now, even to visitors without an account.</li>
+        <li><strong>Avatar and Stardust:</strong> how your avatar looks, the Stardust you earn by playing (it's never bought with money) and what you got with it.</li>
+        <li><strong>Ratings and comments:</strong> your star ratings (people only see the average and how many there are) and your comments on games and websites, which anyone can read with the first word of your username. You can delete your own. A comment reported by three people is hidden until our team has looked at it, and our team can see reported comments and who wrote them.</li>
+        <li><strong>Playing online:</strong> in a game with other people, our game servers pass your player name, your moves and what you type in the game's chat on to the other players. Chat is filtered and we don't keep it. Storm Strike keeps lists of its 10 best players (username, score and character). A name can stay there until ten others do better, even after the account is deleted: write to us and we'll take it off sooner.</li>
+        <li><strong>Nebula Royale and Nebula Brawl accounts:</strong> these two games share a player account of their own, with no email address. We keep your player name, your password, recovery code and signed-in devices only in scrambled form, and your progress, and the best players are listed by player name. To stop password guessing, the game server counts tries for each network for a short time and doesn't save the address. You can delete the account, and everything in it, in Nebula Royale's own settings ("Delete my save").</li>
+        <li><strong>Usage analytics:</strong> Cloudflare Web Analytics counts page visits (which pages are opened, how long they take to load, and which website sent you here) to help us see what's working. It uses no cookies, doesn't track you across other websites, and isn't used for ads. We also keep simple counts of our own: how many times each page was opened each day, how many visits there were, and how many people took steps like opening the sign-up page. They're only numbers, with no cookies, addresses or accounts, and you aren't counted at all if your browser asks not to be tracked.</li>
+        <li><strong>About you:</strong> what you write in Settings → Memory (up to 500 characters) is kept only in your browser. It's sent to the AI with each message, so the answers fit you.</li>
         <li><strong>Technical data:</strong> like any website, our hosting provider handles IP addresses and basic request logs to deliver pages and block attacks. Some of our pages load a font from Google Fonts, so your browser connects to Google, which sees your IP address.</li>
       </ul>
 
       <h2>How we use it</h2>
       <ul>
-        <li>To run your account and the features you use, and to count and enforce credits.</li>
+        <li>To run your account and the features you use, and to count and apply usage limits.</li>
         <li>To keep Nebulux AI safe: stopping abuse, reviewing reported content and preventing fraud.</li>
         <li>To handle payments and pay site owners for their sales.</li>
         <li>To check Enterprise applications, once Enterprise opens again (it's paused right now).</li>
@@ -356,8 +379,8 @@ export function Privacy() {
 
       <h2>What our team can see</h2>
       <ul>
-        <li>Our admin tools show your account (email, name, plan, when you joined), how much you use each AI (counts and times, never the words), and the websites and games you publish, so we can keep them safe and remove ones that break the rules.</li>
-        <li>They never show your chats, the messages you send the AI or its answers, in Nebulux AI or in Nebulux Orbit. People's messages stay private, even from us: we don't read them unless the law requires it.</li>
+        <li>Our admin tools show your account (email, name, plan, when you joined), how much you use each AI (counts and times, never the words), the websites and games you publish, and comments people reported, so we can keep them safe and remove what breaks the rules.</li>
+        <li>They never show your chats, the messages you send the AI or its answers, in Nebulux AI or in Nebulux Orbit, or your messages with friends. People's messages stay private, even from us: we don't read them unless the law requires it.</li>
         <li>For Nebulux Orbit they show your name, when you last signed in, how many credits you've used, whether you accepted Orbit's Terms, your age group, which apps you connected (not what's in them), how much data you have saved and when, and the bug reports and ideas you sent us.</li>
         <li>If the AI's safety filter refuses a message, we get an email saying who sent it and the reason the filter gave (for example, safety), so we can stop abuse. It never includes the message itself.</li>
         <li>Our team can change a plan you didn't buy, like the Free plan or a plan we gave you. It can't end your free week of Pro early unless you break the Terms or abuse the offer, and a plan you paid for can't be changed from our admin tools.</li>
@@ -371,7 +394,7 @@ export function Privacy() {
         <li><strong>The apps you connect</strong> — only the ones you connect in Settings → Connectors. We use the permission you gave to read what you ask about, to send something you confirmed and, if you use Nebulux Orbit, to check your Gmail and Google Calendar for the alerts described above, and nothing else. Each app's own privacy policy covers what it does with your data.</li>
         <li><strong>Wikipedia, Wikidata and the websites you open</strong> — when you search in the Nebulux Browser, or the AI looks for a website's address for you in Nebulux Code or Nebulux in Chrome, Nebulux Search sends only the words searched for to Wikipedia and Wikidata (run by the Wikimedia Foundation), never your name, email or address. The pages you open are fetched by our server, without your cookies or sign-ins. While the browser is open, the page on screen is sent to the AI with your message.</li>
         <li><strong>Nebulux in Chrome</strong> — only if you add it and allow a website: the text, buttons and sometimes a picture of the page in the AI's own window go to the AI with your question, so it can do what you asked. It doesn't read your other tabs or your history, and the list of websites you allowed stays in your browser.</li>
-        <li><strong>Cloudflare</strong> — hosting and our database: accounts, sign-in, published pages, credits, drafts and game progress. Cloudflare Turnstile runs the robot check on sign-up and password reset. Cloud sessions in Nebulux Code run there and their replies are deleted after about a day. When Google Gemini is busy or not working, Cloudflare's own AI (Workers AI) writes the answer instead, so your prompt and chat context go to Cloudflare then.</li>
+        <li><strong>Cloudflare</strong> — hosting, our database and our game servers: accounts, sign-in, chats, published pages, usage, drafts, friends and their messages, and game progress. Cloudflare Turnstile runs the robot check on sign-up and password reset. Cloud sessions in Nebulux Code run there and their replies are deleted after about a day. When Google Gemini is busy or not working, Cloudflare's own AI (Workers AI) writes the answer instead, so your prompt and chat context go to Cloudflare then.</li>
         <li><strong>API keys and API billing</strong> — we keep your API keys only in scrambled form (we can't read them back), plus each key's name and when and how often it's used, your API balances, and a history of what was added and what each request cost.</li>
         <li><strong>Google sign-in on published websites</strong> — when you sign in to a website someone made with Nebulux AI, Google gives us your name, email address and profile picture. We keep them so <strong>that website's owner can see who signed in</strong> (and how often), and we sign you in to that site. It's deleted when the owner removes you from their list, when the website or its owner's account is deleted, when you delete your Nebulux AI account with that email address, or when you ask us at <Mail />. If the owner uses their own Google sign-in app, Google's screen shows their app instead of ours.</li>
         <li>
@@ -392,7 +415,7 @@ export function Privacy() {
       </p>
       <ul>
         <li><strong>What we get:</strong> when you sign in with Google, your name, email address and profile picture (Google's "openid", "email" and "profile" permissions). Signing in doesn't give us your Gmail, Drive, contacts, calendar or anything else in your Google account. If you also connect a Google app in Settings → Connectors, we ask only for that app's permission, and only after you choose it: Gmail ("gmail.readonly", plus "gmail.send" if you turn on sending), Google Calendar ("calendar.events"), Google Drive ("drive.readonly"), Google Tasks ("tasks.readonly"), YouTube ("youtube.readonly") or Google Contacts ("contacts.readonly").</li>
-        <li><strong>How we use it:</strong> to create your account and sign you in, show your name and picture in the app, and, when you sign in to a website made with Nebulux AI, sign you in to that website and show its owner who signed in. For a Google app you connected, only to show you what's in it, to answer your questions about it when you ask and, if you use Nebulux Orbit, to check your Gmail and Google Calendar for the alerts it sends you on its own (see "Orbit's own checks" above). An email is sent or an event added only after you confirm it.</li>
+        <li><strong>How we use it:</strong> to create your account and sign you in, and show your name to you in the app until you pick a username. We don't keep your picture for your Nebulux AI account. When you sign in to a website made with Nebulux AI, we use your name, email address and picture to sign you in to that website and show its owner who signed in. For a Google app you connected, only to show you what's in it, to answer your questions about it when you ask and, if you use Nebulux Orbit, to check your Gmail and Google Calendar for the alerts it sends you on its own (see "Orbit's own checks" above). An email is sent or an event added only after you confirm it.</li>
         <li><strong>Who we share it with:</strong> for website sign-ins, only that website's owner. What a connected Google app shows is sent with your question to Google Gemini, or Cloudflare's AI when Gemini is busy, to write the answer. Otherwise nobody, apart from Cloudflare, which stores our database for us. We never sell it, use it for ads, or use it to train AI models. What's sent to Gemini is also covered by what we say about Google's plan under "Who helps us run it".</li>
         <li><strong>How it's kept safe:</strong> it's stored in our database on Cloudflare and only sent over secure (https) connections. Only the Nebulux AI team can look at accounts, and only to run the service, keep it safe or follow the law.</li>
         <li><strong>Keeping and deleting:</strong> we keep it while your account is open. Deleting your account deletes it. Disconnecting a Google app in Connectors deletes the permission we kept for it. When you delete your account or disconnect your last Google app, we also tell Google to end that permission. For a website sign-in, it's kept until the website's owner removes you, the website or its owner's account is deleted, you delete your Nebulux AI account with that email address, or you ask us to delete it at <Contact />. You can also remove Nebulux AI's access at any time at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">myaccount.google.com/permissions</a>.</li>
@@ -404,25 +427,28 @@ export function Privacy() {
 
       <h2>What's public</h2>
       <p>
-        Sites and games you publish are public, and so is anything you add to the gallery, and your username and best score on a game's leaderboard. Your chats and unpublished
-        drafts are not shared with other users.
+        Sites and games you publish are public, and so are anything you add to the gallery, your comments, your username and best score
+        on a game's leaderboard, and your player name in lists of who's playing and in online games. A chat you share can be read by
+        anyone signed in who has its link, until you stop sharing it. Your other chats and your unpublished drafts are not
+        shared with other users.
       </p>
 
       <h2>Stored on your device</h2>
       <p>
-        We use your browser's storage for sign-in, settings such as your theme, and a copy of your chats, website projects and
-        attached images (so they open fast and work offline). When you sign out, your chats are put aside on that device and come back when you sign in
+        We use your browser's storage for sign-in, settings such as your theme, what you wrote in Settings → Memory, and a copy of your
+        chats, website projects and attached images (so they open fast and work offline). When you sign out, your chats are put aside on that device and come back when you sign in
         there again; Settings → Security can remove them completely. We don't use advertising or tracking cookies.
       </p>
 
       <h2>Keeping and deleting</h2>
       <p>
         We keep your data while your account is open. You can download a copy of it at any time (Settings → Security →
-        Download my data). You can delete your account at any time from your profile;
+        Download my data). You can delete your account at any time (Settings → Account → Delete account);
         that also deletes your published sites and games and what was kept for them (form messages, who signed in with
         Google, ratings and comments), your Google sign-ins on other people's websites made with Nebulux AI, your drafts,
-        your game progress and leaderboard places, the chats saved with your account, your birthday, your two-step setup,
-        your place on a team, your messages in our admin tools, your Nebulux Orbit data, your connected apps, any Enterprise
+        your game progress and leaderboard places, the chats saved with your account and the ones you shared, your friends
+        and your messages with them, your avatar and Stardust, your ratings and comments, your usage records, your birthday,
+        your two-step setup, your place on a team, your messages in our admin tools, your Nebulux Orbit data, your connected apps, any Enterprise
         application you sent, and the chats and projects saved in that browser. Deleting just one site or game deletes what
         was kept for it in the same way.
       </p>
@@ -431,8 +457,12 @@ export function Privacy() {
         <li>records we need for payments, fraud prevention or the law, and a copy of any page we took down for breaking the rules;</li>
         <li>emails you sent to our support address, until you ask us to delete them;</li>
         <li>your email address on our do-not-send list, if you stopped announcement emails;</li>
-        <li>a scrambled code made from your email address (not the address itself), so the free week of Pro is used once, for 12 months. When an account is deleted for being under 13, there's a second one so it can't sign up again, also for 12 months.</li>
+        <li>a scrambled code made from your email address (not the address itself), so the free week of Pro is used once, for 12 months. When an account is deleted for being under 13, there's a second one so it can't sign up again, also for 12 months. When a suspended or banned account is deleted, there's one that keeps the same email address from signing up again until the suspension would have ended or, after a ban, for 12 months.</li>
       </ul>
+      <p>
+        A Nebula Royale or Nebula Brawl player account isn't part of your Nebulux AI account, so it stays until you delete it in
+        Nebula Royale's own settings.
+      </p>
       <p>
         If we remove an account for breaking the Terms, or because someone chose "I don't agree", we keep the account, and its
         email address on a blocked list, for 12 months, so it can't be used to sign in or make a new account, unless we

@@ -2,11 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { HelpCircle, Loader2, Send, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import Markdown from "@/components/chat/Markdown";
+import { useAutoGrow } from "@/hooks/useAutoGrow";
 
 // Help (account menu → Get help): a small chat that only answers questions about using
 // Nebulux AI. Free, no credits (functions/.../chatCompletion.js "help", guide in
 // cloudflare-lib/helpguide.js). A person is always one click away on the contact page.
-const STARTERS = ["How do I publish a website?", "Why can't I open Nebulux Code?", "How do credits work?", "How do I play Bed Defenders with friends?"];
+const STARTERS = ["How do I publish a website?", "Why can't I open Nebulux Code?", "How do the limits work?", "How do I play Bed Defenders with friends?"];
 
 export default function HelpChat({ open, onClose }) {
   const [msgs, setMsgs] = useState([]);
@@ -14,6 +15,7 @@ export default function HelpChat({ open, onClose }) {
   const [busy, setBusy] = useState(false);
   const list = useRef(null);
   const field = useRef(null);
+  useAutoGrow(field, input);
   useEffect(() => {
     if (open) setTimeout(() => field.current?.focus(), 50);
   }, [open]);

@@ -14,6 +14,7 @@
 import { json, base44 } from "../../../../../cloudflare-lib/published.js";
 import { currentUser, applyGrant } from "../../../../../cloudflare-lib/credits.js";
 import { logAdmin } from "../../../../../cloudflare-lib/audit.js";
+import { mirrorGrant } from "../../../../../cloudflare-lib/db.js";
 import { TERMS_VERSION, EXEMPT, exempt } from "../../../../../cloudflare-lib/terms.js";
 import { LEGAL_UPDATED } from "../../../../../cloudflare-lib/legalDate.js";
 
@@ -78,6 +79,7 @@ export async function onRequestPost(context) {
       if (body.confirmed !== true) return json({ error: "Confirm first." }, 400);
       if (user.role === "admin" || exempt(user)) return json({ error: "This account can't be removed." }, 400);
       await applyGrant(kv, user.id, { removed: true, email: user.email || "" });
+      await mirrorGrant(env.DB, user.id, { removed: true }).catch(() => {}); // Nebulux Orbit reads it on the row
       await logAdmin(kv, user, "decline-terms", { userId: user.id, email: user.email || "" }, request).catch(() => {});
       // Signed out everywhere: every sign-in of this account ends now (owner 2026-12-22).
       if (env.DB) await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id).run().catch(() => {});

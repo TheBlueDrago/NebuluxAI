@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Trophy, X, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
+import { chosenName } from "../../cloudflare-lib/username.js";
 
 // The leaderboards a game keeps (functions/.../game-board.js), shown from the game page's header
 // so people can see them without playing. Only games listed here have boards.
@@ -42,7 +43,7 @@ export const BOARDS = {
 export function BoardList({ name, open = true }) {
   const boards = BOARDS[name];
   const { user } = useAuth();
-  const me = String(user?.full_name || "").trim();
+  const me = chosenName(user);
   const [tab, setTab] = useState(0);
   const [lists, setLists] = useState({});
   useEffect(() => {

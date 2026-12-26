@@ -82,7 +82,7 @@ const FEATURES = [
   ENTERPRISE_ON && {
     eyebrow: "Enterprise",
     title: "Bring your whole organization.",
-    text: "For registered businesses and organizations: a seat for everyone and one shared pool of credits that grows with every seat. The price depends on how many people you have.",
+    text: "For registered businesses and organizations: a seat for everyone, with usage limits for every seat. The price depends on how many people you have.",
     bullets: ["Verified organizations only (LLC, corporation, nonprofit…)", "Usage limits for every seat, shared by every AI", "Add and remove people yourself"],
     cta: { to: "/enterprise", label: "Apply for Enterprise" },
     Picture: EnterpriseShot,

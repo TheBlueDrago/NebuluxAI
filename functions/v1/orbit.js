@@ -9,6 +9,7 @@
 // closed: Orbit's own server does all of that, with one limit, 50 credits every 5 hours (Vidish 2026-12-23: the Terms
 // and the code must agree). Every other action gets 410.
 import { currentUser } from "../../cloudflare-lib/credits.js";
+import { accountBlocked, BLOCKED_MESSAGE } from "../../cloudflare-lib/bans.js";
 import { allow } from "../../cloudflare-lib/ratelimit.js";
 import { seal, unseal, isSealed } from "../../cloudflare-lib/seal.js";
 import { handleAuth, sha } from "../../cloudflare-lib/auth.js";
@@ -140,6 +141,7 @@ export async function onRequestPost({ request, env }) {
     if (action === "link") {
       const user = await currentUser(request);
       if (!user) return out(request, { error: "Sign in to Nebulux AI first." }, 401);
+      if (await accountBlocked(env.PUBLISHED_HTML, user)) return out(request, { error: BLOCKED_MESSAGE, blocked: true }, 403);
       if (!(await allow(`orbit-link:${user.id}`, 10, 600))) return out(request, { error: "Too many tries. Wait a few minutes." }, 429);
       const code = rand(16);
       await db.prepare("INSERT INTO orbit_codes (code, user_id, name, exp) VALUES (?, ?, ?, ?)").bind(code, user.id, String(user.full_name || "").slice(0, 60), Date.now() + 5 * 60000).run();

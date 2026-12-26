@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, Code2, Copy, Check, Loader2, Lock, MessageSquare } from "lucide-react";
 import { CHATS_CHANGED } from "@/lib/chatBackup";
 import { base44 } from "@/api/base44Client";
+import { askConfirm } from "@/lib/dialogs";
 import { useAuth } from "@/lib/AuthContext";
 import Markdown from "@/components/chat/Markdown";
 import { isErrNote } from "@/lib/errNote";
@@ -78,7 +79,16 @@ export default function SharedChat() {
 
   if (authChecked && !isAuthenticated) return <Navigate to={`/register?returnTo=${encodeURIComponent(`/share/${id}`)}`} replace />;
 
-  const s = state.share;
+  const s = state.share, own = !!state.own;
+  const stopSharing = async () => {
+    if (!(await askConfirm("Stop sharing this chat? The link stops working for everyone. Your own chat stays.", { confirmLabel: "Stop sharing" }))) return;
+    try {
+      await base44.functions.invoke("chat-share", { action: "delete", id });
+      setState({ stopped: true });
+    } catch {
+      setState((v) => ({ ...v, stopError: "That didn't work. Please try again." }));
+    }
+  };
   return (
     <div className="min-h-screen bg-[var(--cl-bg)] text-[var(--cl-text)]">
       <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-[var(--cl-border)] bg-[color-mix(in_srgb,var(--cl-bg)_95%,transparent)] px-4 py-3 backdrop-blur">
@@ -86,13 +96,19 @@ export default function SharedChat() {
         {s && (
           <span className="ml-auto inline-flex items-center gap-1.5 text-[13px] text-[var(--cl-muted)]">
             {s.kind === "code" ? <Code2 className="w-4 h-4" /> : <MessageSquare className="w-4 h-4" />}
-            {s.own ? "Your shared chat" : `Shared by ${s.owner_name}`}
+            {own ? "Your shared chat" : `Shared by ${s.owner_name}`}
           </span>
         )}
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-6">
         {(state.loading || !authChecked) && <div className="py-24 text-center"><Loader2 className="inline w-6 h-6 animate-spin text-[var(--cl-muted)]" /></div>}
+        {state.stopped && (
+          <div className="py-24 text-center">
+            <p className="text-[var(--cl-muted)]">This chat isn't shared any more, and its link doesn't work.</p>
+            <Link to="/chat" className="mt-4 inline-block rounded-lg bg-[var(--cl-text)] px-4 py-2 text-[14px] font-medium text-[var(--cl-bg)]">Go to Nebulux AI</Link>
+          </div>
+        )}
         {state.error && (
           <div className="py-24 text-center">
             <p className="text-[var(--cl-muted)]">{state.error}</p>
@@ -107,7 +123,7 @@ export default function SharedChat() {
                 {s.kind === "code" ? "Nebulux Code chat" : "Chat"} · {s.messages.length} message{s.messages.length === 1 ? "" : "s"}{s.created_at ? ` · shared ${when(s.created_at)}` : ""}
               </div>
               <h1 className="mt-2 font-serif text-2xl sm:text-[28px] leading-tight">{s.title}</h1>
-              <p className="mt-1 text-[13.5px] text-[var(--cl-muted)]">{s.own ? "You shared this chat." : `${s.owner_name || "Someone"} shared this chat with you.`}</p>
+              <p className="mt-1 text-[13.5px] text-[var(--cl-muted)]">{own ? "You shared this chat. Anyone signed in who has the link can read this copy." : `${s.owner_name || "Someone"} shared this chat with you.`}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   onClick={() => {
@@ -124,7 +140,13 @@ export default function SharedChat() {
                 >
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? "Copied" : "Copy link"}
                 </button>
+                {own && (
+                  <button onClick={stopSharing} className="rounded-xl border border-[var(--cl-border)] px-4 py-2 text-[14px] text-[var(--cl-text)] hover:bg-[var(--cl-hover)]">
+                    Stop sharing
+                  </button>
+                )}
               </div>
+              {state.stopError && <p className="mt-3 text-[13.5px] text-amber-400" role="alert">{state.stopError}</p>}
             </div>
             <div className="space-y-5">
               {s.messages.map((m, i) =>
@@ -133,7 +155,7 @@ export default function SharedChat() {
                     <div className="max-w-[85%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl bg-[var(--cl-card)] px-4 py-2.5 text-[15px]">{m.content}</div>
                   </div>
                 ) : (
-                  <div key={i} className="text-[15px] leading-relaxed"><Markdown text={m.content} untrusted={!s.own} note={isErrNote(m)} /></div>
+                  <div key={i} className="text-[15px] leading-relaxed"><Markdown text={m.content} untrusted={!own} note={isErrNote(m)} /></div>
                 )
               )}
             </div>

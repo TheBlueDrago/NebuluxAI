@@ -9,7 +9,7 @@ export const playSplashAfterLogin = () => { try { sessionStorage.setItem(SPLASH_
 const signedIn = () => { try { return !!JSON.parse(localStorage.getItem("bh-me") || "null")?.id; } catch { return false; } };
 // No intro on pages people open to get one thing done (often from a published site or
 // game), or on the public info pages, which should show up right away. The home page does get it.
-const SKIP = /^\/(connect\/|buy|report|site\/|play\/|terms|privacy|contact|ThankYou|promo-success|arcade|templates|pricing|business|about|showcase|enterprise|guides|safety|whats-new|ideas)/;
+const SKIP = /^\/(connect\/|buy|report|site\/|play\/|terms|privacy|contact|ThankYou|arcade|templates|pricing|business|about|showcase|enterprise|guides|safety|whats-new|ideas)/;
 
 // The intro plays right after signing in, and when someone who's signed in opens the site in a
 // new tab (once per tab, not on every reload). Not for visitors who aren't signed in.

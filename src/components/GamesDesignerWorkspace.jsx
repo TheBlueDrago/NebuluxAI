@@ -8,7 +8,7 @@ export default function GamesDesignerWorkspace() {
   const { sidebarOpen, setSidebarOpen, openProfile, conv, credits, lightMode, toggleLight, effPlan, isAdmin } = shell;
 
   return (
-    <div className="relative z-10 h-screen pb-14 sm:pb-0">
+    <div className="relative z-10 h-[100dvh] pb-14 sm:pb-0">
       {sidebarOpen && <Sidebar />}
       <GamesDesigner
         onToggleSidebar={() => setSidebarOpen((o) => !o)}
@@ -25,7 +25,6 @@ export default function GamesDesignerWorkspace() {
         onSpendGalaxy5={credits.spendGalaxy5}
         space5Exhausted={credits.space5Exhausted}
         onSpendSpace5={credits.spendSpace5}
-        remaining={{ ai: credits.aiRemaining, code: credits.aiCodeRemaining, opus5: credits.galaxy5Remaining, fable: credits.space5Remaining }}
       />
     </div>
   );

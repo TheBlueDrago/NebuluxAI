@@ -25,7 +25,7 @@ const POINTS = [
 const STATUS = {
   new: { icon: Clock, color: "text-amber-300", title: "Application received", text: "We're checking your organization's details and will email you with a quote." },
   approved: { icon: BadgeCheck, color: "text-emerald-300", title: "Approved", text: "Your organization is approved. We'll email you about payment, then turn Enterprise on for your account." },
-  active: { icon: CheckCircle2, color: "text-emerald-300", title: "Enterprise is on", text: "Add your team from your account → Settings → Membership." },
+  active: { icon: CheckCircle2, color: "text-emerald-300", title: "Enterprise is on", text: "Add your team in Settings → Billing → Subscription and team." },
   rejected: { icon: XCircle, color: "text-red-300", title: "Not approved", text: "We couldn't verify the organization. Check the details below and send it again, or contact us." },
 };
 
@@ -206,7 +206,7 @@ export default function Enterprise({ embedded = false }) {
           <h1 className="mt-2 text-4xl sm:text-5xl font-bold text-white leading-tight">Nebulux AI for your whole organization</h1>
           <p className="mt-5 text-slate-400 text-lg">
             {ENTERPRISE_ON
-              ? "Give everyone in your business or organization Nebulux AI, sharing one pool of credits that grows with every seat. Pricing depends on how many people will use it: tell us about your organization and we'll send you a quote."
+              ? "Give everyone in your business or organization Nebulux AI, with usage limits for every seat. Pricing depends on how many people will use it: tell us about your organization and we'll send you a quote."
               : "Enterprise gives everyone in a business or organization Nebulux AI, with usage limits for every seat. It's paused for now, so applications are closed."}
           </p>
           <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">

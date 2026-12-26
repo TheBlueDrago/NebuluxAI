@@ -75,7 +75,8 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   if (/scanPage|generativelanguage/.test(fn("file-check.js"))) assert(/Files you upload:.{0,300}the AI \(Google Gemini\) looks at the rest/.test(legal) && !/env\.AI\b/.test(fn("file-check.js")) && /only done by Gemini/.test(legal), "Privacy: the AI check on uploads is named, and it's only Gemini");
   const v1 = readdirSync(R + "functions/v1").filter((n) => n.endsWith(".js")).map((n) => readFileSync(R + "functions/v1/" + n, "utf8")).join("\n");
   assert(!/api\.meta\.ai|graph\.meta\.ai|MUSE_SPARK/.test(v1 + chat), "nothing is sent to Meta's AI (the Privacy Policy doesn't name Meta)");
-  assert(!/Promo codes give a percentage off at checkout/.test(legal) && /Promo codes can give free credits/.test(legal), "Terms: promo codes can be free credits, not only a discount");
+  // Codes that gave free credits ended on 2026-10-08 (cloudflare-lib/promos.js): a code only takes a percentage off a plan.
+  assert(!/free credits/i.test(legal) && /a promo code can take a percentage off a plan\. It never works on usage credits\./.test(legal), "Terms: promo codes only take a percentage off plans");
   assert(/can't be used to sign in or to make a new account again/.test(legal), "Terms: declining also blocks making a new account with that email");
 }
 
@@ -100,6 +101,33 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   assert(/Websites and games you published during the week stay online\./.test(legal) && /Pro-only features stop when the week ends, such as Galaxy, Space, Nebula and Nebulux Code\./.test(legal), "the Terms say what stays and what stops after the free week");
   const serve = readFileSync(new URL("../cloudflare-lib/published.js", import.meta.url), "utf8");
   assert(!/unpublish|take ?down/i.test(serve), "nothing takes published sites down when a plan ends (so 'stay online' is true)");
+}
+
+// The social side (2026-12-25): the numbers and promises in the Terms and Privacy Policy about usernames, friends,
+// who's playing, comments, shared chats, leaderboards, bans and the free page counts are the ones in the code.
+{
+  const { readFileSync } = await import("node:fs");
+  const src = (p) => readFileSync(R + p, "utf8");
+  const legal = src("src/pages/Legal.jsx").replace(/\s+/g, " ");
+  const fn = (n) => src("functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/" + n);
+  const social = fn("social.js"), reviews = src("cloudflare-lib/reviews.js");
+  const { BAN_BLOCK_DAYS } = await import(new URL("../cloudflare-lib/banblock.js", import.meta.url));
+  const { BOARD_DAYS } = await import(new URL("../workers/nebulux-multiplayer/boards.js", import.meta.url));
+  const { friendCode } = await import(new URL("../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/social.js", import.meta.url));
+  assert(/Until you pick a username, other people see "Player", "Anonymous" or no name, never the name from your email address or Google\./.test(legal) && /chosenName\(/.test(social) && /chosenName\(/.test(src("cloudflare-lib/shares.js")), "Privacy: a name isn't shown before a username is picked");
+  assert(friendCode("abcdefgh-12345678").length === 8 && /the last 8 characters of their account ID/.test(legal), "Privacy: what a friend code is");
+  assert(/LIMIT 30"/.test(social) && /usernames of up to 30 people playing it right now/.test(legal), "Privacy: how many players the list shows");
+  assert(/HIDE_AT = 3\b/.test(reviews) && /A comment reported by three people is hidden until our team has looked at it/.test(legal), "Privacy: when a reported comment is hidden");
+  // (The match server's next version also takes a name off after BOARD_DAYS away. The policy can promise that once it's deployed.)
+  assert(BOARD_DAYS === 60 && /A name can stay there until ten others do better, even after the account is deleted: write to us and we'll take it off sooner\./.test(legal), "Privacy: how long a name stays on Storm Strike's lists");
+  assert(BAN_BLOCK_DAYS === 365 && /The same email address can't make a new account until the suspension would have ended or, after a ban, for 12 months, unless we lift it\./.test(legal) && /keeps the same email address from signing up again until the suspension would have ended or, after a ban, for 12 months\./.test(legal), "Terms and Privacy: deleting a blocked account doesn't end the block");
+  assert(/We don't record who opens it\./.test(legal) && !/share_views/.test(fn("chat-share.js") + src("cloudflare-lib/shares.js")), "Privacy: who opens a shared chat isn't recorded");
+  assert(/You can stop sharing at any time, in Settings → Privacy or on the shared chat's own page/.test(legal) && /<SharedChats \/>/.test(src("src/components/ClaudeSettings.jsx")) && /Stop sharing/.test(src("src/pages/SharedChat.jsx")), "Privacy: where to stop sharing a chat");
+  assert(/ABOUT_MAX = 500\b/.test(src("src/lib/aboutMe.js")) && /Settings → Memory \(up to 500 characters\) is kept only in your browser/.test(legal), "Privacy: where 'About you' is kept");
+  assert(/you aren't counted at all if your browser asks not to be tracked/.test(legal) && /doNotTrack/.test(src("src/lib/visits.js")), "Privacy: our own page counts respect 'do not track'");
+  assert(/Settings → Security → Download my data/.test(legal) && /title="Download my data"/.test(src("src/components/settings/SecurityTab.jsx")) && /\["security", "Security", Lock\]/.test(src("src/components/ClaudeSettings.jsx")), "Privacy: Download my data is where it says");
+  assert(/Settings → Account → Delete account/.test(legal) && /title="Delete account"/.test(src("src/components/ClaudeSettings.jsx")), "Privacy: deleting the account is where it says");
+  assert(!/info\.picture/.test(src("cloudflare-lib/auth.js")) && /We don't keep your picture for your Nebulux AI account\./.test(legal), "Privacy: a Google picture isn't kept for the account");
 }
 
 // QR codes are made on the device (2026-12-22): no page sends a site's address to an outside QR service, which the
@@ -153,5 +181,5 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   // Ownership, the same in all three Terms.
   assert(/You own what you make with Nebulux AI, .{0,80}as far as the law allows\. Some parts can belong to others/.test(legal) && /you can use them under their own licenses\./.test(legal), "Terms: people own what they make, except parts that belong to others");
   // Messages stay private in Orbit too.
-  assert(/They never show your chats, the messages you send the AI or its answers, in Nebulux AI or in Nebulux Orbit\./.test(legal), "Privacy: our admin tools never show chats, in Nebulux AI or Orbit");
+  assert(/They never show your chats, the messages you send the AI or its answers, in Nebulux AI or in Nebulux Orbit, or your messages with friends\./.test(legal), "Privacy: our admin tools never show chats, in Nebulux AI or Orbit, or messages between friends");
 }

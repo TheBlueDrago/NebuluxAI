@@ -14,6 +14,7 @@ export default function useDialogFocus(open) {
       const el = ref.current;
       if (el && !el.contains(document.activeElement)) {
         if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+        el.style.outline = "none"; // the window itself needs no focus ring; the buttons in it get one
         el.focus({ preventScroll: true });
       }
     }, 0);

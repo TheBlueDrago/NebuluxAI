@@ -162,8 +162,8 @@ export function TeamShot({ className = "" }) {
       </div>
       <div className="mt-4">
         <div className="flex justify-between text-[11px] text-slate-400">
-          <span>Shared credits</span>
-          <span>112 / 150 left</span>
+          <span>Shared usage limit</span>
+          <span>75% left</span>
         </div>
         <div className="mt-1 h-2 rounded-full bg-slate-800 overflow-hidden">
           <div className="h-full w-3/4 bg-gradient-to-r from-sky-400 to-indigo-500" />
@@ -192,7 +192,7 @@ export function EnterpriseShot({ className = "" }) {
           <span className="flex items-center gap-1.5 text-sm font-semibold text-white">
             Northside Dental LLC <BadgeCheck className="w-4 h-4 text-sky-400" />
           </span>
-          <span className="block text-xs text-slate-500">Verified organization · 24 seats · shared credits</span>
+          <span className="block text-xs text-slate-500">Verified organization · 24 seats</span>
         </span>
       </div>
       <div className="mt-4 flex -space-x-2">

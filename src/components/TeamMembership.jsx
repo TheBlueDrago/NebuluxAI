@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, User, Plus, Check, UserMinus, Users, Crown } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { PLANS_OPEN } from "@/lib/salesOpen";
 
 function ConfirmDialog({ open, title, confirmLabel, busy, onCancel, onConfirm }) {
   return (
@@ -173,26 +174,8 @@ export default function TeamMembership({ onBack }) {
         <div className="flex flex-col items-center text-center py-10">
           <Users className="w-10 h-10 text-slate-600 mb-3" />
           <p className="text-slate-300 font-medium">No Team membership</p>
-          <p className="text-slate-500 text-sm mt-1">Get the Team plan to invite up to 2 people and share credits.</p>
+          <p className="text-slate-500 text-sm mt-1">The Team plan lets you invite up to 2 people and share its usage limits.{PLANS_OPEN ? "" : " It's coming soon and can't be bought yet."}</p>
         </div>
-      </div>
-    );
-  }
-
-  if (team.isAdmin) {
-    return (
-      <div className="p-6">
-        {backBtn}
-        <h3 className="text-center text-lg font-bold text-white">{isEnterprise ? "Your organization" : "Team Membership"}</h3>
-        <div className="mt-6 rounded-2xl bg-slate-800/40 border border-slate-700/40 p-4 space-y-2 text-sm">
-          <div className="flex justify-between"><span className="text-slate-400">Plan</span><span className="text-slate-200">Secret (Admin)</span></div>
-          <div className="flex justify-between"><span className="text-slate-400">Nebulux AI credits</span><span className="text-slate-200">50</span></div>
-          <div className="flex justify-between"><span className="text-slate-400">Galaxy credits</span><span className="text-slate-200">25</span></div>
-          <div className="flex justify-between"><span className="text-slate-400">Space credits</span><span className="text-slate-200">40</span></div>
-          <div className="flex justify-between"><span className="text-slate-400">Nebula credits</span><span className="text-slate-200">25</span></div>
-          <div className="flex justify-between"><span className="text-slate-400">Expires</span><span className="text-slate-200">Never</span></div>
-        </div>
-        <p className="mt-4 text-center text-xs text-slate-500">Admins get the Secret membership for free, forever.</p>
       </div>
     );
   }
@@ -226,7 +209,7 @@ export default function TeamMembership({ onBack }) {
                 key={m}
                 onClick={() => mode === "remove" && toggleSelect(m)}
                 className={`w-full text-left px-3 py-2 rounded-lg text-sm truncate border ${
-                  mode === "remove" && selected.includes(m) ? "border-red-500/60 bg-red-950/30 text-red-100" : "border-slate-700/50 bg-slate-800/50 text-slate-200"
+                  mode === "remove" && selected.includes(m) ? "border-red-500/60 bg-red-500/10 text-red-200" : "border-slate-700/50 bg-slate-800/50 text-slate-200"
                 }`}
               >
                 {m}
@@ -356,8 +339,8 @@ export default function TeamMembership({ onBack }) {
           <p className="text-xs text-slate-400">Every seat gets usage limits that every AI shares.</p>
         ) : (
           <div className="flex justify-between">
-            <span className="text-slate-400">Shared Galaxy credits</span>
-            <span className="text-slate-200">{team.aiCodeUsed ?? 0} / 25</span>
+            <span className="text-slate-400">Usage limits</span>
+            <span className="text-slate-200">Shared by everyone on it</span>
           </div>
         )}
         {team.isPromo && team.ownerPlanExpiresAt && (

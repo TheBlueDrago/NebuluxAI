@@ -10,6 +10,9 @@ const UPDATES = [
     date: "December 2026",
     items: [
       { icon: Gift, text: "Enjoy a free week of Pro membership until we get our plans set up. Every new account gets one, with no credit card needed, and goes back to the Free plan when the week ends." },
+      { icon: Zap, text: "Small changes stay small: ask the website or game designer to change one thing, and it changes just that, shows you what it changed and leaves the rest alone." },
+      { icon: ShieldCheck, text: "Settings has a Security page: change your password, turn on two-step sign-in, sign out on every device, and download everything we keep about your account. The search box in Settings finds all of it." },
+      { icon: ShieldCheck, text: "Stop sharing a chat whenever you like, in Settings, Privacy. In games, comments and shared chats, people only see the username you pick, never the name from your email or Google account." },
       { icon: Gamepad2, text: "New names in the Arcade: Bedwars is now Bed Defenders and Block Dash Race is now Block Sprint Show. Fruit Seas has new names for its islands, bosses, fruits and fighting styles, and your save keeps everything you had. Villain Battlegrounds has two new fighters, the Champion and the Rune Mage." },
       { icon: ShieldCheck, text: "Payments are turned off for now: Pro, Team, usage credits and API funds can't be bought, and nothing can be charged, until they're set up." },
       { icon: Globe, text: "The AI can use the browser for you in Nebulux Code (Pro and above, on computers): ask for something on a website and it opens pages, clicks and types, in the Nebulux Browser or in your own browser with Nebulux in Chrome. It asks before it uses a website in Chrome and before it sends, buys, posts or deletes anything, and it never types passwords or card numbers." },

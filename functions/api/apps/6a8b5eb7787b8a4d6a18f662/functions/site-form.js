@@ -7,6 +7,7 @@
 import { json, badName, ownerOf, kvKey } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { isBlocked } from "../../../../../cloudflare-lib/reports.js";
+import { ownerOffline } from "../../../../../cloudflare-lib/pagesource.js";
 import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";
 import { cleanFields, addMessage, listMessages, removeMessage } from "../../../../../cloudflare-lib/inbox.js";
 
@@ -32,7 +33,9 @@ export async function onRequestPost(context) {
       if (body.hp) return reply({ ok: true }); // the trap field: a bot filled it in; say nothing
       const ip = request.headers.get("cf-connecting-ip") || "unknown";
       if (!(await allow(`site-form:${ip}`, 5, 600))) return reply({ error: TOO_MANY }, 429);
-      if ((await kv.get(kvKey("site", site))) == null || (await isBlocked(kv, "site", site))) return reply({ error: "This site isn't taking messages." }, 404);
+      const page = kv.getWithMetadata ? await kv.getWithMetadata(kvKey("site", site)) : { value: await kv.get(kvKey("site", site)) };
+      // (nor while its owner is suspended or banned: the site is offline then)
+      if (page.value == null || (await isBlocked(kv, "site", site)) || (await ownerOffline(kv, page.metadata && page.metadata.owner))) return reply({ error: "This site isn't taking messages." }, 404);
       const fields = cleanFields(body.fields);
       if (!fields) return reply({ error: "Nothing to send." }, 400);
       const r = await addMessage(kv, site, fields);

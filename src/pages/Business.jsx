@@ -11,7 +11,7 @@ const POINTS = [
   { icon: Globe, title: "Online in minutes", text: "Publish free at yourbusiness.nebuluxai.com and share the link anywhere." },
   { icon: Inbox, title: "Bookings reach you", text: "Booking, contact and sign-up forms on your site send what customers type straight to your Messages inbox." },
   { icon: Store, title: "Sell from your site", text: "Add Buy buttons for your products. Selling is coming soon: buy buttons are switched off for now, so nothing can be sold or charged yet." },
-  { icon: Users, title: "Work as a team", text: "The Team plan lets up to 3 people build together and share one pool of AI credits." + (PLANS_OPEN ? "" : " It's coming soon and can't be bought yet.") },
+  { icon: Users, title: "Work as a team", text: "The Team plan covers up to 3 people on one bill, and everyone gets Pro features and their own usage limits." + (PLANS_OPEN ? "" : " It's coming soon and can't be bought yet.") },
   { icon: Download, title: "Your code is yours", text: "On every plan, Free included, download your site as a ZIP or push it to GitHub whenever you like." },
   { icon: ShieldCheck, title: "Safe by design", text: "Every published page is checked for scams and harmful content, and visitors can report a page." },
 ];

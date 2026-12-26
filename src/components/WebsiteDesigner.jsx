@@ -9,9 +9,10 @@ import { zipToSite } from "@/lib/zipSite";
 import { checkUpload } from "@/lib/fileCheck";
 import BlackholeIcon from "@/components/BlackholeIcon";
 import SendOrStopButton from "@/components/chat/SendOrStopButton";
-import useMessageQueue from "@/hooks/useMessageQueue";
+import useSteer from "@/hooks/useSteer";
 import useBuildMode, { DISCUSS_NOTE, resolveIntent } from "@/hooks/useBuildMode";
 import { base44 } from "@/api/base44Client";
+import { PLANS_OPEN } from "@/lib/salesOpen";
 import { showNotice as showNoticeLater } from "@/lib/dialogs";
 import AiChooser from "@/components/AiChooser";
 import CustomDomain from "@/components/designer/CustomDomain";
@@ -49,6 +50,7 @@ import { hasProFeatures } from "@/lib/plans";
 import { useDesignerAi } from "@/hooks/useDesignerAi";
 import { useAppShell } from "@/components/AppShellContext";
 import useEscape from "@/hooks/useEscape";
+import { useAutoGrow } from "@/hooks/useAutoGrow";
 import useDialogFocus from "@/hooks/useDialogFocus";
 import { isNetworkError, OFFLINE_NOTE } from "@/lib/netError";
 import { privateInfoOnPage } from "@/lib/privateInfo";
@@ -199,7 +201,7 @@ function initialOf(s) {
   return (s || "?").trim().charAt(0).toUpperCase();
 }
 
-export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgrade, aiExhausted, onSpendAI, aiCodeExhausted, onSpendAICode, galaxy5Exhausted, onSpendGalaxy5, space5Exhausted, onSpendSpace5, remaining, plan, lightMode, onToggleLight }) {
+export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgrade, aiExhausted, onSpendAI, aiCodeExhausted, onSpendAICode, galaxy5Exhausted, onSpendGalaxy5, space5Exhausted, onSpendSpace5, plan, lightMode, onToggleLight }) {
   const shell = useAppShell();
   const initial = loadState();
   const [projectId, setProjectId] = useState(initial.projectId);
@@ -241,6 +243,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
   const zipInputRef = useRef(null);
   const [checking, setChecking] = useState(false);
   const scrollRef = useRef(null);
+  const inputBoxRef = useRef(null);
   const reqIdRef = useRef(0);
   const abortRef = useRef(null);
   const messagesRef = useRef(messages);
@@ -262,6 +265,8 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lastAi, imagesVersion]
   );
+  // Before the first page there's nothing to preview, so on a phone the ideas get the whole screen (it's side by side on a computer).
+  const blank = !messages.length && !loading && !previewHtml && previewMode === "preview";
   // When the site changes, the preview stays where it was scrolled to and outlines what changed for a moment
   // (lib/previewShim.js place; owner 2026-12-25). It's compared with the version that was on the screen, so opening a
   // saved site outlines nothing, and another site starts at the top.
@@ -443,7 +448,8 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
   };
 
   useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    // (not on the start screen: its title would be scrolled away)
+    if (scrollRef.current && (messages.length || loading)) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, loading, live]);
 
   // A published name is claimed forever, unless it's your own site being republished.
@@ -658,7 +664,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
         text: true,
         content: timedOut
           ? "That took too long to generate — your website is big, so rewriting the whole page can run past the time limit. Ask for one smaller change at a time (e.g. \"change the pricing section\") and it will go through."
-          : data?.outOfCredits || e?.response?.status === 503
+          : (data?.error && e.response.status < 500) || e?.response?.status === 503 // "You've hit your 5-hour limit", "the AI is busy": as they are
             ? why
             : isNetworkError(e)
               ? OFFLINE_NOTE
@@ -667,12 +673,11 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
     } finally {
       if (reqIdRef.current === myId) {
         setLoading(false);
-        q.runNext();
       }
     }
   };
 
-  const q = useMessageQueue({ run: runPrompt, remaining, names: AI_NAMES, selectedAi, onChangeAi: setSelectedAi });
+  const q = useSteer();
 
   const send = () => {
     const text = input.trim();
@@ -690,6 +695,8 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
   };
 
   const queued = loading;
+  const hint = queued ? "Type to change what it's doing" : previewHtml ? "What should I change?" : "Describe the website you want...";
+  useAutoGrow(inputBoxRef, input, hint);
   const canSend = input.trim().length > 0 && (queued || !sendExhausted);
 
   const handleKeyDown = (e) => {
@@ -740,7 +747,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
         const lim = siteLimit(plan);
         const owned = await base44.entities.PublishedSite.filter({ created_by_id: user?.id });
         if ((owned || []).length >= lim) {
-          setPublishErr(`Your ${plan} plan allows ${lim} website${lim === 1 ? "" : "s"}. Delete one in Settings → Published Websites${orUpgrade()}.`);
+          setPublishErr(`Your ${plan} plan allows ${lim} website${lim === 1 ? "" : "s"}. Delete one in Settings → Privacy → Published websites${orUpgrade()}.`);
           return;
         }
       }
@@ -830,8 +837,8 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
 
         <SaveStatus state={saveState} />
 
-        {/* Page path / search bar */}
-        <div className="hidden sm:flex flex-1 justify-center px-2 min-w-0">
+        {/* Page path / search bar (an iPad held upright has no room for it) */}
+        <div className="hidden lg:flex flex-1 justify-center px-2 min-w-0">
           <div className="flex items-center w-full max-w-md bg-slate-800/70 rounded-lg border border-slate-700/50 focus-within:border-indigo-500/50 transition-colors">
             <Search className="w-4 h-4 text-slate-500 ml-2.5 shrink-0" />
             <SheetSelect
@@ -855,7 +862,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
           <div className="hidden sm:flex items-center -space-x-2">
             <div
-              className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 flex items-center justify-center text-xs font-bold text-white ring-2 ring-slate-900"
+              className="hidden lg:flex w-8 h-8 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 items-center justify-center text-xs font-bold text-[#fff] ring-2 ring-slate-900"
               title="You"
             >
               {ownerInitial}
@@ -880,12 +887,15 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
             )}
           </div>
 
-          <button
-            onClick={onUpgrade}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-600 to-fuchsia-600 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
-          >
-            <Crown className="w-4 h-4" /> Upgrade
-          </button>
+          {/* nothing can be bought while plans are "coming soon" */}
+          {PLANS_OPEN && (
+            <button
+              onClick={onUpgrade}
+              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-600 to-fuchsia-600 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
+            >
+              <Crown className="w-4 h-4" /> Upgrade
+            </button>
+          )}
           <CustomDomain siteName={siteName} plan={plan} onUpgrade={onUpgrade} openKey={domainOpen.key} initialHost={domainOpen.host} />
           <DownloadZip html={previewHtml} name={siteName} plan={plan} onUpgrade={onUpgrade} />
           <button
@@ -943,12 +953,12 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
       {/* Body */}
       <div className="relative z-10 flex-1 flex flex-col md:flex-row overflow-hidden">
         {/* Chat */}
-        <section className="md:w-[40%] w-full md:h-full h-[45%] flex flex-col border-b md:border-b-0 md:border-r border-slate-700/50 bg-slate-900/40">
+        <section className={`md:w-[40%] w-full md:h-full ${blank ? "h-full" : "h-[45%]"} flex flex-col border-b md:border-b-0 md:border-r border-slate-700/50 bg-slate-900/40`}>
           <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth">
             {messages.length === 0 && !loading && (
-              <div className="h-full flex flex-col items-center justify-center text-center px-4">
+              <div className="min-h-full flex flex-col items-center justify-center text-center px-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-500 flex items-center justify-center mb-3">
-                  <Globe className="w-6 h-6 text-white" />
+                  <Globe className="w-6 h-6 text-[#fff]" />
                 </div>
                 <p className="text-slate-300 font-medium">Describe your website</p>
                 <p className="text-slate-500 text-sm mt-1">Nebulux AI will build it live. Or start from an idea:</p>
@@ -1049,18 +1059,19 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
             {sendExhausted && !loading && <OutOfCredits tier={TIER_OF_AI[selectedAi]} />}
             <div className="flex items-end gap-2 bg-slate-800/70 rounded-2xl border border-slate-700/50 focus-within:border-sky-500/50 transition-colors">
               <textarea aria-label="Message the website designer"
+                ref={inputBoxRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
-                placeholder={queued ? "Type to change what it's doing" : "Describe the website you want..."}
+                placeholder={hint}
                 rows={1}
                 className="flex-1 bg-transparent resize-none outline-none text-slate-100 placeholder:text-slate-500 px-4 py-3 max-h-32 text-sm"
               />
               <SendOrStopButton busySend loading={loading} focused={focused} queued={queued} canSend={canSend} onSend={send} onStop={stop} gradient="from-sky-500 to-indigo-500" />
             </div>
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-2">
               <button
                 onClick={() => fileInputRef.current?.click()}
                 title="Attach images or files"
@@ -1073,7 +1084,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
                 title="Upload your website as a ZIP (index.html and its files)"
                 className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
               >
-                <FileArchive className="w-4 h-4" /> ZIP
+                <FileArchive className="w-4 h-4" /> <span className="max-[380px]:sr-only">ZIP</span>
               </button>
               <VoiceInput onText={(t) => setInput((cur) => (cur.trim() ? `${cur.trimEnd()} ${t}` : t))} />
               <AiChooser value={selectedAi} onChange={setSelectedAi} plan={plan} allowFable={true} />
@@ -1125,7 +1136,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
         </section>
 
         {/* Preview / Dashboard */}
-        <section className="md:flex-1 w-full md:h-full h-[55%] flex flex-col bg-slate-950">
+        <section className={`md:flex-1 w-full md:h-full h-[55%] ${blank ? "hidden md:flex" : "flex"} flex-col bg-slate-950`}>
           <div className="flex items-center gap-1 px-3 h-10 border-b border-slate-700/50 bg-slate-900/60">
             <button
               onClick={() => setPreviewMode("preview")}
@@ -1190,7 +1201,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center bg-slate-950 text-center p-6">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-500 flex items-center justify-center mb-3">
-                  <Globe className="w-7 h-7 text-white" />
+                  <Globe className="w-7 h-7 text-[#fff]" />
                 </div>
                 <p className="text-slate-300 font-medium">Your website preview will appear here</p>
                 <p className="text-slate-500 text-sm mt-1">Describe what you want to build in the chat</p>

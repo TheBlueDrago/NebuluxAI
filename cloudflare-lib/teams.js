@@ -94,7 +94,6 @@ export async function teamFor(kv, user, basePlan) {
 
 // The shape the Team screens expect (formerly from Base44's my-team).
 export async function myTeam(kv, user, basePlan, aiCodeUsed) {
-  const isAdmin = user.role === "admin";
   if (TEAM_PLANS.includes(basePlan)) {
     const team = (await refreshOwnerPlan(kv, user, basePlan)) || blankTeam(user, basePlan);
     return {
@@ -110,7 +109,6 @@ export async function myTeam(kv, user, basePlan, aiCodeUsed) {
       ownerPlan: basePlan === "admin" ? "secret" : basePlan,
       ownerPlanExpiresAt: null,
       isPromo: false,
-      isAdmin,
       cap: await capOf(kv, user.id, basePlan),
     };
   }
@@ -131,7 +129,6 @@ export async function myTeam(kv, user, basePlan, aiCodeUsed) {
     ownerPlan: team.ownerPlan === "admin" ? "secret" : team.ownerPlan,
     ownerPlanExpiresAt: null,
     isPromo: false,
-    isAdmin: false,
     cap: await capOf(kv, ownerId, team.ownerPlan),
   };
 }

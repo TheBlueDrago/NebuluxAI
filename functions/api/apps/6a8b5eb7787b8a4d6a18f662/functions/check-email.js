@@ -2,7 +2,8 @@
 // out it failed with 402 and sign-up broke with it. { email } -> { status }
 //   "removed"   — an admin removed an account with this address, so it can't sign up again
 //   "available" — otherwise; the register step itself still refuses an existing account, and an address
-//                 blocked after an under-13 birthday (cloudflare-lib/childblock.js) without saying why.
+//                 blocked after an under-13 birthday (cloudflare-lib/childblock.js) or a ban (banblock.js)
+//                 without saying why.
 // (Deleted accounts aren't remembered any more, owner + Vidish 2026-12-23: the address isn't kept.)
 import { json } from "../../../../../cloudflare-lib/published.js";
 import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";

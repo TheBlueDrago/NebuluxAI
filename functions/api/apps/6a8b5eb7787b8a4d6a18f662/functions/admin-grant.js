@@ -1,6 +1,7 @@
 // Admin-only: records plan grants and bans/blocks where users can't edit them
 // (User.plan/banned are self-editable via updateMe, so the credit system ignores
-// them). The Monitor page calls this alongside its User update. Also used once to
+// them), and puts the same change on the account's own row (db.js mirrorGrant), which signing in, Nebulux Orbit
+// and Monitor's list read. Also used once to
 // snapshot every existing user's plan and bonus balance when server-side credits
 // went live. Body: { grants: [{ userId, plan?, planExpiresAt?, seats?, banned?, blockedUntil?, bonus? }] }
 // (Secret can't be granted any more; Enterprise takes the number of seats.)
@@ -11,13 +12,16 @@
 // { action: "delete-child", userId }: a parent or guardian asked, or the account is known to be under 13.
 // The account and its information are deleted (cloudflare-lib/accountdelete.js) and the email is kept
 // only as a scrambled code for 12 months (cloudflare-lib/childblock.js). Can't be used on an admin.
+// { action: "unblock-email", email } -> { ok, was }: lets the address of someone who deleted their account while
+// it was suspended or banned sign up again (cloudflare-lib/banblock.js). The address isn't kept or logged.
 import { json } from "../../../../../cloudflare-lib/published.js";
 import { currentUser, applyGrant, boughtPlanOf } from "../../../../../cloudflare-lib/credits.js";
 import { ENTERPRISE_ON } from "../../../../../cloudflare-lib/payments.js";
 import { logAdmin } from "../../../../../cloudflare-lib/audit.js";
-import { getRow } from "../../../../../cloudflare-lib/db.js";
+import { getRow, mirrorGrant } from "../../../../../cloudflare-lib/db.js";
 import { deleteAccountData } from "../../../../../cloudflare-lib/accountdelete.js";
 import { blockChild } from "../../../../../cloudflare-lib/childblock.js";
+import { liftBan } from "../../../../../cloudflare-lib/banblock.js";
 
 const PLANS = ["free", "pro", "team", "enterprise"];
 
@@ -50,6 +54,11 @@ export async function onRequestPost(context) {
       await logAdmin(env.PUBLISHED_HTML, user, "delete-child", { userId: uid }, request);
       return json({ ok: true, ...r });
     }
+    if (body.action === "unblock-email") {
+      const was = await liftBan(env.DB, String(body.email || "").slice(0, 200));
+      if (was) await logAdmin(env.PUBLISHED_HTML, user, "unblock-email", {}, request);
+      return json({ ok: true, was });
+    }
     const grants = Array.isArray(body.grants) ? body.grants : [];
     const saved = [];
     const refused = [];
@@ -69,11 +78,12 @@ export async function onRequestPost(context) {
         }
       }
       await applyGrant(env.PUBLISHED_HTML, g.userId, g);
+      await mirrorGrant(env.DB, g.userId, g);
       saved.push(g.userId);
       const changed = {};
       for (const f of ["plan", "planExpiresAt", "banned", "blockedUntil", "seats", "bonus", "removed", "email", "endTrial"]) if (f in g) changed[f] = g[f];
       const action = "removed" in g ? (g.removed ? "remove-account" : "restore-account") : "endTrial" in g ? "end-free-week" : "grant";
-      await logAdmin(env.PUBLISHED_HTML, user, action,{ userId: g.userId, ...changed }, request);
+      await logAdmin(env.PUBLISHED_HTML, user, action, { userId: g.userId, ...changed }, request);
     }
     if (refused.length && !saved.length) return json({ error: refused[0].reason, refused }, 409);
     return json({ ok: true, saved: saved.length, refused });

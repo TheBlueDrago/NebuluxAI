@@ -30,7 +30,7 @@ import BlackholeIcon from "@/components/BlackholeIcon";
 import ThinkingDots from "@/components/ThinkingDots";
 import AiChooser from "@/components/AiChooser";
 import SendOrStopButton from "@/components/chat/SendOrStopButton";
-import useMessageQueue from "@/hooks/useMessageQueue";
+import useSteer from "@/hooks/useSteer";
 import useBuildMode, { resolveIntent } from "@/hooks/useBuildMode";
 
 // No modes: answer normally, and write code only when the person asks for something to be made.
@@ -53,6 +53,7 @@ import EffortPicker from "@/components/chat/EffortPicker";
 import VoiceInput from "@/components/chat/VoiceInput";
 import { useAppShell } from "@/components/AppShellContext";
 import useStickToBottom from "@/hooks/useStickToBottom";
+import { useAutoGrow } from "@/hooks/useAutoGrow";
 import { privateInfoIn } from "@/lib/privateInfo";
 import { isNetworkError, OFFLINE_NOTE } from "@/lib/netError";
 import useReplyAnnouncer from "@/hooks/useReplyAnnouncer";
@@ -61,7 +62,7 @@ import { setViewing, clearOut, elapsedText, tokenText } from "@/lib/aiActivity";
 import { waitText, nextRefresh, limitsState } from "@/lib/creditRefresh";
 import { mark } from "@/lib/visits";
 
-// "Continue this answer when my credits come back": { [conversationId]: { ai, resetsAt } }.
+// "Continue this answer when my limit resets": { [conversationId]: { ai, resetsAt } }.
 const CONTINUE_KEY = "nx-continue-later";
 const readContinue = () => {
   try {
@@ -95,7 +96,7 @@ function greeting() {
   return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-export default function ChatBox({ conversation, createConversation, addMessage, removeMessage, renameConversation, plan, exhausted, remaining, spend, userInitial, claude = false }) {
+export default function ChatBox({ conversation, createConversation, addMessage, removeMessage, renameConversation, plan, exhausted, spend, userInitial, claude = false }) {
   // ?ask=... (from the Ideas page or a guide): the question starts typed in the box, not sent,
   // so nothing is charged until the person presses send. Taken out of the address after.
   const [input, setInput] = useState(() => {
@@ -272,18 +273,16 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
       setLive("");
       const data = e?.response?.data;
       if (data?.credits) spend?.[ai]?.(data.credits);
-      if (data?.outOfCredits) setOutAt(new Date(nextRefresh()).toISOString());
-      // Out-of-credits and "AI is busy" come back with a message worth showing as-is.
+      // "You've hit your 5-hour limit" and "AI is busy" come back with a message worth showing as-is.
       addMessage(convId, { role: "ai", err: true, content: data?.error ? String(data.error) : isNetworkError(e) ? OFFLINE_NOTE : "Sorry, something went wrong. Please try again." });
     } finally {
       if (reqIdRef.current === myId) {
         setLoading(false);
-        q.runNext();
       }
     }
   };
 
-  const q = useMessageQueue({ run: runPrompt, remaining, names: AI_NAMES, selectedAi, onChangeAi: setSelectedAi });
+  const q = useSteer();
 
   // Carry on by itself once the credits are back, if the box was ticked (checked every 20 seconds
   // while this chat is open).
@@ -313,7 +312,7 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
 
 
   const sentCount = messages.filter((m) => m.role === "user").length;
-  useStickToBottom(scrollRef, [messages, loading, live, q.queue.length], `${conversation?.id}:${sentCount}`);
+  useStickToBottom(scrollRef, [messages, loading, live], `${conversation?.id}:${sentCount}`);
 
   useEffect(() => {
     convIdRef.current = conversation?.id || null;
@@ -504,6 +503,7 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
   }, [shell]);
 
   const queued = loading;
+  useAutoGrow(inputRef, input, loading);
   const canSend = input.trim().length > 0 && (queued || !isExhausted);
 
   const announce = useReplyAnnouncer(messages, loading, conversation?.id);
@@ -518,7 +518,7 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
       <div
         className={
           claude
-            ? `relative flex-1 min-h-0 flex flex-col ${empty ? "justify-center" : ""} ${dragging ? "ring-2 ring-[var(--cl-accent)]/60" : ""}`
+            ? `relative flex-1 min-h-0 flex flex-col ${empty ? "overflow-y-auto" : ""} ${dragging ? "ring-2 ring-[var(--cl-accent)]/60" : ""}`
             : `relative bg-slate-900/80 border rounded-3xl overflow-hidden shadow-2xl ${dragging ? "border-indigo-400" : "border-slate-700/50"}`
         }
         onDragOver={(e) => {
@@ -542,12 +542,14 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
             <p className="text-sm font-medium">Drop pictures to ask about them</p>
           </div>
         )}
+        {/* On phones the words fade out before they reach the menu button in the corner. */}
+        {claude && !empty && <div aria-hidden="true" className="md:hidden pointer-events-none absolute inset-x-0 top-0 z-[1] h-16 bg-gradient-to-b from-[var(--cl-bg)] from-50% to-transparent" />}
         <div
           ref={scrollRef}
           className={
             claude
               ? empty
-                ? "flex-none px-4 pb-6"
+                ? "flex-none mt-auto px-4 pt-14 md:pt-4 pb-6"
                 : "flex-1 min-h-0 overflow-y-auto overscroll-y-auto pt-14 pb-6 space-y-6 px-[max(1rem,calc((100%_-_48rem)/2))]"
               : "h-[55vh] sm:h-96 overflow-y-auto overscroll-y-auto p-4 sm:p-6 space-y-4"
           }
@@ -561,12 +563,12 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
             </div>
           )}
           {empty && (
-            <div className="w-full max-w-2xl mx-auto mt-6">
+            <div className="w-full max-w-2xl mx-auto mt-6 [@media(max-height:700px)]:mt-4">
               {/* Before the first message there's nothing to count, so show things to try instead of zeros. */}
               {readStats(shell?.currentUser?.id, "chat").msgs.length ? (
                 <CodeStats userId={shell?.currentUser?.id} names={AI_NAMES} kind="chat" />
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 max-sm:[@media(max-height:700px)]:grid-cols-2 gap-2.5">
                   {STARTERS.map(([StartIcon, title, prompt]) => (
                     <button
                       key={title}
@@ -578,7 +580,7 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
                       className="text-left rounded-2xl bg-[var(--cl-card)] border border-[var(--cl-border)] px-4 py-3 hover:bg-[var(--cl-hover)] transition-colors"
                     >
                       <span className="text-[15px] font-medium text-[var(--cl-text)]"><StartIcon className="inline-block w-4 h-4 mr-1.5 -mt-0.5 text-[var(--cl-faint)]" aria-hidden="true" />{title}</span>
-                      <span className="block text-[13px] text-[var(--cl-faint)] mt-0.5 truncate">{prompt}</span>
+                      <span className="block text-[13px] text-[var(--cl-faint)] mt-0.5 truncate max-sm:[@media(max-height:700px)]:hidden [@media(max-height:480px)]:hidden">{prompt}</span>
                     </button>
                   ))}
                 </div>
@@ -715,32 +717,11 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
                 <input type="checkbox" className="w-4 h-4 accent-indigo-500" checked={!!pending} onChange={(e) => toggleLater(e.target.checked)} />
                 Continue this answer by itself when the limit resets (while this chat is open)
               </label>
-              {Object.keys(AI_NAMES).some((k) => k !== selectedAi && (remaining?.[k] ?? 0) > 0) && (
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="text-red-100/80">Or carry on now with:</span>
-                  {Object.keys(AI_NAMES)
-                    .filter((k) => k !== selectedAi && (remaining?.[k] ?? 0) > 0)
-                    .map((k) => (
-                      <button
-                        key={k}
-                        type="button"
-                        onClick={() => {
-                          setSelectedAi(k);
-                          setOutAt(null);
-                          runPrompt(KEEP_GOING, k);
-                        }}
-                        className="px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-[12px] font-semibold text-[#fff]"
-                      >
-                        {AI_NAMES[k]}
-                      </button>
-                    ))}
-                </div>
-              )}
             </div>
           )}
         </div>
 
-        <div className={claude ? "w-full max-w-3xl mx-auto px-3 sm:px-4 pb-3" : "border-t border-slate-700/50 p-3"}>
+        <div className={claude ? `w-full max-w-3xl mx-auto px-3 sm:px-4 pb-3 ${empty ? "mb-auto" : ""}` : "border-t border-slate-700/50 p-3"}>
 
           {files.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-2">

@@ -15,6 +15,8 @@ import { recordVisitor } from "../cloudflare-lib/siteauth.js";
 import { onRequestPost as ageFn } from "../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/age.js";
 import { onRequestPost as grantFn } from "../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/admin-grant.js";
 import { onRequestPost as orbitChild } from "../functions/v1/orbit-child.js";
+import { onRequestPost as deleteFn } from "../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/delete-account.js";
+import { banKept, banUntil, expireBans, BAN_BLOCK_DAYS } from "../cloudflare-lib/banblock.js";
 
 let failed = 0;
 const assert = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) failed++; };
@@ -158,7 +160,7 @@ let a = await handleAuth(db, env, new Request("https://nebuluxai.com/api/auth/re
 assert(a.status === 403 && a.body.message === CHILD_SIGNUP_MESSAGE, "signing up again with the address (any dots or capitals) is refused for 12 months");
 assert(!/13|child|age|birthday/i.test(CHILD_SIGNUP_MESSAGE) && /support@nebuluxai\.com/.test(CHILD_SIGNUP_MESSAGE), "the refusal doesn't say why (nobody can learn the address was a child's) and gives the support address");
 const authSrc = readFileSync(new URL("../cloudflare-lib/auth.js", import.meta.url), "utf8");
-assert(/if \(!userId && \(await childBlocked\(db, email\)\)\) return fail\("blocked"\);/.test(authSrc), "Google sign-in can't make a new account with the address either");
+assert(/if \(!userId && \(\(await childBlocked\(db, email\)\) \|\| \(await banKept\(db, email\)\)\)\) return fail\("blocked"\);/.test(authSrc), "Google sign-in can't make a new account with the address either (nor for someone who deleted a banned account)");
 assert(/"blocked"/.test(readFileSync(new URL("../src/pages/Login.jsx", import.meta.url), "utf8")), "the sign-in page explains a blocked Google sign-in");
 
 // ---- 13 and older keep their account
@@ -206,6 +208,45 @@ r = await orbitAsk({ [LINK_HEADER]: secret }, { user_id: orbitKid.id });
 left = await gone(orbitKid, orbitKidSite);
 assert(r.status === 200 && r.body.removed === true && left.length === 0, "an under-13 birthday entered in Orbit deletes the whole account");
 assert(await childBlocked(db, "orbit.kid@site.com"), "and blocks the address for 12 months");
+
+// ---- deleting an account doesn't lift a suspension or a ban (cloudflare-lib/banblock.js)
+{
+  const signUp = async (email) => {
+    const req = new Request("https://nebuluxai.com/api/apps/x/auth/register", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "198.51.100.77" }, body: JSON.stringify({ email, password: "Sunny-river-42!" }) });
+    const res = await handleAuth(db, env, req, "register", { email, password: "Sunny-river-42!" });
+    return { status: res.status, message: (res.body && res.body.message) || "" };
+  };
+  const leave = async (email, grant) => {
+    const u = await mk(email);
+    if (grant) store.set(`grant:${u.id}`, JSON.stringify(grant));
+    const out = await call(deleteFn, await tokenFor(u.id), {});
+    return { ok: out.status === 200 && out.body.success === true && !(await getRow(db, "User", u.id)) && !store.has(`grant:${u.id}`), id: u.id };
+  };
+  const soon = new Date(Date.now() + 3 * DAY).toISOString(), past = new Date(Date.now() - DAY).toISOString();
+  assert((await leave("banned.one@site.com", { banned: true })).ok, "a banned person can still delete their account, and it's all deleted");
+  assert((await signUp("banned.one@site.com")).status === 403, "but the same email can't sign up again");
+  assert((await signUp("banned.one+new@site.com")).status === 403, "nor the same address with a + in it");
+  const said = (await signUp("banned.one@site.com")).message;
+  assert(said === CHILD_SIGNUP_MESSAGE && !/ban|suspen/i.test(said), "the answer doesn't say why");
+  assert((await banKept(db, "banned.one@site.com", Date.now() + (BAN_BLOCK_DAYS - 1) * DAY)) && !(await banKept(db, "banned.one@site.com", Date.now() + (BAN_BLOCK_DAYS + 1) * DAY)), "for 12 months");
+  assert(!JSON.stringify(sq.prepare("SELECT * FROM ban_blocks").all()).includes("banned.one"), "only a scrambled code of the address is kept");
+  await leave("paused.one@site.com", { blockedUntil: soon });
+  assert((await banKept(db, "paused.one@site.com")) && !(await banKept(db, "paused.one@site.com", Date.parse(soon) + 1)), "a suspension keeps the address out only until it ends");
+  await leave("fine.one@site.com", null);
+  await leave("over.one@site.com", { blockedUntil: past });
+  await leave("network.one@site.com", { networkLimit: true });
+  assert(!(await banKept(db, "fine.one@site.com")) && !(await banKept(db, "over.one@site.com")) && !(await banKept(db, "network.one@site.com")), "everyone else can come back whenever they like");
+  assert((await signUp("fine.one@site.com")).status !== 403, "and signing up again works");
+  assert(banUntil({ role: "admin", banned: true }, null) === 0, "an admin is never kept out");
+  let u = await call(grantFn, bossTok, { action: "unblock-email", email: "Banned.One@site.com " });
+  assert(u.status === 200 && u.body.was === true && !(await banKept(db, "banned.one@site.com")), "Monitor can let an address back in");
+  u = await call(grantFn, bossTok, { action: "unblock-email", email: "nobody@site.com" });
+  assert(u.body.was === false, "and says so when it wasn't blocked");
+  assert((await call(grantFn, await tokenFor(grown.id), { action: "unblock-email", email: "paused.one@site.com" })).status === 403 && (await banKept(db, "paused.one@site.com")), "nobody else can");
+  assert(!JSON.stringify(JSON.parse(store.get("adminlog") || "[]")).toLowerCase().includes("banned.one"), "the admin log doesn't keep the address");
+  await expireBans(db, Date.now() + 400 * DAY);
+  assert(count("SELECT COUNT(*) AS n FROM ban_blocks") === 0, "the codes are deleted when their time is over");
+}
 
 // ---- the Terms and Privacy Policy say the same
 const legal = readFileSync(new URL("../src/pages/Legal.jsx", import.meta.url), "utf8").replace(/\s+/g, " ");

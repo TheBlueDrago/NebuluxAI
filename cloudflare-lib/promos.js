@@ -3,17 +3,14 @@
 // once it ran out. The first time an admin opens the list, the old PromoCode rows are
 // imported (admins can still read that table directly).
 //
-// Two kinds:
-// - Free credits ({ kind: "credits", aiModel, credits, redeemedBy, redeemedAt }): single-use,
-//   redeemed into the bonus balance.
-// - Discount ({ kind: "discount", pct, target, maxUses, expiresAt, usedBy: [userId] }): a %
-//   off plans and/or credit packs (discounts.js), entered in the Shop or on Billing. Base44's
-//   create-checkout asks checkDiscount(..., { claim: true }) for the price, so the browser can't
-//   set it. Each person can use a code once (checked against their purchases), and maxUses
-//   (0 = no limit) caps how many people can.
-// Both share { id, code, active, label, created_date }; old records without `kind` are credits.
+// A code takes a percentage off plans (discounts.js):
+//   { id, code, kind: "discount", pct, target, maxUses, expiresAt, usedBy: [userId], active, label, created_date }
+// It's entered on Billing. The checkout asks checkDiscount(..., { claim: true }) for the price, so the
+// browser can't set it. Each person can use a code once (checked against their purchases), and maxUses
+// (0 = no limit) caps how many people can.
+// Codes that gave free credits ended on 2026-10-08 (owner). Old ones may still be in the list (no `kind`,
+// or "credits"): they don't work any more, and an admin can only delete them.
 import { base44 } from "./published.js";
-import { adjustBonus } from "./credits.js";
 import { DISCOUNT_TARGETS, discountApplies, targetLabel, promoTag } from "./discounts.js";
 
 export const MODELS = ["ai", "aiCode", "galaxy5", "space5"];
@@ -71,7 +68,7 @@ function discountFields(body, rec = {}) {
     out.pct = pct;
   }
   if (body.target !== undefined || rec.target === undefined) {
-    const target = String(body.target || "all");
+    const target = String(body.target || "plans");
     if (!DISCOUNT_TARGETS.some((t) => t.id === target)) throw new Error("Pick what the discount is for.");
     out.target = target;
   }
@@ -91,35 +88,17 @@ export async function createPromo(kv, request, body) {
   if (list.some((p) => p.code === code)) throw new Error("That code already exists.");
   // Promo codes only give a percentage off now (owner, 2026-10-08): no free-credit codes.
   if (body.kind !== "discount") throw new Error("Promo codes can only give a percentage off.");
-  if (body.kind === "discount") {
-    const rec = {
-      id: crypto.randomUUID(),
-      code,
-      kind: "discount",
-      maxUses: 0,
-      expiresAt: null,
-      ...discountFields(body),
-      usedBy: [],
-      active: body.active !== false,
-      label: String(body.label || ""),
-      created_date: new Date().toISOString(),
-    };
-    await savePromos(kv, [rec, ...list]);
-    return rec;
-  }
-  const credits = Number(body.credits) || 0;
-  if (credits <= 0) throw new Error("Credits must be greater than 0.");
   const rec = {
     id: crypto.randomUUID(),
     code,
-    kind: "credits",
-    aiModel: MODELS.includes(String(body.aiModel)) ? String(body.aiModel) : "ai",
-    credits,
+    kind: "discount",
+    maxUses: 0,
+    expiresAt: null,
+    ...discountFields(body),
+    usedBy: [],
     active: body.active !== false,
     label: String(body.label || ""),
     created_date: new Date().toISOString(),
-    redeemedBy: null,
-    redeemedAt: null,
   };
   await savePromos(kv, [rec, ...list]);
   return rec;
@@ -129,18 +108,8 @@ export async function updatePromo(kv, request, body) {
   const list = await listPromos(kv, request);
   const rec = list.find((p) => p.id === String(body.id || ""));
   if (!rec) throw new Error("Code not found.");
-  if (isDiscount(rec)) {
-    Object.assign(rec, discountFields(body, rec));
-    if (body.active !== undefined) rec.active = !!body.active;
-    if (body.label !== undefined) rec.label = String(body.label);
-    await savePromos(kv, list);
-    return rec;
-  }
-  if (body.aiModel !== undefined) {
-    if (!MODELS.includes(String(body.aiModel))) throw new Error("Invalid AI model.");
-    rec.aiModel = String(body.aiModel);
-  }
-  if (body.credits !== undefined) rec.credits = Number(body.credits) || 0;
+  if (!isDiscount(rec)) throw new Error("Codes for free credits don't work any more. You can only delete this one.");
+  Object.assign(rec, discountFields(body, rec));
   if (body.active !== undefined) rec.active = !!body.active;
   if (body.label !== undefined) rec.label = String(body.label);
   await savePromos(kv, list);
@@ -152,31 +121,15 @@ export async function deletePromo(kv, request, id) {
   await savePromos(kv, list.filter((p) => p.id !== String(id || "")));
 }
 
-// A signed-in user redeems a code: its credits go into their bonus balance, and the
-// code stops working (single use).
+// Someone enters a code on Billing. It isn't used up here: it's checked and remembered, and applies at checkout.
 export async function redeemPromo(kv, request, user, rawCode) {
   const code = String(rawCode || "").trim().toUpperCase();
   if (!code) throw new Error("Enter a promo code.");
   // Until an admin has opened the list once (importing the old codes), there are none.
   const list = (await readPromos(kv)) || [];
   const rec = list.find((p) => p.code === code);
-  // A discount code isn't used up here: it's checked and remembered, and applies at checkout.
-  if (isDiscount(rec)) {
-    const d = await checkDiscount(kv, request, user, code);
-    return { kind: "discount", ...d };
-  }
-  // Old free-credit codes no longer work (owner, 2026-10-08: promo codes are % off only).
-  if (!rec || rec.kind !== "discount") throw new Error("That promo code is not valid.");
-  if (!rec.active || rec.credits <= 0) {
-    if (rec && rec.redeemedBy) throw new Error("This promo code has already been used.");
-    throw new Error("That promo code is not valid.");
-  }
-  rec.active = false;
-  rec.redeemedBy = user.id;
-  rec.redeemedAt = new Date().toISOString();
-  await savePromos(kv, list);
-  await adjustBonus(kv, request, user, rec.aiModel, rec.credits, `promo:${rec.id}`);
-  return { code, aiModel: rec.aiModel, credits: rec.credits };
+  if (!isDiscount(rec)) throw new Error("That promo code is not valid.");
+  return { kind: "discount", ...(await checkDiscount(kv, request, user, code)) };
 }
 
 // Has this person already bought something with the code? (create-checkout tags the purchase.)

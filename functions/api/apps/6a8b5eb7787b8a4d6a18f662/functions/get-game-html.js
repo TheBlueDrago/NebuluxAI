@@ -26,7 +26,7 @@ export async function onRequestPost(context) {
     const reply = (html) => json({ html, id: game.id, title: game.title || game.name, genre: game.genre, plays });
 
     if (kv && (await isBlocked(kv, "game", name))) return reply(removedPage("game"));
-    if (page.removed) return reply(removedPage("game", page.removed));
+    if (page.removed) return reply(removedPage("game", page.removed, page.offline));
     let html = page.html;
     // Fix kept from the Base44 version: the player's 3D mesh was never moved in this game's loop.
     if (name === "shooting-io") {

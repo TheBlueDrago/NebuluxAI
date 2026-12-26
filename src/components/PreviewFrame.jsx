@@ -4,6 +4,7 @@ import { withPreviewShim, PREVIEW_SANDBOX } from "@/lib/previewShim";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { askConfirm } from "@/lib/dialogs";
+import { chosenName } from "../../cloudflare-lib/username.js";
 
 // A game or website shown in a sandboxed frame, with a fix for the "black screen" problem: the
 // preview shim (lib/previewShim.js) reports if the page crashed or still shows nothing a few
@@ -16,8 +17,8 @@ import { askConfirm } from "@/lib/dialogs";
 // from their account before it starts and every change is saved back (functions/.../game-save.js).
 export default function PreviewFrame({ html, title, className = "w-full h-full", onBroken, saveName, ...rest }) {
   const { isAuthenticated, user } = useAuth();
-  // Games show the player's Nebulux AI username; signed out, "Anonymous".
-  const player = saveName ? (isAuthenticated && String(user?.full_name || "").trim()) || "Anonymous" : undefined;
+  // Games show the player's Nebulux AI username; signed out, or before they've picked one, "Anonymous".
+  const player = saveName ? (isAuthenticated && chosenName(user)) || "Anonymous" : undefined;
   const saving = !!(saveName && isAuthenticated);
   const [save, setSave] = useState(null); // the player's saved progress, once loaded
   const [avatar, setAvatar] = useState(undefined); // the player's avatar (functions/.../social.js)

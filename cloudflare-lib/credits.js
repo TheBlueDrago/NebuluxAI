@@ -28,7 +28,7 @@ import { CREDIT_PACKS } from "./creditPacks.js";
 // Plan allowances live in planTotals.js so the app can show them too (out-of-credits card).
 export { TIERS, TIER_OF_MODEL, TIER_NAMES, PLAN_TOTALS } from "./planTotals.js";
 import { TIERS, PLAN_TOTALS } from "./planTotals.js";
-import { blockedBy, unverified, emailRemoved, removedEmailKey, REMOVED_DAYS } from "./bans.js";
+import { blockedBy, unverified, emailRemoved, removedEmailKey, noteOffline, REMOVED_DAYS } from "./bans.js";
 import { readPool, poolView, limitsFor } from "./creditSession.js";
 import { usageCreditsView } from "./usageCredits.js";
 export const RANK = { free: 0, pro: 1, team: 2, secret: 3, enterprise: 4, admin: 5 };
@@ -368,25 +368,6 @@ export async function adjustBonus(kv, request, user, tier, delta, once) {
   return b;
 }
 
-// Gives bonus credits to SOMEONE ELSE (a referrer) during another person's request. It never
-// calls syncBonus, which would read promo codes and purchases with the wrong person's sign-in:
-// a missing balance is seeded like syncBonus does, and their own next request applies the rest.
-export async function giveBonusTo(kv, userId, amounts, once) {
-  const key = `bonus:${userId}`;
-  let b = await getJSON(kv, key, null);
-  if (!b) {
-    const grant = await getJSON(kv, `grant:${userId}`, null);
-    b = { ai: 0, aiCode: 0, galaxy5: 0, space5: 0, applied: [] };
-    if (grant && grant.bonus) for (const t of TIERS) b[t] = Math.max(0, Number(grant.bonus[t]) || 0);
-  }
-  b.applied = b.applied || [];
-  if (b.applied.includes(`once:${once}`)) return false;
-  b.applied.push(`once:${once}`);
-  for (const t of TIERS) b[t] = Math.max(0, (Number(b[t]) || 0) + Math.trunc(Number(amounts[t]) || 0));
-  await putJSON(kv, key, b);
-  return true;
-}
-
 // Admin-only: record plan grants, bans/blocks and (for the one-time snapshot) bonus balances.
 export const TRIAL_END_REASONS = ["terms", "abuse"];
 export async function applyGrant(kv, userId, patch) {
@@ -425,5 +406,7 @@ export async function applyGrant(kv, userId, patch) {
     await putJSON(kv, `bonus:${userId}`, b);
   }
   await putJSON(kv, key, grant);
+  // Suspended, banned or removed: their websites and games go offline, and come back when it's lifted (bans.js).
+  if ("banned" in patch || "blockedUntil" in patch || "removed" in patch) await noteOffline(kv, userId, grant);
   return grant;
 }

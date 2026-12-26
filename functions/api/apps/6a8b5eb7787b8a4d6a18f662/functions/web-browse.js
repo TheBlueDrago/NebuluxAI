@@ -4,7 +4,7 @@
 //   { action: "open", url }  -> { url, title, text }                       (the page's readable text)
 // Only public http(s) addresses are opened: never this server's own network, local addresses or
 // raw IP numbers, so nobody can use it to reach things that aren't on the open web.
-import { json } from "../../../../../cloudflare-lib/published.js";
+import { json, refuseBlocked } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { termsAccepted, TERMS_MESSAGE } from "../../../../../cloudflare-lib/terms.js";
 import { nebuluxSearch, SEARCH_CREDIT } from "../../../../../cloudflare-lib/nebuluxsearch.js";
@@ -96,6 +96,8 @@ export async function onRequestPost(context) {
   try {
     const user = await currentUser(request);
     if (!user) return json({ error: "Please sign in." }, 401);
+    const refused = await refuseBlocked(env, user);
+    if (refused) return refused;
     if (!(await termsAccepted(env.PUBLISHED_HTML, user))) return json({ error: TERMS_MESSAGE, terms: true }, 403);
     const now = Date.now();
     const list = (hits.get(user.id) || []).filter((t) => now - t < 60000);

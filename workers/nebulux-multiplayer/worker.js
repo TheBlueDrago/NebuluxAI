@@ -1,7 +1,9 @@
 // Storm Strike online matches. One Durable Object ("arena") pairs players into matches and relays
 // their messages; the game itself runs in the players' browsers (the match host also runs the bots
-// and the storm and shares them). Players never type anything: names are made up by the game, so
-// there's no chat to moderate.
+// and the storm and shares them). A name is the player's Nebulux username, or "Anonymous" (boards.js
+// checks it). Matches have quick chat (fixed messages); typed chat goes through cleanChat below, and isn't kept.
+import { cleanName, boardAfter, shownBoard } from "./boards.js";
+
 const MAX_PLAYERS = 24; // per battle royale match; bots fill the rest of the 100
 // Gunfights: real people only, no bots. A match starts as soon as the queue has exactly enough
 // people (2 for 1v1, 4 for 2v2); until then everyone waits.
@@ -131,7 +133,7 @@ export class Arena {
     }
     if (m.t === "join" && !a.joined && FS_ROOM.test(String(m.q || ""))) {
       a.joined = true;
-      a.name = String(m.name || "Pirate").replace(/[^A-Za-z0-9 _]/g, "").slice(0, 24) || "Pirate";
+      a.name = cleanName(m.name, "Pirate");
       a.fig = 0;
       a.match = "fruit:" + m.q;
       const others = this.sockets().filter((x) => x.ws !== ws && x.a.match === a.match);
@@ -149,7 +151,7 @@ export class Arena {
     }
     if (m.t === "join" && !a.joined) {
       a.joined = true;
-      a.name = String(m.name || "Player").replace(/[^A-Za-z0-9 ]/g, "").slice(0, 24) || "Player";
+      a.name = cleanName(m.name, "Player");
       a.fig = Math.max(0, Math.min(40, m.fig | 0));
       a.match = null;
       // The lobby: a place to walk around together. Everyone in it is in one shared "match", so
@@ -160,7 +162,7 @@ export class Arena {
         ws.serializeAttachment(a);
         const others = this.sockets().filter((s) => s.ws !== ws && s.a.match === "lobby");
         for (const s of others) this.send(s.ws, { t: "ljoin", id: a.id, name: a.name, fig: a.fig });
-        this.send(ws, { t: "lobby", you: a.id, players: others.map((s) => ({ id: s.a.id, name: s.a.name, fig: s.a.fig })), top: (await this.state.storage.get("top2")) || [], topR: (await this.state.storage.get("topR")) || [], topW: (await this.state.storage.get("topW")) || [] });
+        this.send(ws, { t: "lobby", you: a.id, players: others.map((s) => ({ id: s.a.id, name: s.a.name, fig: s.a.fig })), top: shownBoard(await this.state.storage.get("top2")), topR: shownBoard(await this.state.storage.get("topR")), topW: shownBoard(await this.state.storage.get("topW")) });
         return;
       }
       a.q = DUEL[m.q] || TIMED[m.q] ? m.q : "br";
@@ -200,21 +202,14 @@ export class Arena {
       await this.startMatch(a.q);
       return;
     }
-    // Leaderboard: the best trophy counts (what the game reports; names are made up by the game).
-    if (m.t === "score" && a.joined && a.name !== "Anonymous") {
+    // Leaderboard: the best trophy counts, as the game reports them, under the player's username (boards.js).
+    if (m.t === "score" && a.joined && a.name !== "Anonymous" && a.name !== "Player") {
       // Three boards: trophies, ranked points (only once placed), and Victory Royales.
       const num = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
       const board = async (key, field, val) => {
-        let list = (await this.state.storage.get(key)) || [];
-        const had = list.find((x) => x.name === a.name);
-        if (val === null) return list;
-        if (had && had[field] === val) return list;
-        list = list.filter((x) => x.name !== a.name);
-        list.push({ name: a.name, [field]: val, fig: a.fig });
-        list.sort((x, y) => y[field] - x[field]);
-        list = list.slice(0, 10);
-        await this.state.storage.put(key, list);
-        return list;
+        const { list, changed } = boardAfter((await this.state.storage.get(key)) || [], field, { name: a.name, val, fig: a.fig });
+        if (changed) await this.state.storage.put(key, list);
+        return shownBoard(list);
       };
       const top = await board("top2", "trophies", num(m.trophies, 1000000));
       const topR = await board("topR", "rp", m.rp == null ? null : num(m.rp, 100000));

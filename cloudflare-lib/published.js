@@ -15,6 +15,7 @@ import { scanPage } from "./scan.js";
 import { stripInjected } from "./injected.js";
 import { allow, TOO_MANY } from "./ratelimit.js";
 import { accountBlocked, BLOCKED_MESSAGE } from "./bans.js";
+import { chosenName } from "./username.js";
 
 import { handleEntities } from "./db.js";
 import { sessionUser } from "./auth.js";
@@ -51,7 +52,7 @@ export const kvKey = (kind, name) => `${kind}:${name}`;
 // Names that would make a page look official ("by Blackhole", "by Admin") aren't shown.
 export const OFFICIAL_SOUNDING = /nebulux|blackhole|black\s*hole|official|admin|staff|support|moderator|\bteam\b/i;
 export function publicName(user) {
-  const first = String((user && user.full_name) || "").trim().split(/\s+/)[0] || "";
+  const first = chosenName(user).split(/\s+/)[0] || "";
   return first.includes("@") || OFFICIAL_SOUNDING.test(first) ? "" : first.slice(0, 40);
 }
 
@@ -152,6 +153,12 @@ export async function ownerOf(request, kv, kind, name, rows) {
 // A website's own settings (its AI, variables, sign-ins and messages) are for the account that published it, and
 // admins. -> { owner }, or { refuse: why, status }: not being published yet and being another account's are
 // different problems, so each gets its own words.
+// Things other people see (comments, friend messages, leaderboards, shared chats) or that use up our allowances:
+// a suspended, banned or removed account can't do them. -> a 403 answer, or null when the account is fine.
+export async function refuseBlocked(env, user) {
+  return (await accountBlocked(env.PUBLISHED_HTML, user)) ? json({ error: BLOCKED_MESSAGE, blocked: true }, 403) : null;
+}
+
 export async function siteOwner(request, kv, site, user) {
   const owner = await ownerOf(request, kv, "site", site);
   if (!owner) return { refuse: "Publish your website first, then set this up.", status: 409 };

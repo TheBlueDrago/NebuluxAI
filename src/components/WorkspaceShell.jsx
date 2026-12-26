@@ -70,7 +70,6 @@ export function ChatWorkspace() {
       renameConversation={conv.renameConversation}
       plan={effPlan}
       exhausted={{ ai: credits.aiExhausted, code: credits.aiCodeExhausted, opus5: credits.galaxy5Exhausted, fable: credits.space5Exhausted }}
-      remaining={{ ai: credits.aiRemaining, code: credits.aiCodeRemaining, opus5: credits.galaxy5Remaining, fable: credits.space5Remaining }}
       spend={{ ai: credits.spendAI, code: credits.spendAICode, opus5: credits.spendGalaxy5, fable: credits.spendSpace5 }}
       userInitial={avatarInitial}
       />

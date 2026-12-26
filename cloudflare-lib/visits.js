@@ -29,7 +29,7 @@ export function cleanPath(raw) {
     const m = /^\/chat\/(arcade|platform|settings|templates|showcase|game|site)\b/.exec(p);
     return m ? "/chat/" + m[1] : "/chat";
   }
-  if (/^\/(published|site|s|share|reset-password|oauth|promo-success|__)/.test(p)) return null;
+  if (/^\/(published|site|s|share|reset-password|oauth|__)/.test(p)) return null;
   if (!/^\/[a-z0-9\-_/.]{0,80}$/.test(p)) return "/other";
   if (p.split("/").length > 4) return "/" + p.split("/").slice(1, 3).join("/");
   return p;

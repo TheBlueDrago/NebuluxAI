@@ -18,7 +18,7 @@ function Bars({ level, className = "" }) {
   );
 }
 
-// Effort control for every AI: Low → UltraCode. Higher = slower, smarter, more credits.
+// Effort control for every AI: Low → UltraCode. Higher = slower, smarter, and more tokens (the real ones are counted).
 export default function EffortPicker({ value, onChange }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -56,7 +56,7 @@ export default function EffortPicker({ value, onChange }) {
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-white">Effort</span>
               <span className="text-[11px] text-amber-300 font-medium">
-                {current.label} · {current.mult}× credits
+                {current.label}
               </span>
             </div>
             {/* Slider: click a step (or use arrow keys) to pick the level. */}
@@ -100,7 +100,7 @@ export default function EffortPicker({ value, onChange }) {
               ))}
             </div>
             <p className="mt-2 text-[11px] text-slate-400">{current.hint}</p>
-            <p className="mt-1 text-[10px] text-slate-500">Higher effort = slower, smarter replies that use more credits.</p>
+            <p className="mt-1 text-[10px] text-slate-500">Higher effort means slower, smarter replies that use more of your limits.</p>
           </motion.div>
         )}
       </AnimatePresence>

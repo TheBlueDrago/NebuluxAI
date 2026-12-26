@@ -6,8 +6,8 @@ import { CONTACT_EMAIL } from "@/lib/company";
 
 // Trust & safety: how payments, accounts and published pages are protected, in plain words.
 // Everything here describes what the app really does; keep it in step with the code
-// (payments: base44/functions/create-checkout and payments-webhook; credits:
-// cloudflare-lib/credits.js; publishing checks: cloudflare-lib/published.js, scan.js,
+// (payments: cloudflare-lib/payments.js and functions/create-checkout; usage limits:
+// cloudflare-lib/creditSession.js; publishing checks: cloudflare-lib/published.js, scan.js,
 // phishing.js; page isolation: cloudflare-lib/pageserve.js and src/lib/previewShim.js).
 const SECTIONS = [
   {
@@ -15,21 +15,22 @@ const SECTIONS = [
     title: "Paying is safe",
     points: [
       "Payments are turned off right now: nothing can be bought, and no checkout opens anywhere on Nebulux. We will never ask you to pay by email, chat or a link outside our sites. If anyone does, it's a scam.",
-      "Checkout is run by our payment provider on its own secure page. We never see or store your card number.",
+      "Once payments open, checkout is run by our payment provider on its own secure page. We never see or store your card number.",
       "Prices are worked out on our server, not in your browser, so nobody can change what something costs.",
       "A payment only counts once the payment provider's signed message confirms it.",
-      "Plans are monthly. If you stop paying you go back to the Free plan and keep your account. Usage credits are a one-time payment, and you can set how much they spend a day.",
+      "Once plans can be bought, they renew every month, or every year on a yearly plan, until you cancel. When a plan ends you go back to the Free plan and keep your account. Usage credits are a one-time payment, and you can set how much of them may be spent a day.",
     ],
   },
   {
     icon: Lock,
-    title: "Your account and credits",
+    title: "Your account and limits",
     points: [
-      "Your credits and plan are counted on our server, so they can't be changed or reset from a browser.",
+      "Your plan and what you use are counted on our server, so they can't be changed or reset from a browser.",
       "New passwords that are easy to guess, like the ones on attackers' lists, can't be used.",
       "After too many wrong passwords or sign-up codes, signing in to that account pauses for a few minutes, so nobody can keep guessing.",
-      "Admin tools, like giving someone a plan or credits, only work for our team, and that's checked on the server every time.",
-      "You can delete your account, and every site and game in it, whenever you like (Settings → Delete account).",
+      "Admin tools, like changing someone's plan, only work for our team, and that's checked on the server every time. They never show anyone's chats or messages.",
+      "In games, comments and shared chats, other people see the username you pick, never your email address or the name from your Google account.",
+      "You can delete your account, and every site and game in it, whenever you like (Settings → Account → Delete account).",
       "Your email address is never shown on your published sites or in the gallery.",
     ],
   },
@@ -59,35 +60,48 @@ const SECTIONS = [
     points: [
       "Our AI is instructed, from our server, to keep what it writes suitable for kids and not to build scam or password-stealing pages. Publishing checks catch what gets through.",
       "Pages are checked for adult content, scams, hidden code and other harmful things before they go live.",
-      "Every published page has a Report link, and reports are reviewed by a person.",
+      "Anyone can report a site or game on our Report a page page, games also have a Report link on them, and a person reviews every report.",
+      "Messages between friends and chat in online games are filtered: links, phone numbers and other personal details aren't sent.",
       "Pages that break the rules are taken down, and their owner can't put them back up.",
     ],
   },
 ];
 
 // For a parent or teacher deciding whether a young person can use Nebulux AI. Each point
-// matches the app: the 13+ rule (Terms, sign-up), paying (cloudflare-lib/planPrices.js), the
-// purchase list and data download (Settings), deletion, and the filters.
+// matches the app: the 13+ rule (cloudflare-lib/childblock.js), payments (cloudflare-lib/payments.js), the
+// purchase list and data download (Settings), deletion, and the filters (cloudflare-lib/chatFilter.js).
 const PARENTS = [
-  "Nebulux AI is for ages 13 and up. Anyone under 18 needs a parent or guardian's permission, especially before buying anything.",
-  "It's free to use. Paid plans are monthly, and every purchase goes through a secure checkout that shows the price first.",
-  "Every purchase is listed in Settings → Subscriptions. To cancel a plan or ask about a charge, contact us and pick \"Plans, credits or payments\".",
-  "The AI is told to keep what it writes suitable for young people, published pages are checked before they go live.",
+  "Nebulux AI is for ages 13 and up. An account whose birthday is under 13 is deleted, with everything in it. Anyone under 18 needs a parent or guardian's permission, especially before buying anything.",
+  "If you think your child under 13 has an account, email support@nebuluxai.com and we'll delete it and the child's information.",
+  "It's free to use, and payments are turned off right now, so nothing can be bought. Once they open, every purchase goes through a secure checkout that shows the price first.",
+  "Once payments open, every purchase is listed in Settings → Billing → Subscription and team. To cancel a plan or ask about a charge, contact us and pick \"Plans, usage or payments\".",
+  "The AI is told to keep what it writes suitable for young people, and published pages are checked before they go live.",
+  "In Nebulux Games, two people who both agreed to be friends can message each other, and some online games have a chat. Both are filtered: swear words are hidden, and links, phone numbers and other personal details aren't sent.",
   "The chat asks before sending anything that looks like a phone number, home address, password or card number, and a flag under every AI reply lets you report one that isn't right.",
-  "Chats are saved on the device; our servers keep only the start of the last few questions, to spot misuse. You can download a copy of an account's data, or delete the account and everything in it, from Settings.",
+  "Chats are saved with the account, so they show on every device it signs in on. Our admin tools never show them. You can download a copy of an account's data (Settings → Security), or delete the account and everything in it (Settings → Account).",
 ];
 
 // Safety work people can see, newest first. Only list what's live.
-const RECENT = {
+const RECENT = [{
+  month: "December 2026",
+  items: [
+    "An account whose birthday is under 13 is deleted, with everything in it, and that email can't sign up again with a different birthday.",
+    "Our admin tools can't show anyone's chats or messages.",
+    "In games, comments and shared chats, people see the username you picked. Until you pick one, they don't see a name at all, never the one from your email or Google account.",
+    "Someone who's suspended or banned can't message friends, comment, share chats or publish, and their websites and games go offline. Deleting the account and signing up again doesn't get around it.",
+    "Settings → Privacy lists the chats you've shared, and lets you stop sharing each one.",
+    "Settings → Security → Download my data now has everything we keep about your account.",
+  ],
+}, {
   month: "September 2026",
   items: [
     "If someone tells the AI they're thinking of hurting themselves or are being hurt, it answers with care and points them to real help: a trusted adult, 988 in the US, or emergency services.",
     "Forms on published sites now reach the site's owner, and password and card-number fields are never sent, so a site can't be used to collect them.",
     "Every new account confirms its email with a code before it can use anything, so nobody can sign up with someone else's address.",
-    "Accounts that break the rules can be removed for good: their email can't be used to sign up again.",
+    "Accounts that break the rules can be removed, and their email can't be used to sign up again for 12 months.",
     "Only a few new accounts can be made from one network, which stops people making lots of fake accounts.",
     "Signing out and signing in always stay on nebuluxai.com.",
-    "Your GitHub connection stays in your own browser and is only ever sent to GitHub.",
+    "In Nebulux Code, your GitHub connection stays in your own browser and is only ever sent to GitHub.",
     "Paste code with an API key or access token in it, and the chat asks first, so your accounts stay yours.",
     "You can report an AI reply that's harmful or wrong with the flag under it.",
     "Signing out puts your chats away: the next person on that computer starts with none, and yours come back when you sign in again.",
@@ -99,7 +113,7 @@ const RECENT = {
     "You can report a page for bullying someone or sharing their private information.",
     "You can download a copy of your account's data from Settings.",
   ],
-};
+}];
 
 const TIPS = [
   "We will never ask for your password, by email, phone or chat.",
@@ -184,15 +198,19 @@ export default function Safety() {
 
       <section className="mt-12">
         <h2 className="text-xl font-semibold text-white">Recently added</h2>
-        <p className="mt-1 text-sm text-slate-400">{RECENT.month}</p>
-        <ul className="mt-4 grid sm:grid-cols-2 gap-3">
-          {RECENT.items.map((t) => (
-            <li key={t} className="flex items-start gap-2 text-slate-300 text-sm">
-              <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-400" />
-              <span>{t}</span>
-            </li>
-          ))}
-        </ul>
+        {RECENT.map(({ month, items }) => (
+          <React.Fragment key={month}>
+            <h3 className="mt-5 text-sm font-medium text-slate-400">{month}</h3>
+            <ul className="mt-3 grid sm:grid-cols-2 gap-3">
+              {items.map((t) => (
+                <li key={t} className="flex items-start gap-2 text-slate-300 text-sm">
+                  <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-400" />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </React.Fragment>
+        ))}
       </section>
 
       <section className="mt-12 grid md:grid-cols-2 gap-5">
@@ -208,7 +226,7 @@ export default function Safety() {
           <Mail className="w-7 h-7 text-indigo-300" />
           <h2 className="mt-3 text-xl font-semibold text-white">Found a security problem?</h2>
           <p className="mt-2 text-slate-400 text-sm">
-            If you think you've found a way to get into accounts, credits or payments, please tell us privately first so we can fix it. We read every message.
+            If you think you've found a way to get into accounts, limits or payments, please tell us privately first so we can fix it. We read every message.
           </p>
           <Link to="/contact?topic=security" className="tap-area mt-4 mr-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-indigo-200">
             Send a private message <ArrowRight className="w-4 h-4 shrink-0" />

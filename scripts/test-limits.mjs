@@ -88,13 +88,13 @@ assert(r.status === 200, "admins aren't limited");
 {
   const pay = await import(R("cloudflare-lib/payments.js"));
   const full = [1, 2, 3].map((i) => ({ id: "s" + i, created_date: "2026-09-01T10:00:00" }));
-  assert(pay.PAYMENTS_ON === false && !/upgrade/i.test(limitError("site", "free", full, now)) && /Delete one in Settings → Published Websites\.$/.test(limitError("site", "free", full, now)), "payments off: the website limit message doesn't say upgrade");
+  assert(pay.PAYMENTS_ON === false && !/upgrade/i.test(limitError("site", "free", full, now)) && /Delete one in Settings → Privacy → Published websites\.$/.test(limitError("site", "free", full, now)), "payments off: the website limit message doesn't say upgrade");
   pay.setPaymentsForTests(true);
-  assert(/Published Websites or upgrade\.$/.test(limitError("site", "free", full, now)), "payments on: it says 'or upgrade' again");
+  assert(/Published websites or upgrade\.$/.test(limitError("site", "free", full, now)), "payments on: it says 'or upgrade' again");
   pay.setPaymentsForTests(false);
   const { readFileSync } = await import("node:fs");
   for (const f of ["src/components/WebsiteDesigner.jsx", "src/pages/chat/GamesDesigner.jsx"]) {
     const src = readFileSync(new URL("../" + f, import.meta.url), "utf8");
-    assert(!/Published (Websites|Games) or upgrade/.test(src) && /\$\{orUpgrade\(\)\}/.test(src), f + ": the app's limit message follows the payments switch too");
+    assert(!/Published (Websites|Games) or upgrade/i.test(src) && /\$\{orUpgrade\(\)\}/.test(src), f + ": the app's limit message follows the payments switch too");
   }
 }

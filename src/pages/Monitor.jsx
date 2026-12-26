@@ -21,6 +21,7 @@ import ErrorReports from "@/components/monitor/ErrorReports";
 import Waitlist from "@/components/monitor/Waitlist";
 import SiteOrders from "@/components/monitor/SiteOrders";
 import StripeSales from "@/components/monitor/StripeSales";
+import UnblockEmail from "@/components/monitor/UnblockEmail";
 import VisitsCard from "@/components/monitor/VisitsCard";
 import OrbitMonitor from "@/components/monitor/OrbitMonitor";
 import { MonitorTick } from "@/lib/monitorTick";
@@ -142,13 +143,10 @@ export default function Monitor({ onBack }) {
   }, []);
 
   const apply = async (id, patch) => {
-    // The server record first: it's what actually bans (the credit system doesn't trust
-    // User.plan/banned, which people can edit on their own row). If it fails, the error shows
-    // on the card instead of nothing happening.
+    // The server saves both its own record (what the usage limits and the ban go by) and the account's row
+    // (admin-grant.js). If it fails, the error shows on the card instead of nothing happening.
     await base44.functions.invoke("admin-grant", { grants: [{ userId: id, ...patch }] });
     const { email, ...row } = patch;
-    // Mirror it on the User row so it shows everywhere; the server record is enough if this fails.
-    await base44.entities.User.update(id, row).catch((e) => console.warn("Monitor: User row not updated", e));
     setUsers((us) => us.map((u) => (u.id === id ? { ...u, ...row } : u)));
     if ("plan" in patch) window.dispatchEvent(new Event("nx-plan-changed"));
     if (patch.banned === false) setHeld((list) => list.filter((r) => r.userId !== id));
@@ -345,6 +343,7 @@ export default function Monitor({ onBack }) {
         </div>
       )}
 
+      {!loading && !q && <UnblockEmail />}
       {!loading && !q && <ReportedSites />}
       {!loading && !q && <ReportedComments />}
       {!loading && !q && <EnterpriseApps />}

@@ -39,7 +39,7 @@ for (const p of ["/terms?x=1", "/privacy", "/report", "/safety", "/site/bakery",
   const r = visit("/", "/chat");
   assert(r.cleared && r.went === "/", "the home page: reloads signed out, even after a saved sign-in moved it on to /chat");
 }
-for (const p of ["/chat", "/chat/settings", "/billing", "/promo-success"]) {
+for (const p of ["/chat", "/chat/settings", "/billing"]) {
   const r = visit(p);
   assert(r.cleared && r.went === "/login?returnTo=" + encodeURIComponent(p), `${p}: goes to sign-in and comes back`);
 }
@@ -59,6 +59,6 @@ const start = first, end = last;
 const inside = lines.slice(first, last + 1).join("\n"), outside = [...lines.slice(0, Math.max(first, 0)), ...lines.slice(last + 1)].join("\n");
 const topInside = [...inside.matchAll(/<Route path="(\/[^"]*)"/g)].map((m) => m[1]);
 const publicPaths = [...outside.matchAll(/<Route path="(\/[^"]*)"/g)].map((m) => m[1].replace(/:[a-z]+/gi, "x"));
-assert(start > 0 && end > start && topInside.length >= 3 && topInside.every((p) => PRIVATE_PAGES.test(p)), "every private route counts as private (" + topInside.join(", ") + ")");
+assert(start > 0 && end > start && topInside.length >= 2 && topInside.every((p) => PRIVATE_PAGES.test(p)), "every private route counts as private (" + topInside.join(", ") + ")");
 assert(publicPaths.length > 20 && publicPaths.every((p) => !PRIVATE_PAGES.test(p)), "no public route counts as private");
 assert(/authError\.type === 'auth_required'\) \{\n\s*\/\/[^\n]*\n\s*signedOutHere\(\);/.test(app) && /import \{ signedOutHere \} from '@\/lib\/signOut';/.test(app), "App.jsx uses it when the saved sign-in stopped working");

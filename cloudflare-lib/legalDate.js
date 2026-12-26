@@ -7,8 +7,8 @@
 // LEGAL_UPDATED is already today, add 1 to LEGAL_REV: people who accepted the earlier one are asked again), then
 // run "node scripts/test-terms.mjs --hash" and paste the hash it prints into LEGAL_HASH.
 // (No owner emails or other private details here: the app's browser code imports this file.)
-export const LEGAL_UPDATED = "2026-12-23";
-export const LEGAL_REV = 2;
+export const LEGAL_UPDATED = "2026-12-25";
+export const LEGAL_REV = 1;
 export const LEGAL_VERSION = LEGAL_REV > 1 ? LEGAL_UPDATED + "." + LEGAL_REV : LEGAL_UPDATED;
-export const LEGAL_HASH = "fbccef17bb69d67c";
+export const LEGAL_HASH = "2f859bc3dcaebbb6";
 export const LEGAL_UPDATED_TEXT = new Date(LEGAL_UPDATED + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });

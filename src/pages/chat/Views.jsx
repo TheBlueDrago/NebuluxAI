@@ -13,6 +13,7 @@ export function PlansView() {
     <Subscriptions
       onFree={shell.goBack}
       offer={shell.credits.offer}
+      plan={shell.planShown}
     />
   );
 }
@@ -44,7 +45,7 @@ export function PromosView() {
   );
 }
 
-// Old /chat/settings links: open the profile over the chat.
+// /chat/settings links: open Settings over the chat.
 export function SettingsView() {
-  return <Navigate to="/chat" replace state={{ profile: "main" }} />;
+  return <Navigate to="/chat" replace state={{ profile: "general" }} />;
 }

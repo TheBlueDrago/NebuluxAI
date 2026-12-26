@@ -32,7 +32,7 @@ export default function UserCard({ user, onApply, onOpenDetail, onDeleted }) {
       <div className="flex items-center gap-2 flex-wrap">
         <button
           onClick={() => onOpenDetail?.(user)}
-          title="View credits and AI activity"
+          title="See their usage limits and how much they use the AI"
           className="text-white font-medium truncate max-w-[60%] hover:text-sky-300 hover:underline transition-colors"
         >
           {user.full_name || "Unnamed"}

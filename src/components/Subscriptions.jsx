@@ -15,14 +15,14 @@ import { discountedPrice } from "../../cloudflare-lib/discounts.js";
 import { TRIAL_ON } from "../../cloudflare-lib/offers.js";
 import { openBuyUsage, USAGE_CREDITS_ON_SALE } from "@/lib/usageCredits";
 
-function FreeCard({ onFree }) {
+function FreeCard({ onFree, current }) {
   const features = ["100,000 tokens every 5 hours", "1,000,000 tokens a week, shared by every AI", "3 websites and unlimited games", "ZIP, two-way GitHub sync and custom domains"];
   return (
     <div className="bg-slate-900/80 backdrop-blur-xl border-2 border-indigo-500/60 rounded-3xl p-6 shadow-2xl shadow-indigo-500/10 flex flex-col">
       <div className="flex items-center justify-between">
         <h3 className="text-xl font-bold text-white">Free</h3>
         <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
-          Current
+          {current ? "Current" : "$0"}
         </span>
       </div>
       <div className="h-px bg-slate-700/60 my-4" />
@@ -111,7 +111,7 @@ function TeamCard({ onTeam, yearly, busy, pct }) {
   const features = [
     "All 4 AIs: Nebulux AI, Galaxy, Space and Nebula",
     "Higher usage limits than Pro, shared by every AI",
-    "Add up to 2 people — everyone shares the credits",
+    "Add up to 2 people (3 with you)",
     "Two-way GitHub sync allowed",
     "Download a ZIP of your website or game in the designers",
   ];
@@ -135,8 +135,7 @@ function TeamCard({ onTeam, yearly, busy, pct }) {
       </ul>
       <div className="mt-4 pt-4 border-t border-slate-700/40">
         <p className="text-xs text-slate-400 leading-relaxed">
-          Invite up to 2 people to your plan (3 with you). You all draw from the same pool — if someone wastes
-          100 credits, the whole team's credits go down.
+          Everyone on the team shares its usage limits, so what one person uses counts for all of you.
         </p>
       </div>
       <button
@@ -155,7 +154,7 @@ function EnterpriseCard({ onEnterprise }) {
     "For registered organizations (LLC, corporation, nonprofit…)",
     "As many seats as you need",
     "Usage limits for every seat, shared by every AI",
-    "All 4 AI's, ZIP download and two-way GitHub sync",
+    "All 4 AIs, ZIP download and two-way GitHub sync",
     "10 published websites and unlimited games",
   ];
   return (
@@ -175,7 +174,7 @@ function EnterpriseCard({ onEnterprise }) {
       </ul>
       <div className="mt-4 pt-4 border-t border-slate-700/40">
         <p className="text-xs text-slate-400 leading-relaxed">
-          {ENTERPRISE_ON ? "Price and credits depend on how many people use it. Tell us about your organization and we'll send a quote." : "Enterprise is paused for now, so we aren't taking applications."}
+          {ENTERPRISE_ON ? "The price depends on how many people use it. Tell us about your organization and we'll send a quote." : "Enterprise is paused for now, so we aren't taking applications."}
         </p>
       </div>
       {ENTERPRISE_ON ? (
@@ -206,19 +205,21 @@ function SectionTitle({ title, sub }) {
 // The Shop: the plans, then usage credits (money that extends the 5-hour limit, like Claude's extra usage).
 // offer: the signed-in user's new-member offer (from the credit status), if any.
 // Greyed out and unclickable while plans are "coming soon" (lib/salesOpen.js).
-function Soon({ children, open = SALES_OPEN }) {
+function Soon({ children, open = SALES_OPEN, label = "Coming soon" }) {
   if (open) return children;
   return (
     <div className="relative">
       <div aria-hidden="true" className="opacity-40 grayscale pointer-events-none select-none h-full">
         {children}
       </div>
-      <span className="absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-slate-900/90 border border-indigo-400/40 px-3 py-1 text-xs font-semibold text-indigo-200 whitespace-nowrap">Coming soon</span>
+      <span className="absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-slate-900/90 border border-indigo-400/40 px-3 py-1 text-xs font-semibold text-indigo-200 whitespace-nowrap">{label}</span>
     </div>
   );
 }
 
-export default function Subscriptions({ onFree, offer }) {
+// plan: the plan the signed-in person has now (undefined when signed out or not known yet).
+export default function Subscriptions({ onFree, offer, plan }) {
+  const soon = (id) => (plan === id ? "Your plan now" : undefined);
   const pct = offer?.discountAvailable ? offer.discountPct : 0;
   const navigate = useNavigate();
   const [enterpriseOpen, setEnterpriseOpen] = useState(false);
@@ -287,14 +288,14 @@ export default function Subscriptions({ onFree, offer }) {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mt-8 max-w-7xl w-full">
-        <FreeCard onFree={onFree} />
-        <Soon open={PLANS_OPEN}>
+        <FreeCard onFree={onFree} current={plan === "free"} />
+        <Soon open={PLANS_OPEN} label={soon("pro")}>
           <Plan2Card onPro={() => buy("pro")} yearly={yearly} busy={buying === "pro"} pct={planPct("pro")} />
         </Soon>
-        <Soon open={PLANS_OPEN}>
+        <Soon open={PLANS_OPEN} label={soon("team")}>
           <TeamCard onTeam={() => buy("team")} yearly={yearly} busy={buying === "team"} pct={planPct("team")} />
         </Soon>
-        <Soon>
+        <Soon label={soon("enterprise") || (ENTERPRISE_ON ? undefined : "Paused")}>
           <EnterpriseCard onEnterprise={() => setEnterpriseOpen(true)} />
         </Soon>
         {ENTERPRISE_ON && enterpriseOpen && (

@@ -11,8 +11,8 @@ export default function StatusMark({ status, className = "" }) {
     return <span className={`inline-block w-2.5 h-2.5 shrink-0 rounded-full bg-sky-400 ${className}`} role="img" aria-label="New answer" title="New answer" />;
   if (status === "out")
     return (
-      <svg viewBox="0 0 24 24" className={`w-3.5 h-3.5 shrink-0 text-red-500 ${className}`} role="img" aria-label="Stopped: out of credits">
-        <title>Stopped: out of credits</title>
+      <svg viewBox="0 0 24 24" className={`w-3.5 h-3.5 shrink-0 text-red-500 ${className}`} role="img" aria-label="Stopped: usage limit reached">
+        <title>Stopped: usage limit reached</title>
         <path fill="currentColor" d="M12 2 1 21h22L12 2zm1 15h-2v2h2v-2zm0-7h-2v5h2v-5z" />
       </svg>
     );

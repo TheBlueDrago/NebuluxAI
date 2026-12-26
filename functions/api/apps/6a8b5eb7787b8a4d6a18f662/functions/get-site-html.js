@@ -27,7 +27,7 @@ export async function onRequestPost(context) {
     const reply = (html) => json({ html, id: site.id, name: site.name, ownerName: site.ownerName });
 
     if (kv && (await isBlocked(kv, "site", name))) return reply(removedPage("site"));
-    if (page.removed) return reply(removedPage("site", page.removed));
+    if (page.removed) return reply(removedPage("site", page.removed, page.offline));
     let out = preparePage(page.html, "site", name, { badge: site.showBadge === true });
     // Served to visitors (the site router asks with serve: true): fill in the site's text
     // variables and add NebuluxFetch (Dashboard → Variables). The editor gets the page as written.
