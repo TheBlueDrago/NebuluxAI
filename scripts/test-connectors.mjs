@@ -137,7 +137,8 @@ let tc = tokenCall();
 assert(r.ok && r.account === "Sam", "Spotify connects, and who it is comes from Spotify: " + r.account);
 assert(/^Basic /.test(tc.init.headers.Authorization) && !/client_secret/.test(tc.init.body) && /redirect_uri=/.test(tc.init.body), "Spotify's secret goes in the Basic header, not the body");
 const row = db.conns.get("u1|spotify");
-assert(row && row.refresh.startsWith("s1.") && !row.refresh.includes("t1"), "the permission is kept sealed");
+// only sealed text in it (looking for "t1" inside it would find it by chance now and then), and no other column has the token
+assert(row && /^s1\.[kgh]\.[\w-]{60,}$/.test(row.refresh) && !Object.values(row).some((v) => v === "t1" || v === "r1"), "the permission is kept sealed");
 assert(JSON.parse(await unseal(env, row.refresh, "u1|spotify")).r === "r1", "the sealed value opens only for this person and app");
 assert((await unseal(env, row.refresh, "u2|spotify")) == null, "and not for someone else");
 r = await finish(env, db, "notion", "u1", "code2", "-"); tc = tokenCall();
