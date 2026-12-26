@@ -176,6 +176,7 @@ export function Terms() {
         <li>You're responsible for what you publish. Only publish things you made or have permission to use.</li>
         <li>If someone makes a claim against Nebulux LLC because of something you published or did that breaks these terms or the law, you agree to cover the reasonable costs of that claim, including lawyers' fees.</li>
         <li>Published sites and games are public: anyone with the address can see them.</li>
+        <li><strong>Remixing:</strong> anyone signed in can remix a public game. They get their own copy, which they can change and publish, and yours stays as it is. A website can be remixed only if you add it to the Gallery and allow it when you're asked. By publishing a game, or allowing remixes of a website, you let other people do this, so don't publish a game you don't want copied.</li>
         <li>If you sell things on your site, you are the seller and are responsible for delivering what you sell, for refunds to your buyers and for following the law. Nebulux AI keeps a platform fee from each sale, as shown when you set up selling.</li>
         <li>Payouts for your sales are sent after a waiting period, so that card disputes can come in first, and a payout can be held while we check a sale that looks like fraud (for example, buying from your own site). A sale that turns out to be fraudulent or is charged back isn't paid out.</li>
       </ul>
@@ -216,6 +217,11 @@ export function Terms() {
         <li><strong>Banned:</strong> the same, with no end date.</li>
         <li><strong>Removed:</strong> the account is signed out on every device, its websites and games go offline, and its email address can't be used to sign in or to make a new account again for 12 months, unless we restore it. After 12 months the account and everything in it is deleted.</li>
       </ul>
+      <p>
+        Nebulux Orbit uses the same account, so an account that's suspended, banned, removed or on hold here can't use
+        Orbit either, or connect and use apps. You can still disconnect your apps, and delete your account or your
+        Orbit data.
+      </p>
       <p>
         Deleting a suspended or banned account doesn't end the block. The same email address can't make a new account until
         the suspension would have ended or, after a ban, for 12 months, unless we lift it.

@@ -879,7 +879,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
             {canAdd && (
               <button
                 onClick={() => setShowInvite((s) => !s)}
-                title="Invite people"
+                title="Add people to this project"
                 className="w-8 h-8 rounded-full bg-slate-800 border border-dashed border-slate-600 flex items-center justify-center text-slate-300 hover:text-white hover:border-indigo-500 ring-2 ring-slate-900 transition-colors"
               >
                 <Plus className="w-4 h-4" />
@@ -917,7 +917,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
             className="absolute right-4 top-16 z-30 w-72 bg-slate-900 border border-slate-700/60 rounded-xl shadow-2xl p-3"
           >
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-semibold text-white">Invite to project</p>
+              <p className="text-sm font-semibold text-white">People on this project</p>
               <button onClick={() => setShowInvite(false)} className="text-slate-400 hover:text-white">
                 <X className="w-4 h-4" />
               </button>
@@ -926,7 +926,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
               {cap} people max on your plan (incl. you) · {members.length + 1}/{cap} used
             </p>
             <div className="flex items-center gap-2">
-              <input aria-label="Email to invite"
+              <input aria-label="Email to add"
                 type="email"
                 value={inviteEmail}
                 onChange={(e) => { setInviteEmail(e.target.value); setInviteErr(""); }}

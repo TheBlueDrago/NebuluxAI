@@ -45,6 +45,27 @@ const pricing = read("src/pages/Pricing.jsx");
 assert(/They come with Pro, Team and Enterprise, and with the free week of Pro\. On the Free plan you can use Nebulux AI\./.test(pricing) && !/on every plan, Free included\. Galaxy/.test(pricing), "Pricing FAQ: Galaxy, Space and Nebula on Pro and up, Free has Nebulux AI");
 assert(/On the Free plan you can use Nebulux AI\. The stronger AIs, Galaxy, Space and Nebula, come with Pro and above/.test(read("src/pages/Legal.jsx")), "Terms: Free has Nebulux AI, the stronger AIs come with Pro");
 
+{
+  // Untrue lines found on 2026-12-25: they stay out of the pages, the guides and the search descriptions.
+  const said = files("src").concat("cloudflare-lib/guides.js", "cloudflare-lib/pagemeta.js").filter((f) => !/monitor\//.test(f)).map((f) => [f, read(f).replace(/^\s*(\/\/|\*).*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "")]);
+  const never = [
+    [/every page has a report button/i, "websites have no Report button (pageserve.js withReportLink); anyone can report a page"],
+    [/(every (one|game)|pulse jump)[^.<"]{0,30} was made by describing/i, "our own games weren't made by typing one description"],
+    [/3D games made with Nebulux AI/i, "our own 3D games are by the Nebulux team"],
+    [/work on your sites and share|one pool of AI credits/i, "a team doesn't share sites or one limit"],
+    [/edit code tab|snap a question/i, "the Edit code tab and the Snap a question button are gone"],
+    [/like claude\b/i, "other companies' names aren't used to describe our limits"],
+    [/lots of our users are young|including kids|safe for kids/i, "Nebulux AI is for 13 and older"],
+    [/so visitors can trust it|other sites do one thing/i, "no promises we can't back"],
+  ];
+  for (const [re, why] of never) {
+    const at = said.filter(([, t]) => re.test(t)).map(([f]) => f);
+    assert(!at.length, "not on any page: " + why + " " + at.join(", "));
+  }
+  assert(/<strong>Remixing:<\/strong> anyone signed in can remix a public game\./.test(read("src/pages/Legal.jsx")) && /people can remix their own copy of it/.test(read("src/pages/chat/GamesDesigner.jsx")), "the Terms and the publish box say other people can remix a public game");
+  assert(/<Btn onClick=\{onInvite\}><Plus className="w-4 h-4" \/> Add someone<\/Btn>/.test(read("src/components/designer/SiteDashboard.jsx")) && !/>Editor</.test(read("src/components/designer/SiteDashboard.jsx")), "a person added to a project isn't called an editor: they can't open it yet");
+}
+
 // The chooser: no buying, and an AI is only off when the shared limit is used up.
 assert(!/Buy credits|buy its credits/i.test(chooser), "the AI chooser never says to buy credits");
 assert(/if \(typeof left === "number"\) return left > 0;/.test(chooser), "the chooser treats the shared pool (Infinity) as available, so Space and Nebula aren't shown as needing credits");
@@ -68,8 +89,23 @@ void setPaymentsForTests;
 // The plan cards promise higher limits than Free (Pro) and than Pro (Team). Until the owner sets those limits,
 // every plan gets Free's, so payments must stay off.
 const { POOL_LIMITS } = await import(new URL("../cloudflare-lib/creditSession.js", import.meta.url).href);
+const limitsAreFree = (s) => / once plans open/.test(s);
 const plans = read("src/lib/publicPlans.js");
-const promisesMore = /Higher usage limits than Free/.test(plans) && /Higher usage limits than Pro/.test(plans);
+const promisesMore = /higherLimits\("Free"\)/.test(plans) && /higherLimits\("Pro"\)/.test(plans);
+assert(promisesMore, "the Pro and Team cards get their usage-limit line from higherLimits()");
+{
+  // Until then no page says someone on Pro has more right now: "once plans open" (the free week of Pro has Free's limits).
+  const L = await import(new URL("../src/lib/publicPlans.js", import.meta.url).href);
+  assert(PAYMENTS_ON || limitsAreFree(L.higherLimits("Free")), "the cards say the higher limits come once plans open: " + L.higherLimits("Free"));
+  const now = files("src").filter((f) => f !== "src/lib/publicPlans.js" && /"[^"]*higher usage limits[^"]*"/i.test(read(f)));
+  assert(PAYMENTS_ON || !now.length, "no other page promises higher limits now " + now.join(", "));
+  // Each person on a team has their own limits (openPool is asked with the person's own ID).
+  const shared = files("src").filter((f) => /shares? its usage limits|Shared by everyone on it|Shared usage limit/i.test(read(f)));
+  assert(!shared.length && /openPool\(env\.DB, user\.id,/.test(read("functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/chatCompletion.js")), "no page says a team shares one limit: everyone has their own " + shared.join(", "));
+  // Nebulux AI is for 13 and older, so no page offers it to kids (the Terms; childblock.js deletes under-13 accounts).
+  const kids = files("src").filter((f) => !/monitor\//.test(f) && /safe for kids|including kids|for kids\b|all ages/i.test(read(f).replace(/^\s*\/\/.*$/gm, "")));
+  assert(!kids.length && /Nebulux AI is for people 13 and older\./.test(read("src/pages/Landing.jsx")), "no page says it's for kids; the home page says 13 and older " + kids.join(", "));
+}
 const above = (a, b) => !!a && !!b && a.session > b.session && a.week > b.week;
 const limitsSet = above(POOL_LIMITS.pro, POOL_LIMITS.free) && above(POOL_LIMITS.team, POOL_LIMITS.pro);
 assert(!PAYMENTS_ON || !promisesMore || limitsSet, "payments stay off until Pro's and Team's usage limits are set above Free's, as the plan cards promise (now: " + Object.keys(POOL_LIMITS).join(", ") + ")");

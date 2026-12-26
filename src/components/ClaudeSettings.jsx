@@ -206,7 +206,7 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
         <div className="mt-3 rounded-xl border border-[var(--cl-border)] p-4 flex items-center gap-4">
           <div className="flex-1">
             <p className="text-[16px] font-medium text-[var(--cl-text)]">{plan ? `${plan} plan` : "Loading your plan..."}</p>
-            <p className="text-[13px] text-[var(--cl-muted)]">{credits.planEndsAt ? `Ends ${new Date(credits.planEndsAt).toLocaleDateString()}` : paidPlan ? "Active" : plan ? "Upgrade for Nebulux Code and higher usage limits." : "\u00a0"}</p>
+            <p className="text-[13px] text-[var(--cl-muted)]">{credits.planEndsAt ? `Ends ${new Date(credits.planEndsAt).toLocaleDateString()}` : paidPlan ? "Active" : plan ? "Pro adds Nebulux Code and all 4 AIs." : "\u00a0"}</p>
           </div>
           <button onClick={go(goPlans)} className="rounded-lg bg-[var(--cl-text)] text-[var(--cl-bg)] px-4 py-2 text-[13.5px] font-medium">{!plan ? "See plans" : paidPlan ? "Change plan" : "Upgrade"}</button>
         </div>

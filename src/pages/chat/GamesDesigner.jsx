@@ -953,7 +953,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
                 </span>
               </div>
               <p className="text-slate-400 text-xs mt-2">The ending comes from the genre you pick.</p>
-              <p className="text-slate-400 text-xs mt-2">Anyone can play it, so leave out private things like your full name, home address or school.</p>
+              <p className="text-slate-400 text-xs mt-2">Anyone can play it, and people can remix their own copy of it. Leave out private things like your full name, home address or school.</p>
 
               <label htmlFor="publish-game-title" className="block mt-4 text-xs text-slate-400 mb-1">Game title</label>
               <input

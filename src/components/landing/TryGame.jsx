@@ -21,7 +21,7 @@ export default function TryGame() {
     <section className="mt-28 sm:mt-36" id="try">
       <div className="text-center">
         <h2 className="text-3xl sm:text-4xl font-bold text-white">Try it right here</h2>
-        <p className="mt-2 text-slate-400 max-w-xl mx-auto">Pulse Jump was made by describing it to Nebulux AI. Play it now: no account, no download.</p>
+        <p className="mt-2 text-slate-400 max-w-xl mx-auto">Pulse Jump is one of the games you can play, then copy and change by chatting. Play it now: no account, no download.</p>
       </div>
       <div className="mt-6 mx-auto max-w-3xl rounded-2xl border border-slate-700/50 bg-slate-900/60 p-2 sm:p-3">
         <div className="relative w-full overflow-hidden rounded-xl bg-black h-[min(70vh,26rem)]" data-try-game>

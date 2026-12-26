@@ -9,9 +9,9 @@ import EmailText from "@/components/EmailText";
 
 const VALUES = [
   { icon: Sparkles, title: "Anyone can make things", text: "You shouldn't need to learn to code to put a website or a game on the internet. Describing it should be enough." },
-  { icon: ShieldCheck, title: "Safe by default", text: "Lots of our users are young, so pages are checked before they go live, reports are reviewed, and makers' emails stay private." },
+  { icon: ShieldCheck, title: "Safe by default", text: "Pages are checked before they go live, reports are reviewed, and makers' emails stay private. Nebulux AI is for people 13 and older." },
   { icon: Heart, title: "Cheap and fair", text: (PLANS_OPEN ? "Free to start, $15 a month for Pro." : "Free to start, and paid plans can't be bought yet.") + " You can download your code on every plan, Free included, and delete your account and everything in it whenever you like." },
-  { icon: Rocket, title: "Always improving", text: "New features ship all the time, often straight from ideas people send us." },
+  { icon: Rocket, title: "Always improving", text: "New features are added often. If you have an idea, send it to us." },
 ];
 
 // About us: what Nebulux AI is, what it stands for, and how to reach the people behind it.
@@ -23,8 +23,8 @@ export default function About() {
           <p className="text-sm font-semibold uppercase tracking-wider text-indigo-300">About us</p>
           <h1 className="mt-2 text-4xl sm:text-5xl font-bold text-white leading-tight">We help people make things on the internet</h1>
           <p className="mt-5 text-slate-400 text-lg">
-            Nebulux AI is an AI helper that anyone can use to chat, build a website or make a game, just by describing what they want. It's an independent
-            project, built for students, creators and small businesses.
+            Nebulux AI is an AI helper that anyone can use to chat, build a website or make a game, just by describing what they want. It's made by
+            Nebulux LLC, an independent company in Texas, for students, creators and small businesses.
           </p>
           <p className="mt-4 text-slate-400 text-lg">
             Our goal is simple: if you can explain your idea, you should be able to see it working and share it with the world, in minutes, on any phone or

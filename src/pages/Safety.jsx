@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { CreditCard, Lock, ShieldCheck, Flag, Baby, KeyRound, Mail, ArrowRight, Check, Store, Users } from "lucide-react";
+import { CreditCard, Lock, ShieldCheck, Flag, KeyRound, Mail, ArrowRight, Check, Store, Users } from "lucide-react";
 import PublicLayout from "@/components/PublicLayout";
 import { CONTACT_EMAIL } from "@/lib/company";
 
@@ -55,10 +55,10 @@ const SECTIONS = [
     ],
   },
   {
-    icon: Baby,
-    title: "Safe for young makers",
+    icon: Users,
+    title: "Safe for teens",
     points: [
-      "Our AI is instructed, from our server, to keep what it writes suitable for kids and not to build scam or password-stealing pages. Publishing checks catch what gets through.",
+      "Our AI is instructed, from our server, to keep what it writes suitable for teens and not to build scam or password-stealing pages. Publishing checks look for what gets through, though no check catches everything.",
       "Pages are checked for adult content, scams, hidden code and other harmful things before they go live.",
       "Anyone can report a site or game on our Report a page page, games also have a Report link on them, and a person reviews every report.",
       "Messages between friends and chat in online games are filtered: links, phone numbers and other personal details aren't sent.",
@@ -75,7 +75,7 @@ const PARENTS = [
   "If you think your child under 13 has an account, email support@nebuluxai.com and we'll delete it and the child's information.",
   "It's free to use, and payments are turned off right now, so nothing can be bought. Once they open, every purchase goes through a secure checkout that shows the price first.",
   "Once payments open, every purchase is listed in Settings → Billing → Subscription and team. To cancel a plan or ask about a charge, contact us and pick \"Plans, usage or payments\".",
-  "The AI is told to keep what it writes suitable for young people, and published pages are checked before they go live.",
+  "The AI is told to keep what it writes suitable for teens, and published pages are checked before they go live.",
   "In Nebulux Games, two people who both agreed to be friends can message each other, and some online games have a chat. Both are filtered: swear words are hidden, and links, phone numbers and other personal details aren't sent.",
   "The chat asks before sending anything that looks like a phone number, home address, password or card number, and a flag under every AI reply lets you report one that isn't right.",
   "Chats are saved with the account, so they show on every device it signs in on. Our admin tools never show them. You can download a copy of an account's data (Settings → Security), or delete the account and everything in it (Settings → Account).",
@@ -217,7 +217,7 @@ export default function Safety() {
         <div className="rounded-3xl bg-slate-900/50 border border-slate-800 p-6">
           <Flag className="w-7 h-7 text-rose-300" />
           <h2 className="mt-3 text-xl font-semibold text-white">Seen something wrong?</h2>
-          <p className="mt-2 text-slate-400 text-sm">Report a site or game that looks like a scam, bullies someone, copies someone else, or isn't OK for kids.</p>
+          <p className="mt-2 text-slate-400 text-sm">Report a site or game that looks like a scam, bullies someone, copies someone else, or isn't OK for teens to see.</p>
           <Link to="/report" className="tap-area mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-rose-200">
             Report a page <ArrowRight className="w-4 h-4" />
           </Link>

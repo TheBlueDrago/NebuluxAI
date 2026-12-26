@@ -39,12 +39,20 @@ ok(meter.includes("limit left") && meter.includes("data-cost-estimate"), "the me
 for (const f of ["src/components/ChatBox.jsx", "src/components/WebsiteDesigner.jsx", "src/pages/chat/GamesDesigner.jsx"]) ok(/<SessionMeter estimate=\{/.test(src(f)), f + " shows the cost before sending");
 
 // featured game
-const { featuredGame, BEST_GAMES, ORBIT_USES, orbitLink } = await import("../src/lib/examples.js");
+const { featuredGame, BEST_GAMES, galleryGames, ORBIT_USES, orbitLink } = await import("../src/lib/examples.js");
 const day = 86400000, names = ["b", "a", "c"];
 ok(featuredGame([]) === "", "no games, no featured game");
 ok(featuredGame(names, 5 * day) === featuredGame(["c", "a", "b", "a"], 5 * day + 1000), "the same game all day, whatever order the list came in");
 ok(new Set([0, 1, 2].map((d) => featuredGame(names, d * day))).size === 3, "a different one each day");
 ok(BEST_GAMES.length >= 6 && ORBIT_USES.length >= 6, "the gallery has games and Orbit uses");
+{
+  // Nebula Royale and Nebula Brawl aren't in the Arcade yet: their cards (and sitemap lines) opened "Game not found".
+  const names = (l) => l.map((g) => g.name);
+  ok(!names(galleryGames(null)).some((n) => /^nebula-/.test(n)) && galleryGames(null).length >= 6, "the gallery doesn't show a game that isn't in the Arcade yet");
+  ok(names(galleryGames(new Set(["nebula-royale", "titan-raid"]))).join() === "titan-raid,nebula-royale", "and shows it once it's published; a game that was taken down disappears");
+  const map = src("public/sitemap.xml");
+  ok(BEST_GAMES.every((g) => map.includes("/play/" + g.name + "<") === !g.ifLive), "the sitemap lists only the gallery games that are live");
+}
 ok(orbitLink("a b&c").endsWith("text=a%20b%26c") && orbitLink("x").startsWith("https://"), "Orbit links carry the words safely");
 const show = src("src/pages/Showcase.jsx");
 ok(show.includes('id="games"') && show.includes('id="sites"') && show.includes('id="orbit"'), "the gallery has all three sections");

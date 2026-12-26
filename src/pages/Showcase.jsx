@@ -9,14 +9,18 @@ import PublicLayout, { START_FREE } from "@/components/PublicLayout";
 import { SITE_TEMPLATES } from "@/lib/siteTemplates";
 import { siteUrl } from "@/lib/blackholeDomain";
 import { gameThumb } from "@/lib/gameThumbs";
-import { BEST_GAMES, ORBIT_USES, ORBIT_URL, SITES_URL, orbitLink } from "@/lib/examples";
+import { galleryGames, ORBIT_USES, ORBIT_URL, SITES_URL, orbitLink } from "@/lib/examples";
 import Reviews from "@/components/Reviews";
 
-// The examples gallery: the best games (each plays with no account), websites people built with
-// Nebulux AI (owners opt in from the Website Designer) and what people use Nebulux Orbit for.
+// The examples gallery: games to try (each plays with no account), websites people built with
+// Nebulux AI (owners opt in from the Website Designer) and things to do with Nebulux Orbit.
 // Doubles as a landing page for visitors who aren't signed up.
 export default function Showcase() {
   const [sites, setSites] = useState(null);
+  const [inArcade, setInArcade] = useState(null); // the games that are really in the Arcade, so no card opens "Game not found"
+  useEffect(() => {
+    base44.entities.PublishedGame.list("-plays", 500).then((l) => setInArcade(new Set((l || []).filter((g) => !g.hidden).map((g) => g.name)))).catch(() => {});
+  }, []);
   const [error, setError] = useState("");
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -46,9 +50,9 @@ export default function Showcase() {
   return (
     <PublicLayout title="Gallery">
       <div className="text-center py-10 sm:py-14">
-        <h1 className="text-3xl sm:text-5xl font-bold text-white">Made with Nebulux AI</h1>
+        <h1 className="text-3xl sm:text-5xl font-bold text-white">Gallery</h1>
         <p className="text-slate-400 mt-3 max-w-xl mx-auto">
-          The best games, websites and Orbit uses. Everything here opens with one tap, and none of it needs an account.
+          Games to play, websites made with Nebulux AI and things to do with Orbit. The games and websites open with one tap, with no account.
         </p>
         <nav aria-label="Jump to" className="mt-5 flex flex-wrap justify-center gap-2">
           {[["#games", "Games"], ["#sites", "Websites"], ["#orbit", "Orbit uses"]].map(([to, label]) => (
@@ -59,11 +63,11 @@ export default function Showcase() {
 
       <section id="games" className="scroll-mt-24">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">Best games</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">Games to try</h2>
           <Link to="/arcade" className="tap-area shrink-0 text-sm text-indigo-300 hover:text-indigo-200">All games</Link>
         </div>
         <div className="mt-5 grid grid-cols-2 lg:grid-cols-3 gap-4">
-          {BEST_GAMES.map((g) => (
+          {galleryGames(inArcade).map((g) => (
             <Link key={g.name} to={`/play/${g.name}`} className="group rounded-2xl bg-slate-900/60 border border-slate-700/50 p-3 hover:border-fuchsia-500/50 transition-colors">
               <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center">
                 {gameThumb(g.name) ? <img src={gameThumb(g.name)} alt="" loading="lazy" width="400" height="300" className="absolute inset-0 w-full h-full object-cover" /> : <Gamepad2 className="w-10 h-10 text-white/90" aria-hidden />}
@@ -79,7 +83,7 @@ export default function Showcase() {
       <section id="sites" className="scroll-mt-24 mt-16">
         <h2 className="text-2xl sm:text-3xl font-bold text-white">Websites people built</h2>
         <p className="text-slate-400 mt-2 mb-5 max-w-xl">
-          Real websites people described in a sentence and published in minutes. Describe yours and it's live at
+          Websites people made by describing them. Describe yours and it's live at
           <span className="text-slate-200"> yourname.nebuluxai.com</span>. Want one built for you instead?{" "}
           <a href={SITES_URL} target="_blank" rel="noopener noreferrer" className="text-indigo-300 hover:text-indigo-200">See Nebulux Sites</a>.
         </p>
@@ -142,7 +146,7 @@ export default function Showcase() {
 
       <section id="orbit" className="scroll-mt-24 mt-16 mb-6">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">What people use Orbit for</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">Things to do with Orbit</h2>
           <a href={ORBIT_URL} target="_blank" rel="noopener noreferrer" className="tap-area shrink-0 text-sm text-indigo-300 hover:text-indigo-200">Open Orbit</a>
         </div>
         <p className="text-slate-400 mt-2 max-w-xl">Nebulux Orbit is your personal AI: it plans, remembers and keeps your tasks on track. Tap one to try it with the words already typed.</p>

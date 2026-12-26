@@ -14,6 +14,7 @@ const { APPS, isReady, startUrl, finish, appAccess, readApp, writeApp, readText,
 const { unseal } = await import(new URL("../cloudflare-lib/seal.js", import.meta.url).href);
 
 // ---- a tiny D1 with just the statements Connectors use ----
+let account = { email: "sam@known.com", role: "user" }; // the person's row, which says if they're suspended or banned
 function fakeDb() {
   const states = new Map(), conns = new Map(), tokens = new Map([["a".repeat(48), { user_id: "u1", name: "Sam" }]]);
   const exec = (sql, a) => {
@@ -30,6 +31,7 @@ function fakeDb() {
     if (/SELECT provider, email, status FROM orbit_connections/.test(sql)) return [...conns.values()].filter((c) => c.user_id === a[0]);
     if (/SELECT provider FROM orbit_connections/.test(sql)) return [...conns.values()].filter((c) => c.user_id === a[0] && c.status !== "reconnect");
     if (/FROM orbit_tokens/.test(sql)) return tokens.has(a[0]) ? [tokens.get(a[0])] : [];
+    if (/FROM rows WHERE entity = \? AND id = \?/.test(sql)) return a[0] === "User" && a[1] === "u1" ? [{ id: "u1", entity: "User", data: JSON.stringify(account) }] : [];
     if (/PRAGMA/.test(sql)) return [{ name: "scopes" }, { name: "status" }];
     return [];
   };
@@ -265,8 +267,20 @@ assert(notionQueries.join("|") === "nothing matches|" && ctx.text.includes("Rece
 assert(A.searchWords("summarize my Notion pages", /\bnotion\b/gi) === "" && A.searchWords("Show my Notion page on Rome's history!", /\bnotion\b/gi) === "Rome's history", "a question with no topic just lists recent pages; a topic keeps its words");
 x = await call({ action: "write", app: "slack", op: "send", text: "hi", where: "C0GEN12345" });
 assert(x.status === 400, "the endpoint doesn't send without Send either");
+// a suspended or banned account: it sees its apps and can disconnect them, nothing else (the Terms)
+for (const block of [{ banned: true }, { blockedUntil: new Date(Date.now() + 86400000).toISOString() }, { networkLimit: true }, { removed: true }]) {
+  account = { email: "sam@known.com", role: "user", ...block };
+  const got = [];
+  for (const body of [{ action: "start", app: "notion", back: "https://nebuluxai.com/" }, { action: "read", app: "zoom" }, { action: "write", app: "slack", op: "send", text: "hi", where: "C0GEN12345", confirmed: true }]) { x = await call(body); got.push(x.status + (x.d.blocked ? "b" : "")); }
+  assert(got.join() === "403b,403b,403b", Object.keys(block)[0] + ": connecting, reading and sending are refused (" + got.join() + ")");
+}
+x = await call({ action: "list" });
+assert(x.status === 200 && x.d.apps.find((p) => p.k === "zoom").connected, "a blocked person still sees which apps are connected");
 x = await call({ action: "disconnect", app: "zoom" });
-assert(x.d.ok && !db.conns.has("u1|zoom"), "Disconnect removes it");
+assert(x.d.ok && !db.conns.has("u1|zoom"), "Disconnect removes it (even while the account is blocked)");
+account = { email: "sam@known.com", role: "admin", banned: true };
+assert((await call({ action: "read", app: "slack" })).status === 200, "admins are never blocked");
+account = { email: "sam@known.com", role: "user" };
 x = await call({ action: "start", app: "nope" });
 assert(x.status === 400, "unknown apps are refused");
 

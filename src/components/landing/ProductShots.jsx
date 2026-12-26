@@ -139,15 +139,15 @@ export function ShopShot({ className = "" }) {
 
 export function TeamShot({ className = "" }) {
   const people = [
-    ["M", "from-sky-500 to-indigo-500", "Maya", "Editing the menu page"],
-    ["J", "from-fuchsia-500 to-rose-500", "Jordan", "Adding photos"],
-    ["S", "from-emerald-500 to-teal-500", "Sam", "Writing the About page"],
+    ["M", "from-sky-500 to-indigo-500", "Maya", "Making the café website"],
+    ["J", "from-fuchsia-500 to-rose-500", "Jordan", "Writing this week's posts"],
+    ["S", "from-emerald-500 to-teal-500", "Sam", "Planning the summer menu"],
   ];
   return (
-    <div role="img" aria-label="A team of three building a website together" className={`rounded-2xl bg-slate-900/95 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 p-4 ${className}`}>
+    <div role="img" aria-label="A Team plan with three people on it, each doing their own work" className={`rounded-2xl bg-slate-900/95 border border-slate-700/70 shadow-2xl shadow-indigo-950/60 p-4 ${className}`}>
       <div className="flex items-center gap-2">
         <Users className="w-5 h-5 text-sky-300" />
-        <span className="text-sm font-semibold text-white">Team · Café website</span>
+        <span className="text-sm font-semibold text-white">Your team</span>
       </div>
       <div className="mt-4 space-y-3">
         {people.map(([initial, color, name, doing]) => (
@@ -162,11 +162,11 @@ export function TeamShot({ className = "" }) {
       </div>
       <div className="mt-4">
         <div className="flex justify-between text-[11px] text-slate-400">
-          <span>Shared usage limit</span>
-          <span>75% left</span>
+          <span>Team plan</span>
+          <span>3 of 3 people</span>
         </div>
         <div className="mt-1 h-2 rounded-full bg-slate-800 overflow-hidden">
-          <div className="h-full w-3/4 bg-gradient-to-r from-sky-400 to-indigo-500" />
+          <div className="h-full w-full bg-gradient-to-r from-sky-400 to-indigo-500" />
         </div>
       </div>
     </div>
@@ -190,7 +190,7 @@ export function EnterpriseShot({ className = "" }) {
         </span>
         <span className="min-w-0">
           <span className="flex items-center gap-1.5 text-sm font-semibold text-white">
-            Northside Dental LLC <BadgeCheck className="w-4 h-4 text-sky-400" />
+            Your Organization LLC <BadgeCheck className="w-4 h-4 text-sky-400" />
           </span>
           <span className="block text-xs text-slate-500">Verified organization · 24 seats</span>
         </span>
@@ -202,9 +202,9 @@ export function EnterpriseShot({ className = "" }) {
         <span className="w-9 h-9 rounded-full ring-2 ring-slate-900 bg-slate-700 flex items-center justify-center text-[11px] font-semibold text-slate-200">+18</span>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-        {[["Nebulux AI", "100"], ["Galaxy", "75"], ["Space", "50"], ["Nebula", "25"]].map(([n, v]) => (
+        {["Nebulux AI", "Galaxy", "Space", "Nebula"].map((n) => (
           <span key={n} className="rounded-lg bg-slate-800/70 border border-slate-700/50 px-3 py-2 text-slate-400">
-            {n} <b className="block text-white text-sm">{v} / seat</b>
+            {n} <b className="block text-white text-sm">Every seat</b>
           </span>
         ))}
       </div>
@@ -233,7 +233,7 @@ export function SafetyShot({ className = "" }) {
         ))}
       </ul>
       <p className="mt-4 flex items-center gap-1.5 text-xs text-slate-400">
-        <Flag className="w-3.5 h-3.5" /> Every page has a Report button
+        <Flag className="w-3.5 h-3.5" /> Anyone can report a page
       </p>
     </div>
   );

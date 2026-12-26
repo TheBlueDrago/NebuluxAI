@@ -72,8 +72,8 @@ const FEATURES = [
   },
   {
     eyebrow: "Teams",
-    title: "Build it together.",
-    text: "The Team plan puts up to 3 people on one plan, and everyone gets all 4 AIs.",
+    title: "Bring your team.",
+    text: "The Team plan puts up to 3 people on one bill. Everyone has their own account, all 4 AIs and their own usage limits.",
     bullets: ["Invite by email", "All 4 AIs for everyone", PLANS_OPEN ? "$20 a month for the whole team" : "Coming soon: $20 a month for the whole team"],
     cta: { to: "/pricing", label: "See pricing" },
     Picture: TeamShot,
@@ -91,12 +91,12 @@ const FEATURES = [
 
 // Why here and not another site or building it yourself: every point is a real feature.
 const WHY = [
-  { icon: Layers, title: "Everything in one place", text: "Other sites do one thing. Here the same AI answers questions, helps with homework, writes, codes, and builds websites and games." },
-  { icon: Code2, title: "No coding, no hosting bills", text: "Describe a website or game and it's live in minutes at its own free web address. Building it yourself takes months and costs money." },
+  { icon: Layers, title: "Everything in one place", text: "The same AI answers questions, helps with homework, writes, codes, and builds websites and games, so you don't need a different site for each." },
+  { icon: Code2, title: "No coding, no hosting bills", text: "Describe a website or game and it's live in minutes at its own free web address, with no code to learn first and no hosting to set up." },
   { icon: GraduationCap, title: "Made for learning", text: "Study mode tutors you step by step, math shows like a textbook, and it makes quizzes and reads answers aloud." },
-  { icon: ShieldCheck, title: "Safe for kids", text: "Every website and game is checked before it goes live, scams and adult content are blocked, and every page has a Report button." },
+  { icon: ShieldCheck, title: "Checked for safety", text: "Every website and game is checked for scams, adult content and harmful code before it goes live, and anyone can report a page." },
   { icon: Sparkles, title: "Free to start, cheap after", text: "The Free plan gives you 100,000 tokens every 5 hours and 1,000,000 a week for Nebulux AI, 3 websites and unlimited games." + (PLANS_OPEN ? " And the paid plans are here." : " Pro and Team can't be bought yet.") },
-  { icon: Globe, title: "Always getting better", text: "New features almost every week, many from ideas people send us. See What's new." },
+  { icon: Globe, title: "Always getting better", text: "New features are added often, and you can send us your ideas. See What's new." },
 ];
 
 const STEPS = [
@@ -108,7 +108,7 @@ const STEPS = [
 // A few of the Arcade's games, listed by name so their code isn't loaded here (the rest are under
 // All games). A screenshot shows when public/game-thumbs has one (src/lib/gameThumbs.js).
 const GAMES = [
-  { name: "block-dash-race", title: "Block Sprint Show", text: "Twelve runners, one wild obstacle course.", color: "from-pink-500 to-amber-400", tag: "New" },
+  { name: "block-dash-race", title: "Block Sprint Show", text: "Twelve runners, three wild rounds, one winner.", color: "from-pink-500 to-amber-400", tag: "New" },
   { name: "titan-raid", title: "Titan Raid", text: "Team up with three heroes against a giant stone boss.", color: "from-orange-600 to-stone-700", tag: "New" },
   { name: "block-kart-racers", title: "Block Kart Racers", text: "Drift, grab items and race seven karts over three laps.", color: "from-sky-500 to-blue-700", tag: "New" },
   { name: "hide-and-seek-town", title: "Hide and Seek Town", text: "Hide in houses, a hedge maze and a treehouse, or be the seeker.", color: "from-teal-500 to-emerald-700", tag: "New" },
@@ -124,12 +124,12 @@ const FAQ = [
   ["What can the AI help me with?", "Almost anything you'd ask a smart friend: homework explained step by step, practice quizzes, essays, emails and stories, code, questions about a photo you send, and building websites and games. You can type or just talk to it.", ["/guides", "See the guides"]],
   ["Can I use it for school?", "Yes. It's built to help you understand, not just hand you answers: ask it to explain step by step or quiz you. Always follow your teacher's rules about AI.", ["/guides/ai-homework-help", "Using AI for homework the right way"]],
   ["Is Nebulux AI free?", "Yes. The Free plan gives you 100,000 tokens every 5 hours and 1,000,000 a week, shared by every AI, plus 3 websites and unlimited games." + (PLANS_OPEN ? " The paid plans are here too: Pro is $15 a month and Team is $20 a month, or 20% off if you pay yearly." : " Enjoy a free week of Pro membership until we get our plans set up: every new account gets one, with no credit card needed. Payments are turned off for now, so Pro and Team can't be bought yet and nothing can be charged.")],
-  ["Do I need to know how to code?", "No. You describe what you want in your own words. If you do know code, you can edit it by hand, and on every plan, Free included, you can download it as a ZIP or push it to GitHub."],
+  ["Do I need to know how to code?", "No. You describe what you want in your own words. If you do know code, you can download it as a ZIP or push it to GitHub on every plan, Free included, and work on it by hand."],
   ["Does it work on my phone?", "Yes. Everything works on phones, tablets and computers, and you can install it like an app from your profile."],
   ["How do the limits work?", "Every AI shares one limit: 100,000 tokens every 5 hours and 1,000,000 a week. Your messages and the AI's answers count, so bigger jobs use more, and so do the stronger AIs. When it runs out, it fills up again by itself."],
-  ["Is it safe for kids?", "Every site and game is checked before it's published: adult content, scams, fake login forms and harmful code are blocked. Anyone can report a page, and makers' emails are never shown.", ["/safety#parents", "For parents and teachers"]],
+  ["Who is it for, and is it safe?", "Nebulux AI is for people 13 and older. Every site and game is checked for adult content, scams, fake login forms and harmful code before it's published. No check catches everything, so anyone can report a page. Makers' emails are never shown.", ["/safety#parents", "For parents and teachers"]],
   ["Is paying safe?", PLANS_OPEN ? "Yes. You pay on our payment provider's secure checkout page, so we never see or store your card number, and prices are set on our server. See Trust & safety for more." : "Payments are turned off for now, so nothing can be bought and nothing can be charged. When they open, you'll pay on our payment provider's secure checkout page, so we'll never see or store your card number.", ["/safety", "Trust & safety"]],
-  ["Can I take my site down?", "Yes. You can unpublish or delete your websites and games at any time from your profile."],
+  ["Can I take my site down?", "Yes. You can take your websites and games down or delete them at any time in Settings, under Privacy."],
 ];
 
 // "Made with Nebulux AI" badges link here with ?from=site:<name> or game:<name>.
@@ -345,7 +345,7 @@ export default function Landing() {
                 <Icon className="w-5 h-5 text-white" />
               </span>
               <p className="mt-4 text-lg font-semibold text-white">{title}</p>
-              <p className="mt-1 text-slate-400">{title === "Always getting better" ? <>New features almost every week, many from ideas people send us. See <Link to="/whats-new" className="text-indigo-300 underline hover:text-indigo-200">What's new</Link>.</> : text}</p>
+              <p className="mt-1 text-slate-400">{title === "Always getting better" ? <>New features are added often, and you can send us your ideas. See <Link to="/whats-new" className="text-indigo-300 underline hover:text-indigo-200">What's new</Link>.</> : text}</p>
             </div>
           ))}
         </div>
@@ -375,7 +375,7 @@ export default function Landing() {
         <div className="flex items-end justify-between gap-3">
           <div>
             <h2 className="text-3xl sm:text-4xl font-bold text-white">Play one now</h2>
-            <p className="mt-2 text-slate-400">3D games made with Nebulux AI, for phones and computers. No account needed; sign in to get on the leaderboards.</p>
+            <p className="mt-2 text-slate-400">3D games by the Nebulux team, for phones and computers. No account needed; sign in to get on the leaderboards.</p>
           </div>
           <Link to="/arcade" className="tap-area shrink-0 text-sm text-indigo-300 hover:text-indigo-200">All games</Link>
         </div>
@@ -457,13 +457,13 @@ export default function Landing() {
       <section className="mt-28 sm:mt-36">
         <FeatureRow
           eyebrow="Safety"
-          title="Safe for everyone, including kids."
-          text="Nebulux AI is used by young people, so every website and game is checked before it goes live, and anyone can report a page for us to review."
+          title="Safety comes first."
+          text="Nebulux AI is for people 13 and older. Every website and game is checked before it goes live, and anyone can report a page for us to review."
           bullets={[
-            "Adult content, scams and harmful code are blocked",
+            "Pages are checked for adult content, scams and harmful code",
             "Fake login and card forms aren't allowed",
             "Makers' email addresses are never shown",
-            "You pay on a secure checkout page, and we never see your card",
+            PLANS_OPEN ? "You pay on a secure checkout page, and we never see your card" : "Payments are turned off for now, so nothing can be charged",
           ]}
           cta={{ to: "/safety", label: "How we keep you safe" }}
           Picture={SafetyShot}

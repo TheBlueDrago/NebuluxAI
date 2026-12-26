@@ -1,20 +1,23 @@
-// The examples gallery (pages/Showcase.jsx): the best games, and what people use Nebulux Orbit for.
+// The examples gallery (pages/Showcase.jsx): games to try, and things to do with Nebulux Orbit.
 // Websites in the gallery come from people who opted in (the "showcase" function).
 export const ORBIT_URL = "https://nebuluxorbit.thebluedragonstriker.workers.dev/";
 export const SITES_URL = "https://nebuluxsites.thebluedragonstriker.workers.dev/";
 
+// ifLive: not in the Arcade yet (the owner publishes it), so the gallery shows it only once it's really there.
 export const BEST_GAMES = [
-  { name: "block-dash-race", title: "Block Sprint Show", text: "Twelve runners, one wild obstacle course." },
+  { name: "block-dash-race", title: "Block Sprint Show", text: "Twelve runners, three wild rounds, one winner." },
   { name: "titan-raid", title: "Titan Raid", text: "Team up with three heroes against a giant stone boss." },
   { name: "block-kart-racers", title: "Block Kart Racers", text: "Drift, grab items and race seven karts over three laps." },
-  { name: "nebula-royale", title: "Nebula Royale", text: "Drop in with 100 players, build forts, ride Tuskers and take the crown." },
-  { name: "nebula-brawl", title: "Nebula Brawl", text: "Fast 3v3 fights in eight modes, with 110 fighters to unlock." },
+  { name: "nebula-royale", title: "Nebula Royale", text: "Drop in with 99 others, people and bots, build forts, ride Tuskers and take the crown.", ifLive: true },
+  { name: "nebula-brawl", title: "Nebula Brawl", text: "Fast 3v3 fights in eight modes, with 110 fighters to unlock.", ifLive: true },
   { name: "fruit-seas", title: "Fruit Seas", text: "Sail between islands, eat fruits with powers and beat the bosses." },
   { name: "sky-obby", title: "Sky Obby", text: "50 hard stages in the sky and a glass bridge at the end." },
   { name: "storm-royale", title: "Storm Royale", text: "Drop in, loot, and be the last one standing." },
 ];
 
 // Each opens Orbit with the words already typed, so the visitor only has to press Send.
+export const galleryGames = (inArcade) => BEST_GAMES.filter((g) => (inArcade && inArcade.size ? inArcade.has(g.name) : !g.ifLive));
+
 export const ORBIT_USES = [
   { title: "Plan my week", text: "Turn a messy list into a day-by-day plan.", ask: "Plan my week: I have school, soccer on Tuesday and Thursday, and a science project due Friday." },
   { title: "Reach a goal", text: "Type a goal and get the steps, as tasks you can tick off.", ask: "Help me reach this goal: run 5 km without stopping in 8 weeks." },

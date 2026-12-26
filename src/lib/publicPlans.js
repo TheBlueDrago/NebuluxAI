@@ -4,13 +4,16 @@
 // $30 a seat a month ($25 from 10 seats, $20 from 25) (cloudflare-lib/enterprise.js), quoted after an application.
 // Yearly billing: a small discount on paying for 12 months at once (2026-10-17).
 // Free's limits (owner, 2026-11-03). The paid plans' limits are for the owner to set; until then their
-// cards just say they're higher.
+// cards say they'll be higher once plans open, because right now every plan has Free's, the free week of Pro
+// included (the Terms say so too).
 export const FREE_USAGE = "100,000 tokens every 5 hours and 1,000,000 a week";
 // On Free only Nebulux AI can be used; Galaxy, Space and Nebula are Pro and up (cloudflare-lib/planTotals.js mayUseTier).
 import { MONTHLY, YEARLY_OFF, yearlyTotal, yearlyPerMonth } from "../../cloudflare-lib/planPrices.js";
-import { ENTERPRISE_ON } from "../../cloudflare-lib/payments.js";
+import { ENTERPRISE_ON, PAYMENTS_ON } from "../../cloudflare-lib/payments.js";
 export { YEARLY_OFF };
 const yearly = (monthly) => ({ price: "$" + yearlyTotal(monthly), period: "/year", perMonth: "$" + yearlyPerMonth(monthly) });
+
+export const higherLimits = (than) => `Higher usage limits than ${than}${PAYMENTS_ON ? "" : " once plans open"}, shared by every AI`;
 
 export const PUBLIC_PLANS = [
   {
@@ -27,10 +30,10 @@ export const PUBLIC_PLANS = [
     price: "$" + MONTHLY.pro,
     period: "/month",
     yearly: yearly(MONTHLY.pro),
-    blurb: "Higher usage limits, all 4 AI models and your code to keep.",
+    blurb: "All 4 AI models, Nebulux Code and your code to keep.",
     features: [
       "All 4 AIs: Nebulux AI, Galaxy, Space and Nebula",
-      "Higher usage limits than Free, shared by every AI",
+      higherLimits("Free"),
       "10 published websites",
       "Unlimited games",
       "Nebulux Code, where the AI can use your browser for you (Nebulux in Chrome)",
@@ -48,7 +51,7 @@ export const PUBLIC_PLANS = [
     features: [
       "Up to 3 people",
       "All 4 AIs for everyone",
-      "Higher usage limits than Pro, shared by every AI",
+      higherLimits("Pro"),
       "Nebulux Code and Nebulux in Chrome for everyone",
       "10 published websites, unlimited games",
       "Download a ZIP, two-way GitHub sync allowed",

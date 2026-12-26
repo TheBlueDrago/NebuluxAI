@@ -142,7 +142,6 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
   const [effort, setEffort] = useEffort();
   const [live, setLive] = useState("");
   const fileInputRef = useRef(null);
-  const cameraRef = useRef(null);
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
   const reqIdRef = useRef(0);
@@ -549,7 +548,7 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
           className={
             claude
               ? empty
-                ? "flex-none mt-auto px-4 pt-14 md:pt-4 pb-6"
+                ? "flex-none mt-auto px-4 pt-14 md:pt-4 pb-6 [@media(max-height:400px)_and_(min-width:560px)]:pt-3 [@media(max-height:400px)_and_(min-width:560px)]:pb-3"
                 : "flex-1 min-h-0 overflow-y-auto overscroll-y-auto pt-14 pb-6 space-y-6 px-[max(1rem,calc((100%_-_48rem)/2))]"
               : "h-[55vh] sm:h-96 overflow-y-auto overscroll-y-auto p-4 sm:p-6 space-y-4"
           }
@@ -786,20 +785,6 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
             {selectedAi === "ai" && <StudyModeButton />}
           </div>
           </div>
-          <input
-            ref={cameraRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            onChange={(e) => {
-              if (attach(e.target.files)) {
-                setInput((cur) => cur.trim() || "Help me with this question. Explain it step by step so I understand it.");
-                inputRef.current?.focus();
-              }
-              e.target.value = "";
-            }}
-          />
           <input
             ref={fileInputRef}
             type="file"

@@ -1,11 +1,14 @@
 // Is this account banned or blocked? Admins ban or block people with admin-grant, which writes
-// the KV "grant:<user id>" record (only admins can). A user's own User row can also carry
-// banned/blockedUntil, which only ever adds a block: people can edit their own row, so it
-// can't lift one. No imports, so any function can use it without an import cycle.
+// the KV "grant:<user id>" record (only admins can), and the server copies it onto the account's User
+// row (db.js mirrorGrant). The row only ever adds a block here, so one can't be lifted by a row alone,
+// and the block still holds if KV can't be read. No imports, so any function can use it without an
+// import cycle.
 export function blockedBy(user, grant, now = new Date()) {
   const until = (v) => !!(v && new Date(v) > now);
   return (
     user.banned === true ||
+    user.removed === true ||
+    user.networkLimit === true ||
     until(user.blockedUntil) ||
     !!(grant && (grant.banned === true || grant.removed === true || grant.networkLimit === true || until(grant.blockedUntil)))
   );

@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useState } from "react";
 import PaymentsNotice from "@/components/PaymentsNotice";
 import { SALES_OPEN, PLANS_OPEN, COMING_SOON, ENTERPRISE_ON } from "@/lib/salesOpen";
+import { higherLimits } from "@/lib/publicPlans";
 import { YEARLY_OFF, yearlyTotal, yearlyPerMonth } from "../../cloudflare-lib/planPrices.js";
 import { startCheckout } from "@/lib/startCheckout";
 import { paymentError } from "@/lib/paymentError";
@@ -72,7 +73,7 @@ const Sub = ({ amount, yearly, pct }) => <p className="mt-1 text-right text-xs t
 const Go = ({ busy }) => (busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Continue <ArrowRight className="w-4 h-4" /></>);
 
 function Plan2Card({ onPro, yearly, busy, pct }) {
-  const features = ["All 4 AIs: Nebulux AI, Galaxy, Space and Nebula", "Higher usage limits than Free, shared by every AI", "Two-way GitHub sync allowed", "Download a ZIP of your website or game in the designers"];
+  const features = ["All 4 AIs: Nebulux AI, Galaxy, Space and Nebula", higherLimits("Free"), "Two-way GitHub sync allowed", "Download a ZIP of your website or game in the designers"];
   return (
     <div className="bg-slate-900/80 backdrop-blur-xl border-2 border-emerald-500/60 rounded-3xl p-6 shadow-2xl shadow-emerald-500/10 flex flex-col">
       <div className="flex items-center justify-between">
@@ -110,7 +111,7 @@ function Plan2Card({ onPro, yearly, busy, pct }) {
 function TeamCard({ onTeam, yearly, busy, pct }) {
   const features = [
     "All 4 AIs: Nebulux AI, Galaxy, Space and Nebula",
-    "Higher usage limits than Pro, shared by every AI",
+    higherLimits("Pro"),
     "Add up to 2 people (3 with you)",
     "Two-way GitHub sync allowed",
     "Download a ZIP of your website or game in the designers",
@@ -135,7 +136,7 @@ function TeamCard({ onTeam, yearly, busy, pct }) {
       </ul>
       <div className="mt-4 pt-4 border-t border-slate-700/40">
         <p className="text-xs text-slate-400 leading-relaxed">
-          Everyone on the team shares its usage limits, so what one person uses counts for all of you.
+          Everyone on the team gets their own usage limits, and there's one bill for all of you.
         </p>
       </div>
       <button
@@ -267,7 +268,7 @@ export default function Subscriptions({ onFree, offer, plan }) {
       </p>
 
       <div className="mt-10">
-        <SectionTitle title="Plans" sub="Higher usage limits for every AI, plus more features" />
+        <SectionTitle title="Plans" sub="All 4 AIs, plus more features" />
       </div>
       {PLANS_OPEN && (
         <div className="mt-5 inline-flex rounded-full bg-slate-900/70 border border-slate-700/60 p-1" role="group" aria-label="Billing">

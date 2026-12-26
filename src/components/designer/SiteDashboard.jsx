@@ -167,11 +167,11 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
               <div key={m} className="flex items-center gap-3 py-2.5">
                 <span className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-200">{m[0].toUpperCase()}</span>
                 <span className="flex-1 text-[14px] text-slate-200">{m}</span>
-                <span className="text-[12px] text-slate-400">Editor</span>
+                <span className="text-[12px] text-slate-400">Added</span>
               </div>
             ))}
           </div>
-          <div className="mt-3">{canAdd ? <Btn onClick={onInvite}><Plus className="w-4 h-4" /> Invite someone</Btn> : <p className="text-[12.5px] text-slate-400">Your plan's limit is reached. <button onClick={onUpgrade} className="underline text-slate-200">Upgrade</button> for more people.</p>}</div>
+          <div className="mt-3">{canAdd ? <Btn onClick={onInvite}><Plus className="w-4 h-4" /> Add someone</Btn> : <p className="text-[12.5px] text-slate-400">Your plan's limit is reached. <button onClick={onUpgrade} className="underline text-slate-200">Upgrade</button> for more people.</p>}</div>
         </Card>
       </>
     ),
@@ -232,7 +232,7 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
     ),
     versions: (
       <>
-        <H sub="Every version of this website. Restoring one adds it as the newest version.">Versions</H>
+        <H sub="The newest versions of this website (up to 20), kept on this device. Restoring one adds it as the newest version.">Versions</H>
         <div className="space-y-2">
           {builds.length === 0 && <p className="text-[13px] text-slate-400">No versions yet.</p>}
           {[...builds].reverse().map((b, i) => (

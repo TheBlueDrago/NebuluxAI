@@ -13,6 +13,8 @@
 //   { action: "disconnect", app }            -> { ok }
 // Signed in with Nebulux AI ("Authorization: Bearer ...") or Orbit ("Authorization: Orbit <token>").
 import { currentUser } from "../../../cloudflare-lib/credits.js";
+import { accountBlocked, BLOCKED_MESSAGE } from "../../../cloudflare-lib/bans.js";
+import { getRow } from "../../../cloudflare-lib/db.js";
 import { allow } from "../../../cloudflare-lib/ratelimit.js";
 import { APPS, LINK_APPS, GOOGLE_APPS, GITHUB_APP, isReady, startUrl, readApp, writeApp, writesOf, readText, GOOGLE_READ, nameOf } from "../../../cloudflare-lib/apps.js";
 import { waReady, waEnsure, newCode, waNumber, chatLink, sendToOwn, unlink } from "../../../cloudflare-lib/whatsapp.js";
@@ -76,6 +78,11 @@ export async function onRequestPost({ request, env }) {
     return out(request, { apps });
   }
   if (!ALL[k]) return out(request, { error: "Unknown app." }, 400);
+  // A suspended or banned account can still see its connected apps and disconnect them, and nothing else.
+  if (action !== "disconnect") {
+    const account = await getRow(db, "User", uid).catch(() => null);
+    if (account && (await accountBlocked(env.PUBLISHED_HTML, account))) return out(request, { error: BLOCKED_MESSAGE, blocked: true }, 403);
+  }
 
   if (action === "start") {
     if (!(await allow(`conn-start:${uid}`, 12, 600))) return out(request, { error: "Slow down a little." }, 429);

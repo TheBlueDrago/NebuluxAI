@@ -2,7 +2,7 @@
 // (src/pages/Guide.jsx) and the Cloudflare function that serves each guide with its text
 // already in the page for search engines (functions/guides/[slug].js) use the same words.
 // Keep every claim true to the product: limits and prices here must match the app.
-export const GUIDES_UPDATED = "2026-10-15";
+export const GUIDES_UPDATED = "2026-12-25";
 
 export const GUIDES = [
   {
@@ -125,7 +125,7 @@ export const GUIDES = [
       "Learn programming with an AI tutor: get code explained line by line, fix errors, and build small projects that actually run, for free.",
     minutes: 4,
     intro:
-      "Learning to code is easier with a tutor who never gets tired of questions. Nebulux Code explains code, finds bugs and helps you build real projects, one small step at a time.",
+      "Learning to code is easier with a tutor who never gets tired of questions. Nebulux AI explains code, helps you find mistakes and helps you build real projects, one small step at a time.",
     sections: [
       {
         heading: "Pick a small first project",
@@ -142,14 +142,18 @@ export const GUIDES = [
       },
       {
         heading: "See it running right away",
-        paragraphs: ["Want to see your code on screen? The Website Designer and Games Designer turn your ideas into pages and games you can open, and the Edit code tab lets you read and change the code by hand."],
+        paragraphs: ["Want to see your code on screen? The Website Designer and Games Designer turn your ideas into pages and games you can open, and the ZIP button gives you their code to read and change by hand."],
+      },
+      {
+        heading: "When you want more",
+        paragraphs: ["Nebulux Code is our page just for programming, with Galaxy, our AI for code. It comes with Pro and above, and with the free week of Pro. On the Free plan, ask Nebulux AI your coding questions in the normal chat."],
       },
       {
         heading: "Stay safe",
         list: ["Never paste real passwords, API keys or tokens into any AI chat. Nebulux AI warns you if you try.", "Keep practising without AI too, so you can code on your own."],
       },
     ],
-    cta: { label: "Try Nebulux Code free", to: "/register?returnTo=%2Fchat%2Fcode" },
+    cta: { label: "Start learning free", to: "/register?returnTo=%2Fchat" },
     more: { label: "Make a game", to: "/guides/make-a-game-without-coding" },
     related: ["make-a-game-without-coding", "ai-homework-help"],
   },
@@ -203,11 +207,11 @@ export const GUIDES = [
       },
       {
         heading: "Works with photos and voice",
-        paragraphs: ["Tap Snap a question to take a photo of a worksheet, or tap the microphone and say your question. With the microphone, the AI reads its answer out loud too."],
+        paragraphs: ["Tap the + button to take or add a photo of a worksheet, or tap the microphone and say your question. With the microphone, the AI reads its answer out loud too."],
       },
       {
         heading: "For parents and teachers",
-        paragraphs: ["Study mode is built for learning: it encourages students to think through the work instead of copying it. Everything published on Nebulux AI is safety-checked, and every page has a Report button."],
+        paragraphs: ["Study mode is built for learning: it encourages students to think through the work instead of copying it. Nebulux AI is for people 13 and older. Websites and games are checked before they go live, and anyone can report one."],
       },
     ],
     cta: { label: "Try Study mode free", to: "/register?returnTo=%2Fchat" },
@@ -287,14 +291,14 @@ export const GUIDES = [
       {
         heading: "Step 3: Change anything by chatting",
         paragraphs: [
-          "Tell the AI what to change, the same way you'd tell a person. You can ask for one change at a time or several at once, and every version is kept, so you can go back to an earlier one. If you know some HTML, the Edit code tab lets you change the page by hand too.",
+          "Tell the AI what to change, the same way you'd tell a person. You can ask for one change at a time or several at once, and the newest versions of the site you're working on are kept on your device, so you can go back to an earlier one. With Pro, the Edit tab lets you change words, colors and pictures yourself too.",
         ],
         list: ["\"Make the header dark blue and the buttons orange.\"", "\"Add a section with three customer reviews.\"", "\"Make it look great on phones.\""],
       },
       {
         heading: "Step 4: Publish and share",
         paragraphs: [
-          "Press Publish and choose a name. Your site goes live at yourname.nebuluxai.com, a link you can text, post or print on a flyer. Every page is checked for scams and harmful content before it goes live, so visitors can trust it.",
+          "Press Publish and choose a name. Your site goes live at yourname.nebuluxai.com, a link you can text, post or print on a flyer. Every page is checked for scams and harmful content before it goes live.",
           "The Free plan keeps up to three websites online, and you can download your site's code as a ZIP or push it to GitHub on every plan, Free included.",
         ],
       },
@@ -356,12 +360,12 @@ export const GUIDES = [
       {
         heading: "Go 3D",
         paragraphs: [
-          "Games don't have to be flat. Ask for a 3D game and say where the camera goes, for example: \"A 3D obby seen from behind the player, with jumping platforms, checkpoints and a finish at the top.\" Then play Sky Obby, Fruit Seas or Bed Brawl in the Arcade to see what 3D games made with Nebulux AI can look like.",
+          "Games don't have to be flat. Ask for a 3D game and say where the camera goes, for example: \"A 3D obby seen from behind the player, with jumping platforms, checkpoints and a finish at the top.\" Or play Sky Obby, Fruit Seas or Bed Brawl in the Arcade and press Remix to start from a 3D game that already works.",
         ],
       },
       {
         heading: "Get inspired",
-        paragraphs: ["Play the games in the Arcade to see what's possible. Every one of them was made by describing it to Nebulux AI."],
+        paragraphs: ["Play the games in the Arcade for ideas. If you like one, press Remix to copy it into the Games Designer, then change it by chatting."],
       },
     ],
     cta: { label: "Make a game free", to: "/register?returnTo=%2Fchat%2Fgame-designer" },
@@ -378,13 +382,13 @@ export const GUIDES = [
       {
         "heading": "Pick a game to remix",
         "paragraphs": [
-          "Open the Arcade and play a few games. The ones you can remix have a Remix button at the top of their page when you're signed in: the built-in games and the 3D games Fruit Seas, Sky Obby, Bed Brawl, Brawl Blitz and Storm Royale."
+          "Open the Arcade and play a few games. Every game has a Remix button at the top of its page (on a phone it's the magic wand). You need a free account to use it."
         ]
       },
       {
         "heading": "Press Remix",
         "paragraphs": [
-          "The game opens in the Games Designer as a new project with its own name. The original isn't changed, and nobody else sees your copy until you publish it."
+          "The game opens in the Games Designer as a new project with its own name. The original isn't changed, and nobody else sees your copy until you publish it. Games you publish yourself can be remixed by other people the same way."
         ]
       },
       {
@@ -470,7 +474,7 @@ export const GUIDES = [
       {
         heading: "When you grow",
         paragraphs: [
-          "The Team plan, $20 a month, lets up to three people work on your sites and share one pool of AI credits. On every plan, Free included, you can also download your site's code or push it to GitHub, so it's always yours.",
+          "On every plan, Free included, you can download your site's code or push it to GitHub, so you can take it with you or hand it to a developer. The Team plan puts up to three people on one bill, each with their own account and usage limits: the pricing page says when it opens.",
         ],
       },
     ],
@@ -562,7 +566,7 @@ export const GUIDES = [
         list: [
           "Ask for \"big buttons and text that's easy to read on phones\"; your visitors are on phones too.",
           "Start from a template to save typing.",
-          "Your work saves on your phone as you go, and once a site is published you can open it again from any device you sign in on.",
+          "Your work saves as you go, on your phone and with your account, so you can carry on from another device you sign in on.",
         ],
       },
     ],
@@ -722,7 +726,7 @@ export const GUIDES = [
       {
         heading: "Step 2: Fill in your event",
         paragraphs: [
-          "Tell the AI the basics in one message: \"It's Maya's 12th birthday, Saturday 14 March at 2pm, at Riverside Park. Bring a swimsuit. Make it bright and fun with balloons.\" It updates the text and the countdown for you.",
+          "Tell the AI the basics in one message: \"It's Maya's 16th birthday, Saturday 14 March at 2pm, at Riverside Park. Bring a swimsuit. Make it bright and fun with balloons.\" It updates the text and the countdown for you.",
         ],
       },
       {

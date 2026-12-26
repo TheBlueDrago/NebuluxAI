@@ -174,7 +174,7 @@ export default function TeamMembership({ onBack }) {
         <div className="flex flex-col items-center text-center py-10">
           <Users className="w-10 h-10 text-slate-600 mb-3" />
           <p className="text-slate-300 font-medium">No Team membership</p>
-          <p className="text-slate-500 text-sm mt-1">The Team plan lets you invite up to 2 people and share its usage limits.{PLANS_OPEN ? "" : " It's coming soon and can't be bought yet."}</p>
+          <p className="text-slate-500 text-sm mt-1">The Team plan lets you add up to 2 people. Everyone gets their own usage limits, and there's one bill.{PLANS_OPEN ? "" : " It's coming soon and can't be bought yet."}</p>
         </div>
       </div>
     );
@@ -340,7 +340,7 @@ export default function TeamMembership({ onBack }) {
         ) : (
           <div className="flex justify-between">
             <span className="text-slate-400">Usage limits</span>
-            <span className="text-slate-200">Shared by everyone on it</span>
+            <span className="text-slate-200">Everyone has their own</span>
           </div>
         )}
         {team.isPromo && team.ownerPlanExpiresAt && (

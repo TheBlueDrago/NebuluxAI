@@ -60,7 +60,7 @@ export const servePage = (meta) =>
   };
 
 export const PAGES = {
-  arcade: { title: "Free games made with AI", description: "Play free games in your browser on any phone or computer. No download, no account. Every one was made by describing it to Nebulux AI.", path: "/arcade" },
+  arcade: { title: "Free games made with AI", description: "Play free games in your browser on any phone or computer. No download, no account. Remix one you like, or make your own by describing it.", path: "/arcade" },
   templates: { title: "Free website templates", description: "Pick a free template and change anything by telling the AI what you want. Publish it free at yourname.nebuluxai.com.", path: "/templates" },
   // Search results say what the page says: while plans can't be bought, they're coming soon.
   pricing: { title: "Pricing", description: PLANS_OPEN ? "Free to start. Pro is $15 a month, Team is $20 a month for up to 3 people, and Enterprise is priced per seat." : "Free to start: 100,000 tokens every 5 hours and 1,000,000 a week, shared by every AI. Paid plans are coming soon: Pro at $15 a month and Team at $20 a month.", path: "/pricing" },
@@ -75,5 +75,5 @@ export const PAGES = {
   terms: { title: "Terms of Service", description: "The rules for using Nebulux AI: accounts, what you can make and publish, plans and payments, and safety.", path: "/terms" },
   privacy: { title: "Privacy Policy", description: "What Nebulux AI collects, why, who helps us run it, and how to download or delete your data.", path: "/privacy" },
   report: { title: "Report a page", description: "Tell us about a website or game made with Nebulux AI that looks unsafe, a scam, or breaks the rules. We review every report.", path: "/report" },
-  showcase: { title: "Gallery", description: "Real websites people made with Nebulux AI by describing them in a sentence.", path: "/showcase" },
+  showcase: { title: "Gallery", description: "Games to play, websites made with Nebulux AI and things to do with Orbit, all in one place.", path: "/showcase" },
 };
