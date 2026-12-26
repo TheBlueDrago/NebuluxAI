@@ -127,7 +127,7 @@ function SiteCard({ site, onEdit, onToggleHidden, onDelete, inGallery, onToggleG
             </span>
           ) : site.hidden ? (
             <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/60 backdrop-blur text-xs font-medium text-slate-300 border border-white/10">
-              Hidden
+              Unpublished
             </span>
           ) : (
             <span className="absolute top-2 right-2 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/60 backdrop-blur text-xs font-medium text-emerald-300 border border-white/10">

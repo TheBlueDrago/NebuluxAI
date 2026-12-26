@@ -19,7 +19,6 @@ export default function BadgeToggle({ siteName, userId }) {
     };
   }, [siteName, userId]);
 
-  if (rec === null) return null;
   const on = rec && rec.showBadge === true;
 
   const flip = async () => {
@@ -37,9 +36,11 @@ export default function BadgeToggle({ siteName, userId }) {
   };
 
   return (
-    <div className="mt-6">
+    <div>
       <p className="text-slate-300 text-sm font-medium mb-2">"Made with Nebulux AI" badge</p>
-      {rec ? (
+      {rec === null ? (
+        <p className="text-slate-500 text-xs" role="status">Checking…</p>
+      ) : rec ? (
         <label className="flex items-center gap-3 cursor-pointer select-none">
           <button
             type="button"

@@ -110,7 +110,7 @@ export default function PublishedGames({ user, onBack }) {
           {games.map((g) => (
             <div key={g.id} className="rounded-xl bg-slate-800 border border-slate-700/50 p-3">
               <p className="text-sm font-medium text-slate-100 truncate">{g.title || g.name}</p>
-              <p className="text-[11px] text-slate-500 truncate">{g.name} · {g.plays || 0} play{g.plays === 1 ? "" : "s"}{g.hidden ? " · hidden" : ""}{g.featured ? " · featured" : ""}</p>
+              <p className="text-[11px] text-slate-500 truncate">{g.name} · {g.plays || 0} play{g.plays === 1 ? "" : "s"}{g.hidden ? " · unpublished" : ""}{g.featured ? " · featured" : ""}</p>
               {takenDown.has(g.name) && <p className="text-[11px] text-red-400">Taken down for breaking the rules: players see a "removed" message.</p>}
               <div className="flex items-center gap-1.5 mt-2">
                 <button onClick={() => edit(g)} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-slate-700 text-slate-200 text-xs hover:bg-slate-600 transition-colors">

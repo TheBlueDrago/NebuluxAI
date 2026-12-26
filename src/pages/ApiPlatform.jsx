@@ -443,7 +443,7 @@ export default function ApiPlatform() {
     ),
     billing: (
       <>
-        <H sub="Prepaid: add money, and every API request, Playground message and website AI answer takes its cost from it.">Billing</H>
+        <H sub="Prepaid: add money, and every API request, Playground message and Nebulux AI answer on your websites takes its cost from it.">Billing</H>
         {err && <p className="mb-3 text-[13px] text-amber-300">{err}</p>}
         <p className="text-[13px] text-[var(--cl-muted)] mb-2">Each AI has its own balance: money added to one AI only pays for that AI. {bill?.useApi ? "API key credits are on." : "API key credits are off: turn them on in Nebulux AI → Settings → Usage."}</p>
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
@@ -473,7 +473,7 @@ export default function ApiPlatform() {
         <div className="rounded-xl border border-[var(--cl-border)] bg-[var(--cl-card)] p-5 mb-4">
           <p className="text-[15px] font-semibold">API billing agreement</p>
           <ul className="mt-2 text-[13.5px] text-[var(--cl-muted)] space-y-1.5 list-disc pl-5">
-            <li><b className="text-[var(--cl-text)]">You are charged every time</b> an API request is made with one of your keys, <b className="text-[var(--cl-text)]">including every message you send in the Playground</b>, and every answer the AI gives on your websites if you turned on AI for visitors.</li>
+            <li><b className="text-[var(--cl-text)]">You are charged every time</b> an API request is made with one of your keys, <b className="text-[var(--cl-text)]">including every message you send in the Playground</b>, and every answer Nebulux AI gives on your websites if you turned on AI for visitors (answers from your own AI keys aren't paid from here).</li>
             <li>The price depends on the AI (Nebulux AI $0.10 per request plus $0.10 per credit of reply; Galaxy 2x, Space 3x, Nebula 5x) and is taken right away from <b className="text-[var(--cl-text)]">that AI's own prepaid balance</b>. Each AI's balance only pays for that AI.</li>
             <li>{BALANCE_RULE}</li>
             <li>You are responsible for everything done with your keys: keep them secret. If one leaks, delete it; requests already made stay charged.</li>
@@ -536,7 +536,7 @@ export default function ApiPlatform() {
           </div>
           <p className="text-[14px] text-[var(--cl-muted)]">Before you can use the Nebulux API, please read and agree to how it's billed.</p>
           <ul className="mt-3 text-[13.5px] text-[var(--cl-muted)] space-y-1.5 list-disc pl-5">
-            <li><b className="text-[var(--cl-text)]">You are charged every time</b> an API request is made with one of your keys, <b className="text-[var(--cl-text)]">including every message you send in the Playground</b>, and every answer the AI gives on your websites if you turned on AI for visitors.</li>
+            <li><b className="text-[var(--cl-text)]">You are charged every time</b> an API request is made with one of your keys, <b className="text-[var(--cl-text)]">including every message you send in the Playground</b>, and every answer Nebulux AI gives on your websites if you turned on AI for visitors (answers from your own AI keys aren't paid from here).</li>
             <li>The price depends on the AI (Nebulux AI $0.10 per request plus $0.10 per credit of reply; Galaxy 2x, Space 3x, Nebula 5x) and is taken right away from <b className="text-[var(--cl-text)]">that AI's own prepaid balance</b>. Each AI's balance only pays for that AI.</li>
             <li>{BALANCE_RULE}</li>
             <li>You are responsible for everything done with your keys: keep them secret. If one leaks, delete it; requests already made stay charged.</li>

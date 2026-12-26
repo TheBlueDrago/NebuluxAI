@@ -131,5 +131,12 @@ set("g1", { name: "jumper", title: "jumper", hidden: false });
 assert(real(await direct("site", "bakery"), "bakery") && real((await post(gameHtml, null, { name: "jumper" })).html, "jumper") && (await gallery()) === "bakery,open", "published again, it's all back");
 assert(!isUnpublished(null, null) && !isUnpublished({ created_by_id: "u" }, null) && isUnpublished({ hidden: true, created_by_id: "u" }, { id: "v", role: "user" }) && isUnpublished({ hidden: true }, {}), "the rule itself");
 
+// The word means the same on every screen: offline, with nothing deleted. Deleting has a button of its own.
+const src = (f) => readFileSync(new URL("../src/" + f, import.meta.url), "utf8");
+const dash = src("components/designer/SiteDashboard.jsx");
+assert(/const offlineBtn = site \? <Btn onClick=\{toggleHidden\}>[^\n]*Republish[^\n]*Unpublish/.test(dash) && (dash.match(/ Unpublish</g) || []).length === 1 && !/unpublish\}/.test(dash), "in the designer's dashboard, Unpublish only takes the website offline");
+assert(/<Btn danger onClick=\{remove\}><Trash2 [^>]*\/> Delete<\/Btn>/.test(dash) && /Delete the published \$\{siteName\}\?[^`]*can't be undone[^`]*use Unpublish instead/.test(dash), "and Delete says what's lost before it deletes");
+assert(["components/designer/SiteDashboard.jsx", "components/profile/PublishedSites.jsx", "components/profile/PublishedGames.jsx", "pages/chat/DesignerDashboard.jsx"].every((f) => !/· hidden|>\s*Hidden\s*<|\/> (?:Hide|Show) it<|"Hidden:/.test(src(f))), "no screen calls it something else");
+
 console.log(failed ? `\n${failed} FAILED` : "\nall passed");
 process.exit(failed ? 1 : 0);

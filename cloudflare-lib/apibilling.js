@@ -95,6 +95,6 @@ export async function lowBalanceEmail(env, userId, model, before, after) {
   const email = row && JSON.parse(row.data || "{}").email;
   if (!email) return false;
   const name = NAMES[model] || model;
-  const text = `Your ${name} API balance is down to ${dollars(Math.max(0, after))}.\n\nWhen it runs out, your API keys and website AI that use ${name} stop working. Add funds on the Nebulux Platform: https://nebuluxai.com/api (Billing).`;
+  const text = `Your ${name} API balance is down to ${dollars(Math.max(0, after))}.\n\nWhen it runs out, your API keys that use ${name} stop working, and so does ${name} on your websites. Add funds on the Nebulux Platform: https://nebuluxai.com/api (Billing).`;
   return (await sendEmail(env, { to: email, subject: `Your ${name} API balance is low`, text, kind: "notice" })).ok;
 }

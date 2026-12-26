@@ -238,7 +238,7 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
               ))}
             </div>
             <button onClick={() => window.open("/api", "_blank", "noopener")} className="mt-3 rounded-lg bg-[var(--cl-text)] text-[var(--cl-bg)] px-4 py-2 text-[13.5px] font-medium">Add funds <ArrowUpRight className="inline w-4 h-4" /></button>
-            <Row title="Use API key credits" sub={api.useApi ? "On: your API keys and website AI work, and every request is charged to your API balance." : "Off: your API keys and website AI don't work until you turn this on."}>
+            <Row title="Use API key credits" sub={api.useApi ? "On: your API keys work, Nebulux AI can answer on your websites, and every request is charged to your API balance." : "Off: your API keys don't work, and Nebulux AI doesn't answer on your websites, until you turn this on. Your own AI keys on a website don't need it."}>
               <Toggle on={!!api.useApi} onChange={setUseApi} label="Use API key credits" />
             </Row>
             {!api.agreed && <p className="mt-2 text-[13px] text-amber-400">Agree to API billing on the Nebulux Platform first, then turn this on.</p>}

@@ -39,7 +39,7 @@ const SECTIONS = [
 const Card = ({ title, sub, children, right }) => (
   <div className="rounded-xl border border-slate-700/60 bg-slate-900/70 p-4">
     {(title || right) && (
-      <div className="flex items-start justify-between gap-3 mb-3">
+      <div className={`flex items-start justify-between gap-3 ${children ? "mb-3" : ""}`}>
         <div>
           {title && <p className="text-[14px] font-semibold text-white">{title}</p>}
           {sub && <p className="text-[12.5px] text-slate-400 mt-0.5">{sub}</p>}
@@ -137,13 +137,15 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
     try { await base44.entities.PublishedSite.update(site.id, { hidden: !site.hidden }); setSite({ ...site, hidden: !site.hidden }); }
     catch { showNotice("Couldn't change that. Please try again."); }
   };
-  const unpublish = async () => {
-    if (!site || !(await askConfirm(`Take ${siteName} offline and delete the published copy? Its form messages, list of who signed in, variables, AI keys, connected domain and comments are deleted too. Your project here stays, so you can publish again. To take a break and keep everything, hide it instead.`))) return;
-    try { await base44.entities.PublishedSite.delete(site.id); setSite(null); showNotice("Your site is offline now."); }
-    catch { showNotice("Couldn't take it offline. Please try again."); }
+  const remove = async () => {
+    if (!site || !(await askConfirm(`Delete the published ${siteName}? Its form messages, list of who signed in, variables, AI keys, connected domain and comments are deleted too. This can't be undone. Your project here stays, so you can publish it again. To take a break and keep everything, use Unpublish instead.`, { confirmLabel: "Delete", danger: true }))) return;
+    try { await base44.entities.PublishedSite.delete(site.id); setSite(null); showNotice("The published website is deleted. Your project is still here."); }
+    catch { showNotice("Couldn't delete it. Please try again."); }
   };
+  // Offline for everyone but its owner, with nothing deleted. The same everywhere it says Unpublish.
+  const offlineBtn = site ? <Btn onClick={toggleHidden}>{site.hidden ? <><Eye className="w-4 h-4" /> Republish</> : <><EyeOff className="w-4 h-4" /> Unpublish</>}</Btn> : null;
 
-  const status = failed && !found ? "Couldn't check" : site === undefined ? "Checking…" : !site ? "Draft (not published)" : site.hidden ? "Published, hidden" : "Live";
+  const status = failed && !found ? "Couldn't check" : site === undefined ? "Checking…" : !site ? "Draft (not published)" : site.hidden ? "Offline (unpublished)" : "Live";
   const publish = <Btn primary onClick={onPublish} disabled={!html}><Rocket className="w-4 h-4" /> Publish</Btn>;
   const rename = <Btn onClick={() => setTab("settings")}>Change the name</Btn>;
   // Sign in, AI and Variables belong to the published website. Until it's there (or when another account has its
@@ -171,11 +173,11 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
           <Card><p className="text-[12px] text-slate-400">Form messages</p><p className="text-[16px] font-semibold mt-1 text-slate-100">{inbox ?? "—"}</p></Card>
           <Card><p className="text-[12px] text-slate-400">Page size</p><p className="text-[16px] font-semibold mt-1 text-slate-100">{html ? size : "—"}</p></Card>
         </div>
-        <Card title="Your address" sub={url ? "Anyone with the link can visit." : taken ? "Another account already has this address. Give your website a different name." : site ? "Hidden: visitors can't open it." : "Publish to put it online."} right={url ? <div className="flex gap-1"><ShareLink url={url} title={siteName} className="bg-slate-800 hover:bg-slate-700 text-slate-200" /><QrButton onClick={() => setQrUrl(url)} className="bg-slate-800 hover:bg-slate-700" /></div> : null}>
+        <Card title="Your address" sub={url ? "Anyone with the link can visit." : taken ? "Another account already has this address. Give your website a different name." : site ? "Unpublished: only you can open it." : "Publish to put it online."} right={url ? <div className="flex gap-1"><ShareLink url={url} title={siteName} className="bg-slate-800 hover:bg-slate-700 text-slate-200" /><QrButton onClick={() => setQrUrl(url)} className="bg-slate-800 hover:bg-slate-700" /></div> : null}>
           <div className="flex flex-wrap items-center gap-2">
             <code className="flex-1 min-w-0 truncate rounded-lg bg-slate-950 border border-slate-700/60 px-3 py-2 text-[13px] text-indigo-200">{siteName}.nebuluxai.com</code>
             {url && <Btn onClick={() => window.open(url, "_blank", "noopener")}><ExternalLink className="w-4 h-4" /> Open</Btn>}
-            {taken ? rename : <Btn primary onClick={onPublish} disabled={!html}><Rocket className="w-4 h-4" /> {site ? "Publish changes" : "Publish"}</Btn>}
+            {taken ? rename : <Btn primary onClick={onPublish} disabled={!html}><Rocket className="w-4 h-4" /> {site ? (site.hidden ? "Publish again" : "Publish changes") : "Publish"}</Btn>}
           </div>
         </Card>
         <div className="grid sm:grid-cols-2 gap-3 mt-3">
@@ -235,7 +237,7 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
           )}
         </Card>
         <div className="mt-3">
-          <Card title="Visibility" sub={site ? (site.hidden ? "Hidden: only you can see it in your list." : "Public: anyone with the link can visit.") : site === undefined ? "Checking…" : "Not published yet: only you can see it."} right={site ? <Btn onClick={toggleHidden}>{site.hidden ? <><Eye className="w-4 h-4" /> Show it</> : <><EyeOff className="w-4 h-4" /> Hide it</>}</Btn> : null} />
+          <Card title="Visibility" sub={site ? (site.hidden ? "Unpublished: only you can open it." : "Public: anyone with the link can visit.") : site === undefined ? "Checking…" : "Not published yet: only you can see it."} right={offlineBtn} />
         </div>
         <p className="text-[12px] text-slate-500 mt-3">Every site is served over HTTPS, and forms are checked for spam.</p>
       </>
@@ -269,8 +271,13 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
         </Card>
         <div className="mt-3"><Card><BadgeToggle siteName={siteName} userId={user?.id} /></Card></div>
         <div className="mt-3">
-          <Card title="Take the site offline" sub="Deletes the published copy, its messages, sign-ins, variables, AI keys and domain. Your project stays here." right={<Btn danger onClick={unpublish} disabled={!site}><Trash2 className="w-4 h-4" /> Unpublish</Btn>} />
+          <Card title={site?.hidden ? "The site is offline" : "Take the site offline"} sub={site?.hidden ? "Only you can open it. Nothing was deleted, so you can bring it back any time." : site ? "Only you can open it then. Nothing is deleted, so you can bring it back any time." : "It isn't published, so it isn't online."} right={offlineBtn} />
         </div>
+        {site && (
+          <div className="mt-3">
+            <Card title="Delete the published site" sub="Deletes the published copy, its messages, sign-ins, variables, AI keys, domain and comments for good. Your project stays here." right={<Btn danger onClick={remove}><Trash2 className="w-4 h-4" /> Delete</Btn>} />
+          </div>
+        )}
       </>
     ),
   }[tab];
