@@ -4,10 +4,10 @@
 //   { action: "config", site }                        -> { own: bool, clientId, canOwn: bool }
 //   { action: "set-config", site, clientId, clientSecret } -> { own: true, clientId }  (Pro and up)
 //   { action: "clear-config", site }                  -> { own: false }
-// The client secret is kept on the server and never sent back.
+// The client secret is kept sealed on the server and never sent back.
 import { json, badName, siteOwner } from "../../../../../cloudflare-lib/published.js";
 import { currentUser, entitlement } from "../../../../../cloudflare-lib/credits.js";
-import { listVisitors, removeVisitor, configKey, OWN_SCREEN_PLANS } from "../../../../../cloudflare-lib/siteauth.js";
+import { listVisitors, removeVisitor, configKey, sealClientSecret, OWN_SCREEN_PLANS } from "../../../../../cloudflare-lib/siteauth.js";
 
 export async function onRequestPost({ request, env }) {
   const kv = env.PUBLISHED_HTML;
@@ -38,7 +38,7 @@ export async function onRequestPost({ request, env }) {
       const clientSecret = String(body.clientSecret || "").trim();
       if (!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(clientId)) return json({ error: "That doesn't look like a Google client ID (it ends in .apps.googleusercontent.com)." }, 400);
       if (clientSecret.length < 10 || clientSecret.length > 200) return json({ error: "Paste the client secret from Google." }, 400);
-      await kv.put(configKey(site), JSON.stringify({ clientId, clientSecret, by: user.id, at: new Date().toISOString() }));
+      await kv.put(configKey(site), JSON.stringify({ clientId, clientSecret: await sealClientSecret(env, site, clientSecret), by: user.id, at: new Date().toISOString() }));
       return json({ own: true, clientId, canOwn });
     }
     if (action === "clear-config") {

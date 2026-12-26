@@ -21,7 +21,8 @@ const luhn = (digits) => {
 // `inPage`: a published page, where a Google browser key (AIza…) is meant to be public.
 const SECRET_KEYS = [
   /\bsk-ant-[A-Za-z0-9_-]{20,}/, // Anthropic
-  /\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{32,}/, // OpenAI
+  /\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{32,}/, // OpenAI, OpenRouter, DeepSeek
+  /\b(?:gsk_|xai-|pplx-)[A-Za-z0-9]{32,}/, // Groq, xAI, Perplexity
   /\bgh[pousr]_[A-Za-z0-9]{36,}\b/, // GitHub
   /\bgithub_pat_[A-Za-z0-9_]{40,}\b/,
   /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/, // AWS access key
@@ -31,6 +32,7 @@ const SECRET_KEYS = [
 ];
 const GOOGLE_KEY = /\bAIza[0-9A-Za-z_-]{35}\b/;
 // api_key = "…", "token": "…" with a long value that isn't a placeholder.
+const PLACEHOLDER = /your|example|xxxx|<|\$\{|process\.env|placeholder|replace/i;
 const ASSIGNED = /\b(?:api[_-]?key|secret(?:[_-]?key)?|access[_-]?token|auth[_-]?token)\b["']?\s*[:=]\s*["']([^"'\s]{20,})["']/gi;
 
 export function secretKeyIn(text, { inPage = false } = {}) {
@@ -38,9 +40,18 @@ export function secretKeyIn(text, { inPage = false } = {}) {
   if (SECRET_KEYS.some((re) => re.test(t))) return "a secret key";
   if (!inPage && GOOGLE_KEY.test(t)) return "a secret key";
   for (const m of t.matchAll(ASSIGNED)) {
-    if (!/your|example|xxxx|<|\$\{|process\.env|placeholder|replace/i.test(m[1])) return "a secret key";
+    if (!PLACEHOLDER.test(m[1])) return "a secret key";
   }
   return "";
+}
+
+// The same text with every key swapped for "[my key]": the designers' AI never needs one, and a key in a page's code
+// can be copied by anyone who opens it (a website's own AI keys go under Dashboard, AI API).
+export const MY_KEY = "[my key]";
+export function withoutKeys(text) {
+  let t = String(text || "").replace(ASSIGNED, (all, value) => (PLACEHOLDER.test(value) ? all : all.replace(value, () => MY_KEY)));
+  for (const re of [...SECRET_KEYS, GOOGLE_KEY]) t = t.replace(new RegExp(re.source, re.flags.replace("g", "") + "g"), () => MY_KEY);
+  return t;
 }
 
 export function privateInfoIn(text) {

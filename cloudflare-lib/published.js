@@ -16,6 +16,7 @@ import { stripInjected } from "./injected.js";
 import { allow, TOO_MANY } from "./ratelimit.js";
 import { accountBlocked, BLOCKED_MESSAGE } from "./bans.js";
 import { chosenName } from "./username.js";
+import { aiKeyInPage } from "./aiCompanies.js";
 
 import { handleEntities } from "./db.js";
 import { sessionUser } from "./auth.js";
@@ -204,6 +205,18 @@ export async function publish(context, kind, { name, html: rawHtml, extra, check
       return json(
         {
           error: `This ${label.toLowerCase()} has ${phishing}. Pages here can't send passwords or card numbers to other websites — remove that form (use Buy Now buttons for payments).`,
+        },
+        422
+      );
+    }
+
+    // An AI key in the code: anyone who opens the page can copy it and spend its owner's money.
+    const leaked = aiKeyInPage(html);
+    if (leaked) {
+      return json(
+        {
+          error: `This ${label.toLowerCase()} has an AI key${/^an /.test(leaked) ? "" : ` from ${leaked}`} in its code, where anyone could copy it and spend your money. Take it out first, delete that key where you made it, and make a new one.${kind === "site" ? " Then add the new one in the website's dashboard, under AI API: it's never in the page there." : ""}`,
+          aiKey: true,
         },
         422
       );

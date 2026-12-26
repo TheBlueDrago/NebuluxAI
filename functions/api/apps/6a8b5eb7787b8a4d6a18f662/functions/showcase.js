@@ -2,7 +2,7 @@
 // Body: { action: "list" }                     -> { sites: [{ name, title, added }] }  (anyone)
 //       { action: "set", name, on, title?, remix? } -> { ok, sites }  (the site's owner or an admin)
 // remix: false means the owner doesn't want a Remix button on it in the gallery (it's on unless they say no).
-import { json, findByName, ownerOf } from "../../../../../cloudflare-lib/published.js";
+import { json, findByName, ownerOf, base44 } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { isBlocked } from "../../../../../cloudflare-lib/reports.js";
 import { readShowcase, setShowcase, MAX_SHOWCASE } from "../../../../../cloudflare-lib/showcase.js";
@@ -10,12 +10,15 @@ import { allow, TOO_MANY } from "../../../../../cloudflare-lib/ratelimit.js";
 import { accountBlocked, BLOCKED_MESSAGE } from "../../../../../cloudflare-lib/bans.js";
 import { offlineAmong } from "../../../../../cloudflare-lib/pagesource.js";
 
-// (without the sites of a suspended or banned account: those are offline)
+// (without the sites that are offline: those of a suspended or banned account, and the ones their owner unpublished)
 const list = async (kv) => {
   const all = Object.entries(await readShowcase(kv));
+  if (!all.length) return [];
   const off = await offlineAmong(kv, all.map(([, e]) => e.owner));
+  const rows = await base44(null, "GET", `entities/PublishedSite?q=${encodeURIComponent(JSON.stringify({ hidden: true }))}`).catch(() => []);
+  const hidden = new Set((Array.isArray(rows) ? rows : []).filter((s) => s && s.hidden).map((s) => `${s.name} ${s.created_by_id}`));
   return all
-    .filter(([, e]) => !off.has(e.owner))
+    .filter(([name, e]) => !off.has(e.owner) && !hidden.has(`${name} ${e.owner}`))
     .map(([name, e]) => ({ name, title: e.title || "", added: e.added, remix: !e.noRemix }))
     .sort((a, b) => String(b.added).localeCompare(String(a.added)));
 };

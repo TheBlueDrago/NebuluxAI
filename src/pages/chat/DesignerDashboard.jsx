@@ -367,7 +367,7 @@ export default function DesignerDashboard() {
   };
 
   const removeSite = async (s) => {
-    if (!await askConfirm(`Delete "${s.name}"? Its form messages, list of who signed in, variables, connected domain and comments are deleted too. This cannot be undone. To take a break and keep everything, use Unpublish instead.`)) return;
+    if (!await askConfirm(`Delete "${s.name}"? Its form messages, list of who signed in, variables, AI keys, connected domain and comments are deleted too. This cannot be undone. To take a break and keep everything, use Unpublish instead.`)) return;
     try {
       if (gallery.has(s.name)) await setInGallery(s, false).catch(() => {});
       await base44.entities.PublishedSite.delete(s.id);

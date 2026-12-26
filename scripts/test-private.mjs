@@ -39,7 +39,7 @@ for (const text of [
 
 // Secret keys (built here from pieces, so this file itself holds no key-shaped text).
 {
-  const { secretKeyIn, privateInfoOnPage } = await import(new URL("../src/lib/privateInfo.js", import.meta.url).href);
+  const { secretKeyIn, privateInfoOnPage, withoutKeys, MY_KEY } = await import(new URL("../src/lib/privateInfo.js", import.meta.url).href);
   const r = (n, chars = "aB3xY9kQ2mZ7") => Array.from({ length: n }, (_, i) => chars[(i * 7 + 3) % chars.length]).join("");
   const keys = {
     OpenAI: "s" + "k-proj-" + r(40),
@@ -49,6 +49,10 @@ for (const text of [
     AWS: "AK" + "IA" + "QWERTYUIOPASDFGH",
     Stripe: "s" + "k_live_" + r(30),
     Slack: "xo" + "xb-" + "123456789012-" + r(20),
+    Groq: "gs" + "k_" + r(52),
+    xAI: "xa" + "i-" + r(80),
+    Perplexity: "pp" + "lx-" + r(48),
+    OpenRouter: "s" + "k-or-v1-" + "0a9b8c7d".repeat(8),
     "private key": "-----BEGIN " + "RSA PRIVATE KEY-----\nMIIE...",
     "assigned key": `const API_KEY = "${r(32)}";`,
     Google: "AI" + "za" + r(35),
@@ -56,6 +60,8 @@ for (const text of [
   for (const [what, k] of Object.entries(keys)) {
     assert(secretKeyIn(`here is my code: ${k} thanks`) === "a secret key", `spots a ${what} key`);
     assert(privateInfoIn(`fix this: ${k}`) === "a secret key", `the main chat asks before sending a ${what} key`);
+    const clean = withoutKeys(`Add a chat with ${k} please, and ${k}!`);
+    assert(secretKeyIn(clean) === "" && !clean.includes(r(20)) && clean.split(MY_KEY).length === 3 && /^Add a chat with .* please, and .*!$/s.test(clean), `the designers send the rest of the message, without the ${what} key: ${clean.slice(0, 70)}`);
   }
   for (const text of [
     'const API_KEY = "YOUR_API_KEY_GOES_HERE_1234";',
@@ -69,4 +75,16 @@ for (const text of [
   const parse = (html) => ({ querySelectorAll: () => [], body: { textContent: html.replace(/<script\b[\s\S]*?<\/script>/gi, "").replace(/<[^>]+>/g, " ") } });
   assert(/secret key/.test(privateInfoOnPage(page(`fetch(u, { headers: { Authorization: "Bearer ${keys.OpenAI}" } })`), parse)), "a key hidden in a page's script is pointed out at publish");
   assert(privateInfoOnPage(page(`loadMaps("${keys.Google}")`), parse) === "", "but a Google browser key (made to be public) isn't");
+}
+
+// Both designers check what was typed before anything is sent, saved or shown (src/lib/keyCheck.js).
+{
+  const { readFileSync } = await import("node:fs");
+  const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  for (const [f, where] of [["src/components/WebsiteDesigner.jsx", "website"], ["src/pages/chat/GamesDesigner.jsx", "game"]]) {
+    const send = read(f).split("const send = async () => {")[1].split("\n  };")[0];
+    assert(send.includes(`const text = await askAboutKeys(typed, "${where}");`) && send.indexOf("askAboutKeys") < send.indexOf("runPrompt") && !/runPrompt\(typed/.test(send), `the ${where} designer asks first, and only the cleaned text goes on`);
+  }
+  const ask = read("src/lib/keyCheck.js");
+  assert(/confirmLabel: "Send without the key"/.test(ask) && /\? clean : null/.test(ask) && !/\? text/.test(ask), "a key can't be sent to the designers' AI at all");
 }

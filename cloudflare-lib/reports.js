@@ -136,7 +136,10 @@ export async function isBlocked(kv, kind, name) {
 export async function setBlocked(kv, request, kind, name, blocked) {
   const rows = await findByName(request, kind, name);
   const rec = rows[0];
+  // Its owner had unpublished it already: a restore gives it back to them, but doesn't put it online for everyone.
+  const patch = blocked ? { hidden: true } : { hidden: !!(rec && rec.wasUnpublished), wasUnpublished: false };
   if (blocked) {
+    if (rec && !(await isBlocked(kv, kind, name))) patch.wasUnpublished = !!rec.hidden;
     // Pages published before HTML moved to KV are still read from the entity's own
     // html (inline, or a Base44 file URL), which the block flag can't reach. Copy them
     // into KV once and point the entity here, so hiding works for them too.
@@ -156,7 +159,7 @@ export async function setBlocked(kv, request, kind, name, blocked) {
     await kv.delete(blockedKey(kind, name));
   }
   await noteTakenDown(kv, kind, name, blocked);
-  if (rec) await base44(request, "PUT", `entities/${ENTITY[kind]}/${rec.id}`, { hidden: !!blocked });
+  if (rec) await base44(request, "PUT", `entities/${ENTITY[kind]}/${rec.id}`, patch);
   return !!rec;
 }
 

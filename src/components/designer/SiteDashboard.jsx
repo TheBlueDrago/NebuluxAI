@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Bot, LogIn, LayoutDashboard, Database, Globe, Plug, ShieldCheck, KeyRound, History, Settings, ExternalLink, Check, Rocket, Inbox, Trash2, RotateCcw, EyeOff, Eye, AlertTriangle } from "lucide-react";
+import { Bot, LogIn, LayoutDashboard, Database, Globe, Plug, ShieldCheck, KeyRound, KeySquare, History, Settings, ExternalLink, Check, Rocket, Inbox, Trash2, RotateCcw, EyeOff, Eye, AlertTriangle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { askConfirm, showNotice } from "@/lib/dialogs";
 import { siteUrl } from "@/lib/blackholeDomain";
@@ -13,9 +13,12 @@ import BadgeToggle from "@/components/designer/BadgeToggle";
 import SiteMessages from "@/components/designer/SiteMessages";
 import SiteSignIns from "@/components/designer/SiteSignIns";
 import SiteAI from "@/components/designer/SiteAI";
+import SiteAIKeys from "@/components/designer/SiteAIKeys";
 import SiteVariables from "@/components/designer/SiteVariables";
 import ShareLink from "@/components/designer/ShareLink";
 import QrDialog, { QrButton } from "@/components/designer/QrDialog";
+import { PLANS_OPEN } from "@/lib/salesOpen";
+import { pageHasAI } from "../../../cloudflare-lib/aiCompanies.js";
 
 // The site's dashboard in the Website Designer, laid out like Base44's app dashboard: a menu of
 // sections on the left and the section on the right. Everything here is real and works.
@@ -23,6 +26,7 @@ const SECTIONS = [
   ["overview", "Overview", LayoutDashboard],
   ["signin", "Sign in", LogIn],
   ["ai", "AI", Bot],
+  ["aiapi", "AI API", KeySquare], // only for a website with AI in it (owner 2026-12-25), see showKeys
   ["data", "Data", Database],
   ["domains", "Domains", Globe],
   ["integrations", "Integrations", Plug],
@@ -58,8 +62,8 @@ const Btn = ({ children, onClick, primary, danger, disabled }) => (
   </button>
 );
 
-export default function SiteDashboard({ siteName, publishedAt, onRename, html, plan, onUpgrade, user, onPublish, builds, onRestore, onEdit }) {
-  const [tab, setTab] = useState("overview");
+export default function SiteDashboard({ siteName, publishedAt, onRename, html, plan, onUpgrade, user, onPublish, builds, onRestore, onEdit, openTab = "overview" }) {
+  const [tab, setTab] = useState(openTab);
   // The published website with this name: undefined while looking (or when that failed), null when there's none.
   const [found, setFound] = useState(undefined);
   const [failed, setFailed] = useState(false);
@@ -96,6 +100,35 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
     return () => { off = true; };
   }, [siteName, siteId]);
 
+  // Its AI: on or off, what answers, and the owner's own keys. The AI and AI API pages share it.
+  const [ai, setAi] = useState(null);
+  const [aiErr, setAiErr] = useState("");
+  const [aiLooks, setAiLooks] = useState(0);
+  useEffect(() => {
+    setAi(null);
+    setAiErr("");
+    if (!siteId) return undefined;
+    let off = false;
+    base44.functions.invoke("site-ai", { site: siteName })
+      .then((r) => !off && setAi(r.data))
+      .catch((e) => !off && setAiErr(e?.response?.data?.error || "Couldn't load this. Check your connection and try again."));
+    return () => { off = true; };
+  }, [siteName, siteId, aiLooks]);
+  const withAI = useMemo(() => pageHasAI(html), [html]);
+  // The AI API page is there when the website has AI in it, or already has keys. Only its owner can use it.
+  const showKeys = ai?.mine !== false && (withAI || !!ai?.on || !!ai?.keys?.length || tab === "aiapi");
+  const keyTrouble = !!ai?.on && !!ai.keys?.find((k) => k.id === ai.using)?.problem;
+  const needsAI = (page) => (ai ? page : aiErr ? (
+    <div className="space-y-3">
+      <p role="alert" className="text-[13px] text-amber-300">{aiErr}</p>
+      <Btn onClick={() => setAiLooks((n) => n + 1)}>Try again</Btn>
+    </div>
+  ) : <p className="text-[13px] text-slate-400" role="status">Loading…</p>);
+  const useNebulux = () =>
+    base44.functions.invoke("site-ai", { site: siteName, action: "set", source: "nebulux", on: ai.on, model: ai.model, instructions: ai.instructions })
+      .then((r) => { setAi(r.data); setTab("ai"); })
+      .catch((e) => showNotice(e?.response?.data?.error || "Couldn't change that. Please try again."));
+
   const secret = useMemo(() => (tab === "security" ? privateInfoOnPage(html) : ""), [tab, html]);
   const size = useMemo(() => sizeText(new Blob([html || ""]).size), [html]);
 
@@ -105,7 +138,7 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
     catch { showNotice("Couldn't change that. Please try again."); }
   };
   const unpublish = async () => {
-    if (!site || !(await askConfirm(`Take ${siteName} offline and delete the published copy? Its form messages, list of who signed in, variables, connected domain and comments are deleted too. Your project here stays, so you can publish again. To take a break and keep everything, hide it instead.`))) return;
+    if (!site || !(await askConfirm(`Take ${siteName} offline and delete the published copy? Its form messages, list of who signed in, variables, AI keys, connected domain and comments are deleted too. Your project here stays, so you can publish again. To take a break and keep everything, hide it instead.`))) return;
     try { await base44.entities.PublishedSite.delete(site.id); setSite(null); showNotice("Your site is offline now."); }
     catch { showNotice("Couldn't take it offline. Please try again."); }
   };
@@ -152,7 +185,8 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
       </>
     ),
     signin: site ? <SiteSignIns site={siteName} /> : needsSite("Sign in", "People who signed in to your published site with Google, and your own sign-in screen."),
-    ai: site ? <SiteAI site={siteName} /> : needsSite("AI for visitors", "Let people on your website chat with Nebulux AI."),
+    ai: site ? needsAI(<SiteAI site={siteName} ai={ai} setAi={setAi} onOpenKeys={() => setTab("aiapi")} />) : needsSite("AI for visitors", "Let people on your website chat with an AI."),
+    aiapi: site ? needsAI(<SiteAIKeys key={siteName} site={siteName} html={html} ai={ai} setAi={setAi} onUseNebulux={PLANS_OPEN || ai?.billing?.agreed ? useNebulux : null} />) : needsSite("AI API", "Let your own AI key answer the visitors of this website: OpenAI, Anthropic, Google and others."),
     variables: site ? <SiteVariables site={siteName} /> : needsSite("Variables", "Values your website uses without putting them in its code."),
     data: (
       <>
@@ -235,7 +269,7 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
         </Card>
         <div className="mt-3"><Card><BadgeToggle siteName={siteName} userId={user?.id} /></Card></div>
         <div className="mt-3">
-          <Card title="Take the site offline" sub="Deletes the published copy, its messages, sign-ins, variables and domain. Your project stays here." right={<Btn danger onClick={unpublish} disabled={!site}><Trash2 className="w-4 h-4" /> Unpublish</Btn>} />
+          <Card title="Take the site offline" sub="Deletes the published copy, its messages, sign-ins, variables, AI keys and domain. Your project stays here." right={<Btn danger onClick={unpublish} disabled={!site}><Trash2 className="w-4 h-4" /> Unpublish</Btn>} />
         </div>
       </>
     ),
@@ -244,9 +278,10 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
   return (
     <div className="w-full h-full bg-slate-950 flex flex-col sm:flex-row">
       <nav className="sm:w-48 shrink-0 border-b sm:border-b-0 sm:border-r border-slate-800 p-2 flex sm:flex-col gap-0.5 overflow-x-auto">
-        {SECTIONS.map(([k, l, Icon]) => (
+        {SECTIONS.filter(([k]) => k !== "aiapi" || showKeys).map(([k, l, Icon]) => (
           <button key={k} onClick={() => setTab(k)} className={`shrink-0 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] text-left ${tab === k ? "bg-slate-800 text-white" : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"}`}>
             <Icon className="w-4 h-4" /> {l}
+            {k === "aiapi" && keyTrouble && <span role="img" aria-label="A key has a problem" className="w-2 h-2 rounded-full bg-amber-400" />}
           </button>
         ))}
       </nav>

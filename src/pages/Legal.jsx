@@ -198,6 +198,19 @@ export function Terms() {
         can use your own Google sign-in app; you're then also responsible for following Google's rules for it.
       </p>
 
+      <h2>AI on websites you publish</h2>
+      <p>
+        A website you publish can have an AI chat for its visitors. One of <strong>your own AI keys</strong> can answer them:
+        add it in the website's dashboard, under AI API.
+      </p>
+      <ul>
+        <li>Your account with that AI company stays yours. It charges you for every answer, and that is between you and that company. Set a spending limit there too.</li>
+        <li>That company's rules apply to you. Some only let people 18 or older use their API, or don't allow it on websites made for children, so check before you add a key. Only add keys that are yours or that you have permission to use.</li>
+        <li>You choose which key answers and how many answers a day it may give, and you can stop it or delete the key at any time. You are responsible for what your website does with the answers.</li>
+        <li>Tell your visitors that the chat is an AI and which company it uses, because what they write goes to that company.</li>
+        <li>Never put a key in a page's code: anyone could copy it and spend your money. We don't publish a page when we find an AI key in its code.</li>
+      </ul>
+
       <h2>The Nebulux API and API billing (payments are turned off right now)</h2>
       <p>
         On the Nebulux Platform (nebuluxai.com/api) you can make API keys to use Nebulux AI from your own code, and turn on
@@ -205,7 +218,7 @@ export function Terms() {
         Payments are turned off right now, so no money can be added and nothing is charged yet. Once payments open:
       </p>
       <ul>
-        <li><strong>You are charged every time</strong> a request is made with one of your API keys, <strong>including every message you send in the Playground</strong>, and every answer the AI gives on your websites if you turned on AI for visitors.</li>
+        <li><strong>You are charged every time</strong> a request is made with one of your API keys, <strong>including every message you send in the Playground</strong>, and every answer Nebulux AI gives on your websites if you turned on AI for visitors (answers from your own AI key aren't paid from this balance).</li>
         <li>Each AI has its own prepaid balance (Nebulux AI, Galaxy, Space and Nebula), and a request is paid from the balance of the AI it uses. Prices: Nebulux AI $0.10 per request plus $0.10 per credit of reply (one credit per started 10,000 characters, more on high effort); Galaxy 2x, Space 3x, Nebula 5x. The smallest amounts you can add are $2, $3, $4 and $5.</li>
         <li>You need to agree to API billing and add money before you can make a key or use the Playground, and turn on <strong>Settings → Usage → Use API key credits</strong> before your keys and website AI work.</li>
         <li>Money added to an API balance can't be moved between AIs or turned into usage credits, and requests stop when a balance runs out. We don't refund it just because you changed your mind, unless the law says we have to.</li>
@@ -220,7 +233,7 @@ export function Terms() {
         <li>By publishing a site or game you let us host, show and copy it as needed to run Nebulux AI.</li>
         <li>You're responsible for what you publish. Only publish things you made or have permission to use.</li>
         <li>If someone makes a claim against Nebulux LLC because of something you published or did that breaks these terms or the law, you agree to cover the reasonable costs of that claim, including lawyers' fees.</li>
-        <li>Published sites and games are public: anyone with the address can see them.</li>
+        <li>Published sites and games are public: anyone with the address can see them. If you unpublish one, only you and our team can still open it, and nothing is deleted, so you can publish it again.</li>
         <li><strong>Remixing:</strong> anyone signed in can remix a public game. They get their own copy, which they can change and publish, and yours stays as it is. A website can be remixed only if you add it to the Gallery and allow it when you're asked. By publishing a game, or allowing remixes of a website, you let other people do this, so don't publish a game you don't want copied.</li>
         <li>If you sell things on your site, you are the seller and are responsible for delivering what you sell, for refunds to your buyers and for following the law. Nebulux AI keeps a platform fee from each sale, as shown when you set up selling.</li>
         <li>Payouts for your sales are sent after a waiting period, so that card disputes can come in first, and a payout can be held while we check a sale that looks like fraud (for example, buying from your own site). A sale that turns out to be fraudulent or is charged back isn't paid out.</li>
@@ -404,7 +417,8 @@ export function Privacy() {
         <li><strong>Admin actions:</strong> when the Nebulux AI team changes an account's plan, usage limits, access or a promo code, deletes an under-13 account, or takes a page down, we record what changed, on which account, which team member did it and roughly where they were (city and country), to catch mistakes and misuse.</li>
         <li><strong>Sign-in safety:</strong> to stop people guessing passwords or sign-up codes, we briefly count sign-in tries for each email address and network. The counts are kept for at most an hour and aren't used for anything else. To stop people from making lots of accounts, we also remember for 30 days which new accounts were made from the same internet address.</li>
         <li><strong>Robot check:</strong> when you sign up or ask for a password reset, Cloudflare Turnstile checks that you're a person and not a bot. To do that, Cloudflare looks at your browser and connection (for example your IP address); it isn't used for ads and doesn't track you across websites.</li>
-        <li><strong>AI on websites people make:</strong> if a website made with Nebulux AI has an AI chat and you use it, your messages pass through our servers to Google Gemini, or Cloudflare's AI when Gemini is busy, to get an answer. We don't keep what you wrote. The website's owner pays for each answer, so we record the cost and time (not the text), and we briefly count messages from each network so one visitor can't use it up.</li>
+        <li><strong>AI on websites people make:</strong> if a website made with Nebulux AI has an AI chat and you use it, your messages pass through our servers to the AI its owner picked: Nebulux AI (Google Gemini, or Cloudflare's AI when Gemini is busy), or an AI company the owner has their own account with, like OpenAI or Anthropic. The website should tell you which one it uses, and that company's own privacy policy covers what it does with your messages. We send it what you wrote and the owner's instructions, not your name, email or internet address. We don't keep what you wrote. The website's owner pays for each answer, so we record the cost or the number of answers, and the time (not the text), and we briefly count messages from each network so one visitor can't use it up.</li>
+        <li><strong>Settings of your websites:</strong> what you save in a website's dashboard, like its variables and its AI's instructions. Secrets you save there, like a key under Variables, your own Google sign-in app's secret or an AI key under AI API, are kept encrypted, and we never show them again. With an AI key we also keep the name you gave it, its AI company, model and last four characters, your daily limit, when you added and last used it, how many answers it gave that day and the last problem it had. We send an AI key only to the company it's from, to check it and to answer your website's visitors. Deleting a key, its website or your account deletes it here.</li>
         <li><strong>Waitlist:</strong> if you leave your email on our "down for maintenance" page, we keep it only to tell you when Nebulux AI opens. Ask us at <Contact /> and we'll remove it.</li>
         <li><strong>Shared chats:</strong> when you press Share on a chat, we keep a copy of it (what's in it at that moment) and the first word of your username, so the people you send the link to can read it. They need a Nebulux AI account to open it. We don't record who opens it. You can stop sharing at any time, in Settings → Privacy or on the shared chat's own page: that deletes the copy.</li>
         <li><strong>Error reports:</strong> if something crashes in your browser, we get the error message, the page's address, your browser type and your account ID, never what you typed.</li>
@@ -477,6 +491,7 @@ export function Privacy() {
         <li><strong>Wikipedia, Wikidata and the websites you open</strong> — when you search in the Nebulux Browser, or the AI looks for a website's address for you in Nebulux Code or Nebulux in Chrome, Nebulux Search sends only the words searched for to Wikipedia and Wikidata (run by the Wikimedia Foundation), never your name, email or address. The pages you open are fetched by our server, without your cookies or sign-ins. While the browser is open, the page on screen is sent to the AI with your message.</li>
         <li><strong>Nebulux in Chrome</strong> — only if you add it and allow a website: the text, buttons and sometimes a picture of the page in the AI's own window go to the AI with your question, so it can do what you asked. It doesn't read your other tabs or your history, and the list of websites you allowed stays in your browser.</li>
         <li><strong>Cloudflare</strong> — hosting, our database and our game servers: accounts, sign-in, chats, published pages, usage, drafts, friends and their messages, and game progress. Cloudflare Turnstile runs the robot check on sign-up and password reset. Cloud sessions in Nebulux Code run there and their replies are deleted after about a day. When Google Gemini is busy or not working, Cloudflare's own AI (Workers AI) writes the answer instead, so your prompt and chat context go to Cloudflare then. It also writes every answer about your <a href="#connected-apps">connected apps</a>. Cloudflare doesn't use what it's sent to train AI.</li>
+        <li><strong>The AI company a website's owner picks</strong> — only on websites that answer with their owner's own AI key: what a visitor writes in the website's AI chat, and the owner's instructions, go to that company (for example OpenAI, Anthropic, Google or Mistral) to get the answer. See "AI on websites people make" above.</li>
         <li><strong>API keys and API billing</strong> — we keep your API keys only in scrambled form (we can't read them back), plus each key's name and when and how often it's used, your API balances, and a history of what was added and what each request cost.</li>
         <li><strong>Google sign-in on published websites</strong> — when you sign in to a website someone made with Nebulux AI, Google gives us your name, email address and profile picture. We keep them so <strong>that website's owner can see who signed in</strong> (and how often), and we sign you in to that site. It's deleted when the owner removes you from their list, when the website or its owner's account is deleted, when you delete your Nebulux AI account with that email address, or when you ask us at <Mail />. If the owner uses their own Google sign-in app, Google's screen shows their app instead of ours.</li>
         <li>
@@ -509,7 +524,7 @@ export function Privacy() {
 
       <h2>What's public</h2>
       <p>
-        Sites and games you publish are public, and so are anything you add to the gallery, your comments, your username and best score
+        Sites and games you publish are public until you unpublish or delete them, and so are anything you add to the gallery, your comments, your username and best score
         on a game's leaderboard, and your player name in lists of who's playing and in online games. A chat you share can be read by
         anyone signed in who has its link, until you stop sharing it. Your other chats and your unpublished drafts are not
         shared with other users.
@@ -529,7 +544,7 @@ export function Privacy() {
         We keep your data while your account is open. You can download a copy of it at any time (Settings → Security →
         Download my data). You can delete your account at any time (Settings → Account → Delete account);
         that also deletes your published sites and games and what was kept for them (form messages, who signed in with
-        Google, ratings and comments), your Google sign-ins on other people's websites made with Nebulux AI, your drafts,
+        Google, their settings, secrets and AI keys, ratings and comments), your Google sign-ins on other people's websites made with Nebulux AI, your drafts,
         your game progress and leaderboard places, the chats saved with your account and the ones you shared, your friends
         and your messages with them, your avatar and Stardust, your ratings and comments, your usage records, your birthday,
         your two-step setup, your place on a team, the messages you sent us with the contact form, your Nebulux Orbit data, your connected apps, any Enterprise

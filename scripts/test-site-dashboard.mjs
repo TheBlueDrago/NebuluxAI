@@ -70,7 +70,12 @@ assert(["site-ai.js", "site-vars.js", "site-auth.js"].every((f) => /siteOwner\(/
 
 // The dashboard: no form before the website is published, and Domains has its button.
 const sd = read("src/components/designer/SiteDashboard.jsx");
-assert(["SiteSignIns", "SiteAI", "SiteVariables"].every((c) => new RegExp(`: site \\? <${c} site=\\{siteName\\} /> : needsSite\\(`).test(sd)), "Sign in, AI and Variables wait for the published website");
+assert(["SiteSignIns", "SiteVariables"].every((c) => new RegExp(`: site \\? <${c} site=\\{siteName\\} /> : needsSite\\(`).test(sd)), "Sign in and Variables wait for the published website");
+assert(["SiteAI", "SiteAIKeys"].every((c) => new RegExp(`: site \\? needsAI\\(<${c} [^\n]*ai=\\{ai\\} setAi=\\{setAi\\}[^\n]*/>\\) : needsSite\\(`).test(sd)), "so do AI and AI API, which share what the server said about them");
+assert(/SECTIONS\.filter\(\(\[k\]\) => k !== "aiapi" \|\| showKeys\)/.test(sd) && /const withAI = useMemo\(\(\) => pageHasAI\(html\), \[html\]\)/.test(sd) && /ai\?\.mine !== false && \(withAI \|\|/.test(sd), "AI API is only there for a website with AI in it, and only for its owner");
+const keysPage = read("src/components/designer/SiteAIKeys.jsx");
+assert(/type=\{peek \? "text" : "password"\}/.test(keysPage) && !/localStorage|sessionStorage/.test(keysPage + read("src/components/designer/SiteAI.jsx")), "a key is typed into a hidden box, and never kept in the browser");
+assert(/setForm\(\{ name: "", company: "", key: "", url: "" \}\)/.test(keysPage) && /setRenewing\(\{ id: "", key: "" \}\)/.test(keysPage), "and it's gone from the page once it's saved");
 assert(/filter\(\{ name: siteName \}\)/.test(sd) && /siteName=\{siteAddress\(siteName\) \|\| "my-site"\}/.test(wd) && /setSiteName\(n\);/.test(wd), "the website is looked up by its real address");
 assert(/setDomainKey\(Date\.now\(\)\)/.test(sd) && /openKey=\{domainKey\}/.test(sd), "Domains has a button that opens the domain window");
 assert(!/invite/i.test(wd) && !/invite|members|People on this/i.test(sd), "nobody is offered to invite people to a project until that really works (it only wrote a name down)");

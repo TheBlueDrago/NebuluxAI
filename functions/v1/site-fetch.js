@@ -25,7 +25,8 @@ export async function onRequestPost({ request, env }) {
   if (!(await allow(`sitefetch:${site}`, 2000, 3600))) return out({ error: "This website is very busy. Try again later." }, 429);
   const vars = await readVars(kv, site);
   if (!vars.length) return out({ error: "This website has no variables set up." }, 403);
-  const all = { ...textVars(vars), ...secretVars(vars) };
+  const secrets = await secretVars(env, site, vars);
+  const all = { ...textVars(vars), ...secrets };
   const fill = (s) => String(s).replace(/\{\{\s*([A-Z][A-Z0-9_]{0,39})\s*\}\}/g, (m, n) => (n in all ? all[n] : m));
 
   let url;
@@ -44,6 +45,6 @@ export async function onRequestPost({ request, env }) {
   let text = await res.text().catch(() => "");
   if (text.length > MAX_OUT) text = text.slice(0, MAX_OUT);
   // Never echo a secret back to the browser, even if the other server repeats it.
-  for (const v of Object.values(secretVars(vars))) if (v && v.length >= 4) text = text.split(v).join("[secret]");
+  for (const v of Object.values(secrets)) if (v && v.length >= 4) text = text.split(v).join("[secret]");
   return out({ status: res.status, body: text });
 }

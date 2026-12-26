@@ -4,7 +4,8 @@
 // (functions/api/[[path]].js) and when an account is deleted (accountdelete.js). For that name:
 // - the stored page, except one an admin took down: that copy is the record of the take-down (reports.js);
 // - who signed in to it with Google (siteauth.js), its form messages (inbox.js), its own Google sign-in app,
-//   its variables and secrets (sitevars.js), its AI settings and its connected domain (custom-domain.js);
+//   its variables and secrets (sitevars.js), its AI settings, the AI keys its owner added (siteaikeys.js) and its
+//   connected domain (custom-domain.js);
 // - its gallery spot, ratings, comments and play count, the products it sold (SiteProduct records), and the
 //   saved safety checks Monitor shows.
 // What stays: reports people sent about it (reports.js), and what was paid for on it (site-orders.js).
@@ -16,6 +17,7 @@ import { setShowcase } from "./showcase.js";
 import { inboxKey } from "./inbox.js";
 import { configKey, forgetVisitors } from "./siteauth.js";
 import { varsKey } from "./sitevars.js";
+import { forgetSiteKeys } from "./siteaikeys.js";
 import { forgetItem } from "./reviews.js";
 import { forgetPlays } from "./plays.js";
 import { dropDomain } from "../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/custom-domain.js";
@@ -59,6 +61,7 @@ export async function forgetPublished(env, { kind, name }) {
   }
   if (kind === "site") {
     await step(forgetVisitors(db, name));
+    await step(forgetSiteKeys(db, name));
     await step(db.prepare("DELETE FROM rows WHERE entity = 'SiteProduct' AND lower(json_extract(data, '$.siteName')) = ?").bind(name).run());
     for (const key of [inboxKey(name), configKey(name), varsKey(name), `siteai:${name}`]) await step(kv.delete(key));
     await step(dropDomain(env, name));

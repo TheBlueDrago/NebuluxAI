@@ -9,6 +9,7 @@
 //   record only if it has nothing that steals passwords or card numbers, no crypto miner and
 //   no adult content; otherwise the visitor gets a "removed" page with the reason.
 // - The pages of a suspended, banned or removed account are offline until that's lifted (the Terms say so).
+// - A page its owner unpublished ("hidden" on its record) opens only for them and admins (isUnpublished below).
 import { findByName, kvKey, MAX_BYTES, ownDatabase } from "./published.js";
 import { getRow } from "./db.js";
 import { findCredentialForm, findCredentialLeak } from "./phishing.js";
@@ -64,6 +65,11 @@ export async function offlineAmong(kv, owners) {
   for (const id of new Set(owners)) if (off.has(id) && (await ownerOffline(kv, id))) out.add(id);
   return out;
 }
+
+// Unpublished by its owner: only they (and admins) can still open it, so they can change it and publish it again.
+// Until 2026-12-26 this only took a page out of the lists: anyone who had its link could still open it.
+export const UNPUBLISHED_WHY = "Its owner took it offline.";
+export const isUnpublished = (rec, user) => !!(rec && rec.hidden) && !(user && user.id && (user.role === "admin" || user.id === rec.created_by_id));
 
 // -> null (nothing to serve), or { rec, html } or { rec, removed: "why", offline? }.
 export async function pageFor(request, kv, kind, name) {

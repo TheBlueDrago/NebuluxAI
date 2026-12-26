@@ -10,6 +10,7 @@ import { sha } from "../cloudflare-lib/auth.js";
 import { applyGrant } from "../cloudflare-lib/credits.js";
 import { emailRemoved } from "../cloudflare-lib/bans.js";
 import { recordVisitor } from "../cloudflare-lib/siteauth.js";
+import { keysOf } from "../cloudflare-lib/siteaikeys.js";
 import { rate, addComment, reportComment } from "../cloudflare-lib/reviews.js";
 import { setShowcase } from "../cloudflare-lib/showcase.js";
 import { blockedKey } from "../cloudflare-lib/reports.js";
@@ -26,7 +27,7 @@ const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 
 const sq = new DatabaseSync(":memory:");
 sq.exec(read("db/schema.sql"));
-for (const [t, col] of ACCOUNT_TABLES) if (t !== "comment_reports") sq.exec(`CREATE TABLE IF NOT EXISTS ${t} (${col} TEXT, note TEXT)`);
+for (const [t, col] of ACCOUNT_TABLES) if (t !== "comment_reports" && t !== "site_ai_keys") sq.exec(`CREATE TABLE IF NOT EXISTS ${t} (${col} TEXT, note TEXT)`);
 sq.exec("CREATE TABLE IF NOT EXISTS dms (a TEXT, b TEXT); CREATE TABLE IF NOT EXISTS friends (a TEXT, b TEXT); CREATE TABLE IF NOT EXISTS error_log (user_id TEXT); CREATE TABLE IF NOT EXISTS waitlist (email TEXT)");
 const db = {
   prepare(q) {
@@ -89,6 +90,8 @@ const website = async (id, name, owner, days) => {
   await setShowcase(KV, name, { owner: owner.id, title: name });
   await recordVisitor(db, name, { email: "visitor@site.com", name: "Vi" });
   put("SiteProduct", `sp-${id}`, owner.id, { siteName: name, name: "Mug" });
+  await keysOf(db, name, owner.id); // makes the table
+  sq.prepare("INSERT INTO site_ai_keys (id, site, user_id, name, company, sealed, added) VALUES (?, ?, ?, 'Shop chat', 'openai', 's1.g.x', '2026-12-26')").run(`k-${id}`, name, owner.id);
   await rate(db, "site", name, cat.id, 5);
   await addComment(db, "site", name, cat, "What a lovely website");
   await reportComment(db, sq.prepare("SELECT id FROM comments WHERE item = ?").get(name).id, bob.id);
@@ -97,27 +100,28 @@ const leftOf = (name) => [
   ...[...store.keys()].filter((k) => k.endsWith(":" + name) || k === `domain:www.${name}.com`),
   ...["customdomains", "showcase"].filter((k) => (store.get(k) || "").includes(name)),
   ...(n("SELECT COUNT(*) AS n FROM site_users WHERE site = ?", name) ? ["site_users"] : []),
+  ...(n("SELECT COUNT(*) AS n FROM site_ai_keys WHERE site = ?", name) ? ["AI keys"] : []),
   ...(n("SELECT COUNT(*) AS n FROM rows WHERE entity = 'SiteProduct' AND data LIKE ?", `%"${name}"%`) ? ["products"] : []),
   ...(n("SELECT COUNT(*) AS n FROM ratings WHERE item = ?", name) + n("SELECT COUNT(*) AS n FROM comments WHERE item = ?", name) ? ["reviews"] : []),
 ];
 await website("s1", "annsite", ann, 5);
 await website("s2", "bobsite", bob, 5);
 const full = leftOf("annsite").length;
-assert(full >= 12, `the test website has something in every place (${full})`);
+assert(full >= 13, `the test website has something in every place (${full})`);
 
 assert((await call(annT, "PUT", "entities/PublishedSite/s1", { hidden: true })) === 200 && leftOf("annsite").length === full, "Unpublish only hides a website: nothing kept for it is deleted");
 assert([403, 404].includes(await call(bobT, "DELETE", "entities/PublishedSite/s1")) && leftOf("annsite").length === full, "someone else can't delete it, and nothing is lost by trying");
 put("PublishedSite", "copy", bob.id, { name: "annsite" }, 1); // a copycat's own record with Ann's name
 assert((await call(bobT, "DELETE", "entities/PublishedSite/copy")) === 200 && leftOf("annsite").length === full, "deleting a copycat record with the same name takes nothing from the real website");
 assert((await call(annT, "DELETE", "entities/PublishedSite/s1")) === 200, "the owner deletes her website");
-assert(leftOf("annsite").length === 0, "everything kept for it is gone: page, form messages, who signed in, secrets, AI settings, domain, gallery spot, products, ratings, comments" + (leftOf("annsite").length ? " (left: " + leftOf("annsite").join(", ") + ")" : ""));
+assert(leftOf("annsite").length === 0, "everything kept for it is gone: page, form messages, who signed in, secrets, AI settings and keys, domain, gallery spot, products, ratings, comments" + (leftOf("annsite").length ? " (left: " + leftOf("annsite").join(", ") + ")" : ""));
 assert(cfCalls.join() === "DELETE cf-annsite", "its domain is taken off at Cloudflare too");
 assert(leftOf("bobsite").length === full && n("SELECT COUNT(*) AS n FROM comment_reports") === 1, "another website keeps everything");
 
 // A website an admin took down: its stored copy is the record of the take-down.
 await KV.put(blockedKey("site", "bobsite"), "2026-12-23");
 assert((await call(bobT, "DELETE", "entities/PublishedSite/s2")) === 200, "an owner can delete a website that was taken down");
-assert(store.has(kvKey("site", "bobsite")) && store.has("review:site:bobsite") && !leftOf("bobsite").some((k) => /inbox|siteauth|sitevars|siteai|site_users|domain|reviews/.test(k)), "its stored page stays as the record of the take-down, people's information goes");
+assert(store.has(kvKey("site", "bobsite")) && store.has("review:site:bobsite") && !leftOf("bobsite").some((k) => /inbox|siteauth|sitevars|siteai|AI keys|site_users|domain|reviews/.test(k)), "its stored page stays as the record of the take-down, people's information goes");
 
 // ---- a game
 put("PublishedGame", "g1", ann.id, { name: "pong" }, 5);
@@ -171,7 +175,7 @@ assert(mw.indexOf("dailyCleanup(context.env)") > 0 && mw.indexOf("dailyCleanup(c
 const legal = read("src/pages/Legal.jsx").replace(/\s+/g, " ");
 assert(/Deleting just one site or game deletes what was kept for it in the same way\./.test(legal), "the Privacy Policy says deleting one site or game deletes what was kept for it");
 assert(legal.split("when the website or its owner's account is deleted, when you delete your Nebulux AI account").length === 2 && /the website or its owner's account is deleted, you delete your Nebulux AI account with that email address, or you ask us to delete it/.test(legal), "and lists account deletion with the things that delete a website's Google sign-ins, in both places");
-for (const f of ["src/components/designer/SiteDashboard.jsx", "src/components/profile/PublishedSites.jsx", "src/pages/chat/DesignerDashboard.jsx"]) assert(/Its form messages, list of who signed in, variables, connected domain and comments are deleted too\./.test(read(f)), `${f.split("/").pop()} says what goes before deleting`);
+for (const f of ["src/components/designer/SiteDashboard.jsx", "src/components/profile/PublishedSites.jsx", "src/pages/chat/DesignerDashboard.jsx"]) assert(/Its form messages, list of who signed in, variables, AI keys, connected domain and comments are deleted too\./.test(read(f)), `${f.split("/").pop()} says what goes before deleting`);
 
 console.log(failed ? `\n${failed} failed` : "\nall cleanup checks passed");
 process.exit(failed ? 1 : 0);

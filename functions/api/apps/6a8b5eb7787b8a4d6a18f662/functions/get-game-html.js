@@ -4,7 +4,7 @@
 // (admin take-down, forms that send passwords/cards elsewhere) and counts the play.
 import { json, base44 } from "../../../../../cloudflare-lib/published.js";
 import { isBlocked } from "../../../../../cloudflare-lib/reports.js";
-import { pageFor } from "../../../../../cloudflare-lib/pagesource.js";
+import { pageFor, isUnpublished, UNPUBLISHED_WHY } from "../../../../../cloudflare-lib/pagesource.js";
 import { removedPage, rebrand } from "../../../../../cloudflare-lib/pageserve.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { countPlay, totalPlays } from "../../../../../cloudflare-lib/plays.js";
@@ -27,6 +27,9 @@ export async function onRequestPost(context) {
 
     if (kv && (await isBlocked(kv, "game", name))) return reply(removedPage("game"));
     if (page.removed) return reply(removedPage("game", page.removed, page.offline));
+    const user = await currentUser(request);
+    // Unpublished: only its owner can still open it (to change it, or to publish it again).
+    if (isUnpublished(game, user)) return reply(removedPage("game", UNPUBLISHED_WHY, true));
     let html = page.html;
     // Fix kept from the Base44 version: the player's 3D mesh was never moved in this game's loop.
     if (name === "shooting-io") {
@@ -35,7 +38,6 @@ export async function onRequestPost(context) {
         "player.g.position.y=player.y;player.g.position.x=player.x;player.g.position.z=player.z;player.g.rotation.y=yaw;"
       );
     }
-    const user = await currentUser(request);
     if (user) await countPlay(kv, name, user.id);
     return reply(rebrand(html));
   } catch (err) {

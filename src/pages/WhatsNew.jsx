@@ -10,6 +10,8 @@ const UPDATES = [
     date: "December 2026",
     items: [
       { icon: Gift, text: "Enjoy a free week of Pro membership until we get our plans set up. Every new account gets one, with no credit card needed, and goes back to the Free plan when the week ends." },
+      { icon: Globe, text: "Your own AI on your website: if a website you made has an AI chat, its dashboard now has an AI API section. Add a key from OpenAI, Anthropic, Google or another AI company, give it a name, pick the model, and it answers your visitors. The key is encrypted and never in your website's code." },
+      { icon: ShieldCheck, text: "Unpublish now takes a website or game offline for everyone but you, even for people who have its link." },
       { icon: ShieldCheck, text: "Your connected apps are more private: only Cloudflare's AI ever sees what's in them, never Google Gemini, and nothing in them is used to train AI." },
       { icon: Zap, text: "Quick questions get quicker answers from every AI, and Study mode now works with all of them." },
       { icon: ShieldCheck, text: "Sharing a chat asks you first and says who can open the link. Nothing is shared until you say so." },

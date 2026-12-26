@@ -8,6 +8,7 @@ import { listMessages } from "./contact.js";
 import { readPool, poolView, limitsFor } from "./creditSession.js";
 import { usageCreditsView } from "./usageCredits.js";
 import { readTeam } from "./teams.js";
+import { COMPANIES, isCompany } from "./aiCompanies.js";
 
 const MAX_MESSAGES = 5000;
 const when = (v) => {
@@ -119,5 +120,12 @@ export async function accountData(env, user, plan) {
       history: ledger.map((l) => ({ at: l.at, what: l.kind, ai: l.model, dollars: (Number(l.amount) || 0) / 100000, note: l.note })),
     };
   });
+  // The AI keys they added to their websites (siteaikeys.js): what the dashboard shows, never the key.
+  await part("websiteAiKeys", async () =>
+    (await all("SELECT site, name, company, base, model, last4, added, used FROM site_ai_keys WHERE user_id = ? ORDER BY site, added", me)).map((k) => ({
+      website: `${k.site}.nebuluxai.com`, name: k.name, company: k.company === "other" || !isCompany(k.company) ? k.base : COMPANIES[k.company].name, model: k.model || undefined,
+      lastFourCharacters: k.last4 || undefined, added: k.added, lastUsed: k.used || undefined,
+    }))
+  );
   return out;
 }

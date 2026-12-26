@@ -43,6 +43,7 @@ export const ACCOUNT_TABLES = [
   ["orbit_terms", "user_id"], ["orbit_tokens", "user_id"], ["orbit_usage", "user_id"], ["orbit_wallets", "user_id"],
   ["orbit_codes", "user_id"], ["orbit_api_keys", "user_id"], ["orbit_feedback", "user_id"], ["orbit_connections", "user_id"],
   ["whatsapp_links", "user_id"], ["api_keys", "user_id"], ["api_account", "user_id"], ["api_balance", "user_id"],
+  ["site_ai_keys", "user_id"],
 ];
 export const ACCOUNT_KV = (uid) => [`bonus:${uid}`, `grant:${uid}`, `welcome:${uid}`, `draft:${uid}`, `sitedraft:${uid}`, `terms:${uid}`, `twofa:${uid}`];
 export const ACCOUNT_KV_PREFIXES = (uid) => [`gamesave:${uid}:`, `usage:${uid}:`, `twofa-dev:${uid}:`];

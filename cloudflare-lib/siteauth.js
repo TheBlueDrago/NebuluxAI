@@ -18,6 +18,8 @@
 // higher, saved their own Google OAuth client (KV siteauth:<site>), which then shows their app.
 // Tokens and states are signed with SITE_AUTH_KEY (a Pages secret).
 
+import { seal, unseal } from "./seal.js";
+
 export const APP_ORIGIN = "https://nebuluxai.com";
 export const CALLBACK = `${APP_ORIGIN}/site-auth/callback`;
 export const OWN_SCREEN_PLANS = ["pro", "team", "enterprise", "max", "secret"];
@@ -74,11 +76,15 @@ export async function allowedReturn(kv, site, raw) {
   return link && link.site === site && !link.pending ? u : null;
 }
 
-// The owner's own Google OAuth client, if they set one up (Pro and up).
+// The owner's own Google OAuth client, if they set one up (Pro and up). Its secret is kept sealed (seal.js); ones saved
+// before 2026-12-26 are plain, and read as they are.
 export const configKey = (site) => `siteauth:${site}`;
+const secretBind = (site) => `siteauth|${site}`;
+export const sealClientSecret = (env, site, secret) => seal(env, secret, secretBind(site));
 export async function clientFor(env, site) {
   const own = await env.PUBLISHED_HTML.get(configKey(site), "json").catch(() => null);
-  if (own && own.clientId && own.clientSecret) return { id: own.clientId, secret: own.clientSecret, own: true };
+  const secret = own && own.clientId && own.clientSecret ? await unseal(env, own.clientSecret, secretBind(site)) : null;
+  if (secret) return { id: own.clientId, secret, own: true };
   return env.GOOGLE_CLIENT_ID ? { id: env.GOOGLE_CLIENT_ID, secret: env.GOOGLE_CLIENT_SECRET, own: false } : null;
 }
 
@@ -137,8 +143,8 @@ export function siteAuthScript(site) {
   );
 }
 
-// window.NebuluxAI.chat(textOrMessages) -> Promise<string>: AI for the site's visitors, paid from
-// the owner's API balance when they turned it on (functions/v1/site-chat.js). No key in the page.
+// window.NebuluxAI.chat(textOrMessages) -> Promise<string>: AI for the site's visitors, when the owner turned it on
+// (functions/v1/site-chat.js): answered with their own AI key, or paid from their API balance. No key in the page.
 export function siteAIScript(site) {
   const S = JSON.stringify(site).replace(/</g, "\\u003c");
   return (

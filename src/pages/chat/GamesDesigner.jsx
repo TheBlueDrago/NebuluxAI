@@ -48,6 +48,7 @@ import useEscape from "@/hooks/useEscape";
 import { useAutoGrow } from "@/hooks/useAutoGrow";
 import useDialogFocus from "@/hooks/useDialogFocus";
 import { isNetworkError, OFFLINE_NOTE } from "@/lib/netError";
+import { askAboutKeys } from "@/lib/keyCheck";
 import { isErrNote } from "@/lib/errNote";
 import { builtLabel, STARTER_WORDS } from "@/lib/builtLabel";
 
@@ -576,8 +577,10 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
 
   const q = useSteer();
 
-  const send = () => {
-    const text = input.trim();
+  const send = async () => {
+    const typed = input.trim();
+    if (!typed) return;
+    const text = await askAboutKeys(typed, "game");
     if (!text) return;
     // Sent while it's still working: it stops and starts on this right away, told that the request
     // before it wasn't finished so it does both. Nothing waits in a queue (owner, 2026-11-02).
