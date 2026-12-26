@@ -3,17 +3,22 @@
 // and the prices in cloudflare-lib/planPrices.js, which is what checkout charges. Enterprise has no public price: it's
 // $30 a seat a month ($25 from 10 seats, $20 from 25) (cloudflare-lib/enterprise.js), quoted after an application.
 // Yearly billing: a small discount on paying for 12 months at once (2026-10-17).
-// Free's limits (owner, 2026-11-03). The paid plans' limits are for the owner to set; until then their
-// cards say they'll be higher once plans open, because right now every plan has Free's, the free week of Pro
-// included (the Terms say so too).
-export const FREE_USAGE = "100,000 tokens every 5 hours and 1,000,000 a week";
 // On Free only Nebulux AI can be used; Galaxy, Space and Nebula are Pro and up (cloudflare-lib/planTotals.js mayUseTier).
 import { MONTHLY, YEARLY_OFF, yearlyTotal, yearlyPerMonth } from "../../cloudflare-lib/planPrices.js";
-import { ENTERPRISE_ON, PAYMENTS_ON } from "../../cloudflare-lib/payments.js";
+import { ENTERPRISE_ON } from "../../cloudflare-lib/payments.js";
+import { limitsFor } from "../../cloudflare-lib/creditSession.js";
 export { YEARLY_OFF };
 const yearly = (monthly) => ({ price: "$" + yearlyTotal(monthly), period: "/year", perMonth: "$" + yearlyPerMonth(monthly) });
 
-export const higherLimits = (than) => `Higher usage limits than ${than}${PAYMENTS_ON ? "" : " once plans open"}, shared by every AI`;
+// A plan's usage limits as they are right now, so no card can promise more than people get. The paid plans' limits are
+// for the owner to set (POOL_LIMITS); until then every plan has Free's, and the cards and the Terms say so.
+const n = (x) => x.toLocaleString("en-US");
+const amounts = ({ session, week }) => `${n(session)} tokens every 5 hours and ${n(week)} a week`;
+export const FREE_USAGE = amounts(limitsFor("free"));
+export const sameAsFree = (plan) => amounts(limitsFor(plan)) === FREE_USAGE;
+export const ALL_PLANS_SAME = sameAsFree("pro") && sameAsFree("team");
+export const usageLine = (plan) =>
+  plan === "free" ? FREE_USAGE : `${plan === "team" ? "For each person: " : ""}${amounts(limitsFor(plan))}${sameAsFree(plan) ? " (the same as Free for now)" : ""}`;
 
 export const PUBLIC_PLANS = [
   {
@@ -22,7 +27,7 @@ export const PUBLIC_PLANS = [
     price: "$0",
     period: "",
     blurb: "Chat with Nebulux AI and publish your first site and game.",
-    features: ["Nebulux AI, the everyday AI", FREE_USAGE.charAt(0).toUpperCase() + FREE_USAGE.slice(1), "3 published websites", "Unlimited games", "ZIP download, two-way GitHub sync and custom domains", "The Nebulux Browser beside your chats", "Free web address"],
+    features: ["Nebulux AI, the everyday AI", usageLine("free"), "3 published websites", "Unlimited games", "ZIP download, two-way GitHub sync and custom domains", "The Nebulux Browser beside your chats", "Free web address"],
   },
   {
     id: "pro",
@@ -33,7 +38,7 @@ export const PUBLIC_PLANS = [
     blurb: "All 4 AI models, Nebulux Code and your code to keep.",
     features: [
       "All 4 AIs: Nebulux AI, Galaxy, Space and Nebula",
-      higherLimits("Free"),
+      usageLine("pro"),
       "10 published websites",
       "Unlimited games",
       "Nebulux Code, where the AI can use your browser for you (Nebulux in Chrome)",
@@ -51,7 +56,7 @@ export const PUBLIC_PLANS = [
     features: [
       "Up to 3 people",
       "All 4 AIs for everyone",
-      higherLimits("Pro"),
+      usageLine("team"),
       "Nebulux Code and Nebulux in Chrome for everyone",
       "10 published websites, unlimited games",
       "Download a ZIP, two-way GitHub sync allowed",

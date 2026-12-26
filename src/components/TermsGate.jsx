@@ -20,11 +20,11 @@ const POINTS = [
   "Nebulux AI is owned and operated by Nebulux LLC. If you pay for something and it arrives late or not at all, contact support@nebuluxai.com: if we can't deliver something you paid for, we refund what you paid for the part you didn't get. Payments are turned off right now.",
   "You're 13 or older. If you're under 18, a parent or guardian agrees to these terms with you. An account whose birthday is under 13 is deleted, and entering a false birthday breaks the terms.",
   "Be kind and safe: no bullying, hate, threats, adult content, scams or anything illegal, in chats or in websites and games you make.",
-  "Never share passwords, card numbers or private details (your address, school or phone number) with the AI or on pages you publish. What you type to the AI goes to Google Gemini, or Cloudflare's AI when Gemini is busy, and Google may use it to improve its products.",
+  "Never share passwords, card numbers or private details (your address, school or phone number) with the AI or on pages you publish. What you type to the AI goes to Google Gemini, or Cloudflare's AI when Gemini is busy, and Google may use it to improve its products. What's in apps you connect goes only to Cloudflare's AI, which doesn't learn from it.",
   "Your username is public: other people see it in games, on leaderboards and next to your comments. Pick a nickname, not your full real name.",
   "The AI can make mistakes. Check important answers, and don't rely on it for medical, legal or money decisions.",
   "Websites and games you publish are public. You're responsible for them, and we can take down anything that breaks the rules.",
-  "We store your password only scrambled (hashed), so no one can read it, not even us. We never store your card: our payment providers keep it and charge it for renewals. We never sell your data, including your birthday, password or other sign-in details. See the Privacy Policy for what we collect and why.",
+  "We store your password only scrambled (hashed), so no one can read it, not even us. We never store card numbers. We never sell your data, including your birthday, password or other sign-in details. Monitor, our admin page, shows accounts, how much people use the AI, and published websites and games, never chats or messages. See the Privacy Policy for what we collect and why.",
 ];
 
 export default function TermsGate({ user, onDone }) {

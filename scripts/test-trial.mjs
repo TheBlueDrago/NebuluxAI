@@ -182,7 +182,9 @@ assert(g.status === 403, "only admins can change plans");
   const { TRIAL_WORDS, DISCOUNT_ON } = await import("../cloudflare-lib/offers.js");
   assert(legal.split(TRIAL_WORDS.replace(/^Enjoy/, "")).length >= 3, "the Terms and the Privacy Policy both say: " + TRIAL_WORDS);
   assert(!/no free trial/i.test(legal) && !/coming soon and can't be bought yet\. There is no/i.test(legal), "the Terms no longer say there is no free trial");
-  assert(/No credit card is needed/.test(legal) && /goes back to the Free plan, unless you choose to buy Pro/.test(legal) && /One free week per person/.test(legal), "the Terms say: no card, back to Free unless you buy, one per person");
+  assert(/No credit card is needed/.test(legal) && /The week is 7 days, counted from when your account is made\. Then the account goes back to the Free plan by itself: nothing is charged and nothing renews\. Buying Pro will be possible once payments open\./.test(legal) && /One free week per person/.test(legal), "the Terms say: no card, 7 days, then back to Free by itself, one per person");
+  const { TRIAL_DAYS } = await import("../cloudflare-lib/offers.js");
+  assert(TRIAL_DAYS === 7, "a free week is 7 days");
   assert(DISCOUNT_ON || !/20%|new-member discount/i.test(legal), "the Terms don't promise the after-trial discount while it's off");
   assert(/Payments are turned off for now/.test(legal), "the Terms still say payments are turned off");
 }

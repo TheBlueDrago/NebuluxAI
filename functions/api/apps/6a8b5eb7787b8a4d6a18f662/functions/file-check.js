@@ -41,7 +41,7 @@ async function contents(name, bytes) {
 
 async function aiVerdict(apiKey, name, c) {
   const prompt = [
-    "You check files uploaded to a website builder used by kids, before they're added to a website.",
+    "You check files uploaded to a website builder used by people 13 and older, before they're added to a website.",
     'Decide if the file is harmful: malware or malicious code (stealing data, cookies or passwords, crypto miners, wallet drainers, hidden redirects or downloads), phishing or scam pages, adult/sexual content, very violent or hateful content, or anything illegal.',
     "Normal website code, pictures and text are NOT harmful. Be fair: only say harmful when it really is.",
     'Reply with ONLY JSON: {"harmful": true|false, "reason": "short reason if harmful"}',

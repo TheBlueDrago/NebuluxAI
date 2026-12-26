@@ -55,6 +55,7 @@ import useDialogFocus from "@/hooks/useDialogFocus";
 import { isNetworkError, OFFLINE_NOTE } from "@/lib/netError";
 import { privateInfoOnPage } from "@/lib/privateInfo";
 import { isErrNote } from "@/lib/errNote";
+import { builtLabel } from "@/lib/builtLabel";
 
 const STORE_KEY = DESIGNER_STORE_KEY;
 const TAKEN_KEY = "infinity-ai-taken-sites";
@@ -106,7 +107,7 @@ AI CHAT FOR VISITORS: when the user wants an AI chatbot, assistant, helper or an
 Put the complete HTML document inside ONE \`\`\`html code block, with your explanation outside it (see EXPLAIN YOUR WORK).
 When the user asks for changes to an existing site, follow the EDIT MODE instructions if given; otherwise output the FULL updated HTML document.
 
-PAYMENTS: never add a checkout, billing, payment or "buy" page unless the user explicitly asks for one — a normal site has no products, no prices and no payment buttons. Only when the user asks for a billing, checkout, pricing, payment or "buy" page, use Blackhole's built-in payment system — the same hosted checkout this platform uses. Never use Stripe, PayPal, or your own card form, and never ask the buyer for card numbers.
+PAYMENTS: never add a checkout, billing, payment or "buy" page unless the user explicitly asks for one — a normal site has no products, no prices and no payment buttons. Only when the user asks for a billing, checkout, pricing, payment or "buy" page, use Nebulux AI's own checkout, as described here. Never add another company's checkout or your own card form, and never ask the buyer for card numbers.${PLANS_OPEN ? "" : ` Payments aren't open on Nebulux AI yet, so say this outside the code: "Buying isn't open on Nebulux AI yet. The buy buttons will work once it is."`}
 1) Declare the products inside the document exactly like this:
 <script type="application/json" id="nebulux-products">[{"id":"basic","name":"Basic","price":"9.99","currency":"USD"}]</script>
 Product ids are lowercase letters, numbers and hyphens; price is major units as a string and must be at least 0.50.
@@ -151,10 +152,10 @@ function loadState() {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      return { siteName: p.siteName || p.name || "my-site", messages: p.messages || [], members: p.members || [], projectId: p.projectId || genId() };
+      return { siteName: p.siteName || p.name || "my-site", messages: p.messages || [], projectId: p.projectId || genId() };
     }
   } catch {}
-  return { siteName: "my-site", messages: [], members: [], projectId: genId() };
+  return { siteName: "my-site", messages: [], projectId: genId() };
 }
 
 function genId() {
@@ -191,32 +192,18 @@ function suggestNames(n, projectId) {
   return out;
 }
 
-function capFor(plan) {
-  if (plan === "secret" || plan === "enterprise") return 5;
-  if (plan === "team" || plan === "pro") return 3;
-  return 2;
-}
-
-function initialOf(s) {
-  return (s || "?").trim().charAt(0).toUpperCase();
-}
-
 export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgrade, aiExhausted, onSpendAI, aiCodeExhausted, onSpendAICode, galaxy5Exhausted, onSpendGalaxy5, space5Exhausted, onSpendSpace5, plan, lightMode, onToggleLight }) {
   const shell = useAppShell();
   const initial = loadState();
   const [projectId, setProjectId] = useState(initial.projectId);
   const [siteName, setSiteName] = useState(initial.siteName);
   const [messages, setMessages] = useState(initial.messages);
-  const [members, setMembers] = useState(initial.members);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState(null);
   const [pagePath, setPagePath] = useState("");
   const [previewMode, setPreviewMode] = useState("preview");
   const [reloadKey, setReloadKey] = useState(0);
-  const [showInvite, setShowInvite] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteErr, setInviteErr] = useState("");
   const [showPublish, setShowPublish] = useState(false);
   useEscape(showPublish, () => setShowPublish(false));
   const dialogRef = useDialogFocus(showPublish);
@@ -229,8 +216,6 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
   const [nameTaken, setNameTaken] = useState(false);
   const [isRepublish, setIsRepublish] = useState(false);
   const opusAllowed = hasProFeatures(plan);
-  // Custom domains: everyone.
-  const domainAllowed = true; // every plan, Free included (owner, 2026-09-27)
   const [domainInput, setDomainInput] = useState("");
   const [domainOpen, setDomainOpen] = useState({ key: 0, host: "" });
   const [selectedAi, setSelectedAi] = useDesignerAi(plan);
@@ -344,7 +329,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
     setSaveState("saving");
     const save = () => {
       try {
-        localStorage.setItem(STORE_KEY, JSON.stringify({ siteName, messages: trimForStorage(messages, isHtmlMsg), members, projectId }));
+        localStorage.setItem(STORE_KEY, JSON.stringify({ siteName, messages: trimForStorage(messages, isHtmlMsg), projectId }));
       } catch {}
     };
     const t = setTimeout(() => {
@@ -357,7 +342,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
       window.removeEventListener("beforeunload", save);
       save();
     };
-  }, [siteName, messages, members, projectId]);
+  }, [siteName, messages, projectId]);
 
   // Account autosave (functions/.../site-draft.js): the site being worked on, published or not,
   // also goes to the account, so it comes back on another device or after this browser's data is
@@ -482,10 +467,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
     };
   }, [siteName, showPublish, user?.id]);
 
-  const effPlan = plan;
-  const cap = capFor(plan);
-  const ownerInitial = initialOf(user?.full_name || user?.email || "U");
-  const canAdd = members.length < cap - 1;
+  const ownerInitial = shell?.avatarInitial || "";
 
   const isCodeAi = selectedAi === "code";
   const isGalaxy = selectedAi === "opus5";
@@ -706,27 +688,6 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
     }
   };
 
-  const addMember = () => {
-    const e = inviteEmail.trim().toLowerCase();
-    if (!e) return;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) {
-      setInviteErr("Enter a valid email.");
-      return;
-    }
-    if (members.includes(e)) {
-      setInviteErr("Already added.");
-      return;
-    }
-    if (!canAdd) {
-      setInviteErr(`Your ${effPlan} plan allows ${cap} people total (including you).`);
-      return;
-    }
-    setMembers((m) => [...m, e]);
-    setInviteEmail("");
-    setInviteErr("");
-    setShowInvite(false);
-  };
-
   const confirmPublish = async () => {
     const n = siteAddress(siteName);
     if (!n) { setPublishErr("Enter a website name."); return; }
@@ -761,8 +722,8 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
       list.push({ name: n, projectId });
       localStorage.setItem(TAKEN_KEY, JSON.stringify(list));
       setPublishUrl(`https://${n}.nebuluxai.com`);
-      // Typed a custom domain in the publish box (Pro and up): connect it now and show the DNS steps.
-      if (domainAllowed && domainInput.trim()) setDomainOpen({ key: Date.now(), host: domainInput.trim() });
+      // Typed a custom domain in the publish box: connect it now and show the DNS steps.
+      if (domainInput.trim()) setDomainOpen({ key: Date.now(), host: domainInput.trim() });
       setShowPublish(false);
       setSiteName(n); // the project goes by its address from now on, so the dashboard finds the published site
       setPublishedAt(Date.now());
@@ -860,35 +821,9 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
 
         {/* Right cluster */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
-          <div className="hidden sm:flex items-center -space-x-2">
-            <div
-              className="hidden lg:flex w-8 h-8 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 items-center justify-center text-xs font-bold text-[#fff] ring-2 ring-slate-900"
-              title="You"
-            >
-              {ownerInitial}
-            </div>
-            {members.map((m, i) => (
-              <div
-                key={i}
-                className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-200 ring-2 ring-slate-900"
-                title={m}
-              >
-                {initialOf(m)}
-              </div>
-            ))}
-            {canAdd && (
-              <button
-                onClick={() => setShowInvite((s) => !s)}
-                title="Add people to this project"
-                className="w-8 h-8 rounded-full bg-slate-800 border border-dashed border-slate-600 flex items-center justify-center text-slate-300 hover:text-white hover:border-indigo-500 ring-2 ring-slate-900 transition-colors"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          {/* nothing can be bought while plans are "coming soon" */}
-          {PLANS_OPEN && (
+          {/* not while plans can't be bought, not for people who have Pro already (the free week too), and not
+              before the plan is known */}
+          {PLANS_OPEN && shell?.planShown && !hasProFeatures(shell.planShown) && (
             <button
               onClick={onUpgrade}
               className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-600 to-fuchsia-600 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
@@ -906,49 +841,6 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
           </button>
         </div>
       </header>
-
-      {/* Invite popover */}
-      <AnimatePresence>
-        {showInvite && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            className="absolute right-4 top-16 z-30 w-72 bg-slate-900 border border-slate-700/60 rounded-xl shadow-2xl p-3"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-semibold text-white">People on this project</p>
-              <button onClick={() => setShowInvite(false)} className="text-slate-400 hover:text-white">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-slate-400 mb-2">
-              {cap} people max on your plan (incl. you) · {members.length + 1}/{cap} used
-            </p>
-            <div className="flex items-center gap-2">
-              <input aria-label="Email to add"
-                type="email"
-                value={inviteEmail}
-                onChange={(e) => { setInviteEmail(e.target.value); setInviteErr(""); }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") addMember();
-                }}
-                placeholder="email@example.com"
-                className="flex-1 min-w-0 bg-slate-800/70 border border-slate-700/50 rounded-lg px-2.5 py-2 text-sm text-white outline-none focus:border-indigo-500/50"
-              />
-              <button
-                onClick={addMember}
-                disabled={!inviteEmail.trim()}
-                className="px-3 py-2 rounded-lg bg-indigo-600 text-[#fff] text-sm font-medium hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                Add
-              </button>
-            </div>
-            {inviteErr && <p role="alert" className="text-xs text-red-400 mt-2">{inviteErr}</p>}
-            <p className="text-xs text-slate-500 mt-2">This keeps their email with your project. They aren't emailed, and can't open it from their account yet.</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Body */}
       <div className="relative z-10 flex-1 flex flex-col md:flex-row overflow-hidden">
@@ -995,7 +887,7 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
                     {built ? (
                       <div className="space-y-2">
                         {m.note && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.note}</p>}
-                        <span className="block text-emerald-300 font-medium">✓ {m.made === "zip" ? "Website uploaded" : ["template", "published", "showcase", "code", "draft"].includes(m.made) ? "Website opened" : "Website updated"}</span>
+                        <span className="block text-emerald-300 font-medium">✓ {builtLabel(messages, i, "Website")}</span>
                         {m === lastAi && !loading && !sendExhausted && (
                           // One tap to improve the site (each is a normal message, so it's charged like one).
                           <div className="flex flex-wrap gap-1.5 pt-1">
@@ -1180,10 +1072,6 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
                 plan={plan}
                 onUpgrade={onUpgrade}
                 user={user}
-                members={members}
-                cap={cap}
-                canAdd={canAdd}
-                onInvite={() => setShowInvite(true)}
                 onPublish={() => setShowPublish(true)}
                 builds={versions}
                 onRestore={(content) => { setMessages((m) => [...m, { role: "ai", content, made: "restore" }]); setPreviewMode("preview"); }}
@@ -1255,35 +1143,21 @@ export default function WebsiteDesigner({ onToggleSidebar, onOpenProfile, onUpgr
                 </span>
               </div>
               <p className="text-slate-400 text-xs mt-2">You pick the name — the .nebuluxai.com ending always stays.</p>
-              {/* Their own domain (Pro and up). Grey with an Upgrade button on the free plan. */}
+              {/* Their own domain: every plan, Free included (owner, 2026-09-27) */}
               <div className="mt-4">
-                <p className={`text-sm ${domainAllowed ? "text-slate-300" : "text-slate-500"}`}>Connect your custom domain</p>
-                <div className="mt-1.5 flex items-center gap-2">
-                  <input
-                    value={domainInput}
-                    onChange={(e) => setDomainInput(e.target.value)}
-                    disabled={!domainAllowed}
-                    placeholder="www.yourdomain.com"
-                    aria-label="Your custom domain"
-                    spellCheck={false}
-                    className={`flex-1 min-w-0 rounded-xl px-3 py-2 text-sm outline-none border ${domainAllowed ? "bg-slate-800 border-slate-700/50 focus:border-indigo-500/60 text-white" : "bg-slate-800/40 border-slate-700/30 text-slate-500 placeholder:text-slate-600 cursor-not-allowed"}`}
-                  />
-                  {!domainAllowed && (
-                    <button type="button" onClick={onUpgrade} className="shrink-0 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-3 py-2 text-xs font-semibold text-[#fff] hover:opacity-90">
-                      Upgrade
-                    </button>
-                  )}
-                </div>
-                <p className="text-slate-500 text-xs mt-1.5">
-                  {domainAllowed
-                    ? "Optional. After you publish, we'll show the one setting to add where you bought the domain."
-                    : "Use your own address (like www.mybakery.com) with Pro and higher plans."}
-                </p>
-                {domainAllowed && (
-                  <button type="button" onClick={() => setDomainOpen({ key: Date.now(), host: "" })} className="mt-1 text-xs text-indigo-300 hover:text-indigo-200 underline">
-                    Already connected one? Check or change your domain
-                  </button>
-                )}
+                <p className="text-sm text-slate-300">Connect your custom domain</p>
+                <input
+                  value={domainInput}
+                  onChange={(e) => setDomainInput(e.target.value)}
+                  placeholder="www.yourdomain.com"
+                  aria-label="Your custom domain"
+                  spellCheck={false}
+                  className="mt-1.5 w-full min-w-0 rounded-xl px-3 py-2 text-sm outline-none border bg-slate-800 border-slate-700/50 focus:border-indigo-500/60 text-white"
+                />
+                <p className="text-slate-500 text-xs mt-1.5">Optional, for a domain you already own. After you publish, we'll show the records to add where you bought it.</p>
+                <button type="button" onClick={() => setDomainOpen({ key: Date.now(), host: "" })} className="mt-1 text-xs text-indigo-300 hover:text-indigo-200 underline">
+                  Already connected one? Check or change your domain
+                </button>
               </div>
               <p className="text-slate-400 text-xs mt-2">
                 Anyone on the internet can see it, so leave out private things like your home address, passwords or card numbers.

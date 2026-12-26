@@ -39,7 +39,9 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   const { createHash } = await import("node:crypto");
   const { LEGAL_UPDATED, LEGAL_REV, LEGAL_VERSION, LEGAL_HASH, LEGAL_UPDATED_TEXT } = await import(pathToFileURL(R + "cloudflare-lib/legalDate.js").href);
   const legal = readFileSync(R + "src/pages/Legal.jsx", "utf8").split("\r\n").join("\n");
-  const hash = createHash("sha256").update(legal).digest("hex").slice(0, 16);
+  // the contact details on both pages count too: a new postal address or phone number is a change people get to see
+  const co = await import(pathToFileURL(R + "src/lib/company.js").href);
+  const hash = createHash("sha256").update([legal, co.CONTACT_EMAIL, co.CONTACT_PHONE, co.POSTAL_ADDRESS, co.DMCA_AGENT].join("\n")).digest("hex").slice(0, 16);
   if (process.argv.includes("--hash")) console.log("LEGAL_HASH for Legal.jsx as it is now:", hash);
   assert(
     hash === LEGAL_HASH,
@@ -67,7 +69,7 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   const chat = fn("chatCompletion.js");
   // One wording everywhere (Vidish 2026-12-23): "Google Gemini, or Cloudflare's AI when Gemini is busy".
   const both = legal.split("Google Gemini, or Cloudflare's AI when Gemini is busy").length - 1;
-  if (/env\.AI\.run|@cf\/meta\/llama/.test(chat)) assert(/Cloudflare's own AI \(Workers AI\) writes the answer instead/.test(legal) && both >= 8, `Privacy: the Workers AI backup is named wherever answers come from the AI (${both} places)`);
+  if (/env\.AI\.run|@cf\/meta\/llama/.test(chat)) assert(/Cloudflare's own AI \(Workers AI\) writes the answer instead/.test(legal) && both >= 7, `Privacy: the Workers AI backup is named wherever answers come from the AI (${both} places)`);
   assert(!/Google's is busy|Google is busy|Google's Gemini|servers to Google to|goes to Google to/.test(legal), "Privacy: no other wording for who writes the answers");
   const css = ["src/components/public-type.css", "src/pages/landing-lux.css", "index.html"].map((p) => { try { return readFileSync(R + p, "utf8"); } catch { return ""; } }).join("\n");
   if (/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(css)) assert(/load a font from Google Fonts, so your browser connects to Google/.test(legal), "Privacy: Google Fonts is named while the app loads a font from it");
@@ -182,5 +184,50 @@ assert(isOverdue({ version: "2026-09", at: new Date(STARTED).toISOString() }, 0,
   // Ownership, the same in all three Terms.
   assert(/You own what you make with Nebulux AI, .{0,80}as far as the law allows\. Some parts can belong to others/.test(legal) && /you can use them under their own licenses\./.test(legal), "Terms: people own what they make, except parts that belong to others");
   // Messages stay private in Orbit too.
-  assert(/They never show your chats, the messages you send the AI or its answers, in Nebulux AI or in Nebulux Orbit, or your messages with friends\./.test(legal), "Privacy: our admin tools never show chats, in Nebulux AI or Orbit, or messages between friends");
+  assert(/Monitor never shows anyone's messages\. Not your chats, not the messages you send the AI or its answers, in Nebulux AI or in Nebulux Orbit, and not your messages with friends\./.test(legal), "Privacy: Monitor never shows chats, in Nebulux AI or Orbit, or messages between friends");
+}
+
+// The 2026-12-25 re-test: names, prices, Monitor, connected apps, keeping times and rights are written down, and they
+// are the ones in the code.
+{
+  const { readFileSync } = await import("node:fs");
+  const src = (p) => readFileSync(R + p, "utf8");
+  const page = src("src/pages/Legal.jsx").replace(/\s+/g, " ").replace(/\{" "\}/g, " ").replace(/ +/g, " ");
+  const legal = page.replace(/<[^>]+>/g, "").replace(/ +/g, " ");
+  const terms = legal.slice(legal.indexOf("export function Terms"), legal.indexOf("export function Privacy")), priv = legal.slice(legal.indexOf("export function Privacy"));
+  const fn = (n) => src("functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/" + n);
+  const { MONTHLY, yearlyTotal, ORBIT_PLANS } = await import(pathToFileURL(R + "cloudflare-lib/planPrices.js").href);
+  const { siteLimit } = await import(pathToFileURL(R + "cloudflare-lib/publishLimits.js").href);
+  const { TEAM_CAP } = await import(pathToFileURL(R + "cloudflare-lib/teams.js").href);
+  const orbit = (id) => "$" + (ORBIT_PLANS[id].cents / 100).toFixed(2);
+  assert(terms.includes(`Free: $0. Nebulux AI, our everyday AI, and up to ${siteLimit("free")} published websites.`) && terms.includes(`Pro: $${MONTHLY.pro} a month, or $${yearlyTotal(MONTHLY.pro)} a year.`) && terms.includes(`up to ${siteLimit("pro")} published websites.`) && terms.includes(`Team: $${MONTHLY.team} a month, or $${yearlyTotal(MONTHLY.team)} a year, for up to ${TEAM_CAP.team + 1} people.`) && siteLimit("team") === siteLimit("pro"), "Terms: every plan's name, price and number of websites is the code's");
+  assert(terms.includes(`Orbit Free ($0), Orbit Starter (${orbit("orbit-starter")} a month) and Orbit Expert (${orbit("orbit-expert")} a month)`), "Terms: Orbit's plans and prices are the ones checkout would charge");
+  assert(!/\bMax\b/.test(legal) && Object.keys(MONTHLY).join() === "pro,team", "no plan is named that doesn't exist");
+  // Team
+  assert(terms.includes(`up to ${TEAM_CAP.team} more`) && /only the owner pays/.test(terms) && /"line_items\[0\]\[quantity\]": "1"/.test(src("cloudflare-lib/stripe.js")) && /We don't email them: the plan works for them as soon as they sign in/.test(terms) && !/resend|sendEmail/i.test(fn("team-invite.js")), "Terms: how many people a Team has, who pays, and how they get in");
+  // Stripe is the one payment company, and nothing goes there while payments are off
+  const { PAYMENTS_ON } = await import(pathToFileURL(R + "cloudflare-lib/payments.js").href);
+  assert(/Stripe — will take the payments and keep your card once payments open\./.test(priv) === !PAYMENTS_ON && !/payment providers?\b/i.test(legal), "the payment company has a name, and its line says payments aren't open while they aren't");
+  // Monitor
+  assert(/Monitor is the admin page our team uses/.test(terms) && /It never shows anyone's chats or messages\./.test(terms) && page.includes('<h2 id="team">What our team can see</h2>') && page.includes('to="/privacy#team"') && /"\/privacy#team"/.test(src("src/components/ClaudeSettings.jsx")) && /Monitor, our admin page, shows/.test(src("src/components/TermsGate.jsx")), "Monitor is explained in the Terms, the Privacy Policy, Settings and the user agreement");
+  const { readdirSync } = await import("node:fs");
+  const forAdmins = readdirSync(R + "functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions").filter((n) => /^(admin|monitor)-/.test(n));
+  assert(forAdmins.length >= 8 && forAdmins.every((n) => !/draft/i.test(fn(n))) && /Monitor doesn't show drafts you haven't published/.test(priv), "and it shows no unpublished drafts");
+  // Connected apps: one section holds it all, and it's what the server does (test-apps-stay-private.mjs)
+  const part = priv.slice(priv.indexOf("Connected apps This is everything about the apps you connect"), priv.indexOf("What our team can see Our team runs"));
+  assert(part.length > 2000 && /only Cloudflare's AI \(Workers AI\), never Google Gemini/.test(part) && /we never sell it, never use it for ads and never use it to train AI models/.test(part) && /up to every 20 minutes/.test(part) && /no AI is used for it/.test(part) && /Your next three messages in that chat may be about it/.test(part) && /const APPS_NEAR = 6; \/\/ three questions/.test(src("src/lib/chatHistory.js")), "Privacy: everything about connected apps is in one place");
+  assert(/Only Cloudflare's AI writes answers about your connected apps, never Google Gemini/.test(terms) && page.split('id="connected-apps"').length === 3 && /const cloudflareOnly = /.test(fn("chatCompletion.js")), "Terms: a section of its own, saying the same");
+  assert(!/What's sent to Gemini is also covered|What it reads is sent with your question to Google Gemini/.test(legal), "nothing still says what's in an app goes to Gemini");
+  // Keeping times
+  const { NETWORK_WINDOW_DAYS } = await import(pathToFileURL(R + "cloudflare-lib/networks.js").href);
+  const auth = src("cloudflare-lib/auth.js"), two = fn("two-step.js");
+  assert(priv.includes("a device stays signed in for 60 days") && /SESSION_DAYS = 60;/.test(auth) && /for two-step verification for 90 days/.test(priv) && /REMEMBER_DAYS = 90;/.test(two) && /A sign-up code works for 15 minutes, a two-step code for 10 minutes and a password reset link for an hour\./.test(priv) && /sha\(code\), Date\.now\(\) \+ 15 \* 60 \* 1000/.test(auth) && /sha\(token\), Date\.now\(\) \+ 60 \* 60 \* 1000/.test(auth) && /expirationTtl: 600/.test(two) && NETWORK_WINDOW_DAYS === 30 && /came from the same internet address 30 days/.test(priv), "Privacy: how long sign-ins and codes last");
+  assert(/latest 200 messages from our contact form and the latest 300 error reports/.test(priv) && /MAX_KEEP = 200;/.test(src("cloudflare-lib/contact.js")) && /OFFSET 300/.test(src("cloudflare-lib/errorlog.js")) && /latest 200 messages for each website/.test(priv) && /KEEP = 200;/.test(src("cloudflare-lib/inbox.js")) && /\]\.slice\(-6\)/.test(src("functions/v1/whatsapp.js")) && /your last six messages to Nebulux AI there and its answers/.test(priv), "Privacy: how much of the rest is kept");
+  assert(/after a|for 12 months/.test(priv) && /until you delete them|while your account is open/.test(priv), "Privacy: and everything else stays while the account is open");
+  // Rights, contact details and the floor under our liability
+  assert(/Your rights Wherever you live/.test(priv) && /We answer within 30 days\./.test(priv) && /We never treat you worse for asking\./.test(priv), "Privacy: people's rights, and when we answer");
+  assert(page.split("<Reach />").length === 3 && /<Phone \/>/.test(page) && !/CONTACT_EMAIL = "/.test(page), "both pages end with the same contact details, from src/lib/company.js");
+  const { POSTAL_ADDRESS, DMCA_AGENT } = await import(pathToFileURL(R + "src/lib/company.js").href);
+  assert((POSTAL_ADDRESS || /\{POSTAL_ADDRESS && /.test(page)) && (DMCA_AGENT || /\{DMCA_AGENT && /.test(page)), "an address or agent we don't have yet is left out, never made up");
+  assert(/what you paid us in the 12 months before the claim, or 100 US dollars, whichever is more\./.test(terms), "Terms: our liability to someone who paid nothing isn't zero");
 }

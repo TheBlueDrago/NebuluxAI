@@ -110,7 +110,7 @@ assert(calls >= 8, `found the owner emails to check (${calls})`);
 
 // The Privacy Policy still says it, so the two can't drift apart without this test noticing.
 const legal = fs.readFileSync(path.join(R, "src/pages/Legal.jsx"), "utf8");
-assert(/Our team doesn't read your chats or what you send the AI, and our admin tools can't show them/.test(legal) && /People's messages stay private, even from us/.test(legal), "the Privacy Policy promises the team doesn't read messages and the admin tools can't show them");
+assert(/Our team doesn't read your chats or what you send the AI, and Monitor, our admin page, can't show them/.test(legal) && /People's messages stay private, even from us/.test(legal), "the Privacy Policy promises the team doesn't read messages and the admin tools can't show them");
 
 if (failed) {
   console.log(`\n${failed} failed`);

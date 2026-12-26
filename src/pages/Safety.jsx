@@ -28,7 +28,7 @@ const SECTIONS = [
       "Your plan and what you use are counted on our server, so they can't be changed or reset from a browser.",
       "New passwords that are easy to guess, like the ones on attackers' lists, can't be used.",
       "After too many wrong passwords or sign-up codes, signing in to that account pauses for a few minutes, so nobody can keep guessing.",
-      "Admin tools, like changing someone's plan, only work for our team, and that's checked on the server every time. They never show anyone's chats or messages.",
+      "Monitor, our admin page, only works for our team, and that's checked on the server every time. It never shows anyone's chats or messages.",
       "In games, comments and shared chats, other people see the username you pick, never your email address or the name from your Google account.",
       "You can delete your account, and every site and game in it, whenever you like (Settings → Account → Delete account).",
       "Your email address is never shown on your published sites or in the gallery.",
@@ -78,7 +78,7 @@ const PARENTS = [
   "The AI is told to keep what it writes suitable for teens, and published pages are checked before they go live.",
   "In Nebulux Games, two people who both agreed to be friends can message each other, and some online games have a chat. Both are filtered: swear words are hidden, and links, phone numbers and other personal details aren't sent.",
   "The chat asks before sending anything that looks like a phone number, home address, password or card number, and a flag under every AI reply lets you report one that isn't right.",
-  "Chats are saved with the account, so they show on every device it signs in on. Our admin tools never show them. You can download a copy of an account's data (Settings → Security), or delete the account and everything in it (Settings → Account).",
+  "Chats are saved with the account, so they show on every device it signs in on. Monitor, our admin page, never shows them. You can download a copy of an account's data (Settings → Security), or delete the account and everything in it (Settings → Account).",
 ];
 
 // Safety work people can see, newest first. Only list what's live.
@@ -86,7 +86,8 @@ const RECENT = [{
   month: "December 2026",
   items: [
     "An account whose birthday is under 13 is deleted, with everything in it, and that email can't sign up again with a different birthday.",
-    "Our admin tools can't show anyone's chats or messages.",
+    "Monitor, our admin page, can't show anyone's chats or messages.",
+    "What's in the apps you connect goes only to Cloudflare's AI, which doesn't keep it or learn from it.",
     "In games, comments and shared chats, people see the username you picked. Until you pick one, they don't see a name at all, never the one from your email or Google account.",
     "Someone who's suspended or banned can't message friends, comment, share chats or publish, and their websites and games go offline. Deleting the account and signing up again doesn't get around it.",
     "Settings → Privacy lists the chats you've shared, and lets you stop sharing each one.",

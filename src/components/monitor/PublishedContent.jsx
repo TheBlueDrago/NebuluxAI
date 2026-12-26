@@ -251,7 +251,7 @@ export default function PublishedContent() {
         </div>
         <div className="max-w-4xl mx-auto px-4 py-5 space-y-3">
           <p className="text-xs text-slate-500">
-            Red: inappropriate for kids, copyright copy, phishing or 50%+ malware · Yellow: might be harmful · Green: looks safe. Use "AI check" for a closer look, or "Set flag" when
+            Red: not suitable for teenagers, copyright copy, phishing or 50%+ malware · Yellow: might be harmful · Green: looks safe. Use "AI check" for a closer look, or "Set flag" when
             you know better (your flag resets if the page changes).
           </p>
           {!items && (

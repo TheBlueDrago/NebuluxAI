@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, CreditCard, Sparkles, Users, Clock, ArrowRight } from "lucide-react";
 import { useAppShell } from "@/components/AppShellContext";
 import { TRIAL_WORDS } from "../../../cloudflare-lib/offers.js";
+import { PLANS_OPEN } from "@/lib/salesOpen";
 import PurchaseHistory from "@/components/profile/PurchaseHistory";
 import UsageLimits from "@/components/chat/UsageLimits";
 
@@ -44,7 +45,7 @@ export default function SubscriptionPanel({ onBack, onManagePeople }) {
 
   let status;
   if (!plan) status = "Loading your plan…";
-  else if (source === "trial") status = `${TRIAL_WORDS} Your free week of Pro lasts until ${fmtDate(endsAt)} (${timeLeft(endsAt)}). After that you're back on Free unless you choose to buy Pro. No card needed.`;
+  else if (source === "trial") status = `${TRIAL_WORDS} Your free week of Pro lasts until ${fmtDate(endsAt)} (${timeLeft(endsAt)}). After that you're back on Free${PLANS_OPEN ? ", unless you choose to buy Pro" : ""}. No card needed.`;
   else if (source === "paid") status = "Paid. You can change your card or cancel any time.";
   else if (source === "grant") status = endsAt ? `Given to you by Nebulux AI until ${fmtDate(endsAt)}.` : "Given to you by Nebulux AI, with no end date.";
   else if (source === "member") status = credits.plan === "enterprise" ? "Through your organization's Enterprise plan." : "Through your team's plan.";

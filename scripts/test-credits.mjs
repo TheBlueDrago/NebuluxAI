@@ -111,6 +111,33 @@ stale.ownerPlan = "free";
 await T.saveTeam(kv, stale);
 assert((await C.entitlement(kv, req, member)).plan === "free", "no team access once the owner's plan is gone");
 assert((await T.myTeam(kv, owner, "team", 0)).cap === 2, "Team: the owner can add 2 people (3 in total)");
+// The owner hasn't opened the app for weeks: what they really have now decides, not the last time they were here.
+{
+  const { DatabaseSync } = await import("node:sqlite");
+  const { useOwnDb } = await import(R + "cloudflare-lib/published.js");
+  const sql = new DatabaseSync(":memory:");
+  sql.exec("CREATE TABLE rows (id TEXT, entity TEXT, data TEXT, created_by_id TEXT, created_date TEXT, updated_date TEXT)");
+  const buy = (id, status) => sql.prepare("INSERT INTO rows (id, entity, data) VALUES (?, 'Base44Purchase', ?)").run(id, JSON.stringify({ appUserId: "own", productId: "team", status }));
+  buy("p1", "paid");
+  const stmt = (q, a = []) => ({ bind: (...x) => stmt(q, x), first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }), run: async () => sql.prepare(q).run(...a) });
+  const away = async (days, plan) => T.saveTeam(kv, { ...(await T.readTeam(kv, "own")), ownerPlan: plan, ownerPlanAt: new Date(Date.now() - days * 86400000).toISOString() });
+  const member2 = async () => (await C.entitlement(kv, req, member)).plan;
+  store.delete("grant:own");
+  useOwnDb({ prepare: (q) => stmt(q) });
+  await away(60, "team");
+  assert((await member2()) === "team", "a paid team keeps working when its owner hasn't opened the app for two months");
+  sql.prepare("UPDATE rows SET data = ?").run(JSON.stringify({ appUserId: "own", productId: "team", status: "canceled" }));
+  assert((await member2()) === "team", "(it's looked up at most once a day)");
+  await away(2, "team");
+  assert((await member2()) === "free", "and ends for everyone within a day of the owner's plan ending, even if the owner never comes back");
+  await C.applyGrant(kv, "own", { plan: "team", planExpiresAt: new Date(Date.now() + 86400000).toISOString() });
+  await away(2, "free");
+  assert((await member2()) === "team", "a Team plan we gave the owner counts too");
+  useOwnDb(null);
+  await away(60, "team");
+  assert((await member2()) === "free", "when it can't be looked up, a very old record stops counting");
+  assert(!/wix/i.test((await T.leave(kv, owner)).message), "an owner who leaves is told where to cancel");
+}
 
 // Enterprise: seats set by an admin; every kind of credit comes from one shared pool
 fresh();

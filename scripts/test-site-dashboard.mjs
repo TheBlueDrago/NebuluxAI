@@ -73,7 +73,7 @@ const sd = read("src/components/designer/SiteDashboard.jsx");
 assert(["SiteSignIns", "SiteAI", "SiteVariables"].every((c) => new RegExp(`: site \\? <${c} site=\\{siteName\\} /> : needsSite\\(`).test(sd)), "Sign in, AI and Variables wait for the published website");
 assert(/filter\(\{ name: siteName \}\)/.test(sd) && /siteName=\{siteAddress\(siteName\) \|\| "my-site"\}/.test(wd) && /setSiteName\(n\);/.test(wd), "the website is looked up by its real address");
 assert(/setDomainKey\(Date\.now\(\)\)/.test(sd) && /openKey=\{domainKey\}/.test(sd), "Domains has a button that opens the domain window");
-assert(/disabled=\{!inviteEmail\.trim\(\)\}/.test(wd) && /setInviteErr\(""\); \}\}/.test(wd), "Invite's Add waits for an email, and its message goes away when typing");
+assert(!/invite/i.test(wd) && !/invite|members|People on this/i.test(sd), "nobody is offered to invite people to a project until that really works (it only wrote a name down)");
 const sv = read("src/components/designer/SiteVariables.jsx");
 assert(/<fieldset disabled=\{vars === null\}/.test(sv) && /if \(saved\) setForm/.test(sv), "Variables: nothing to type into before it has loaded, and what was typed stays when saving fails");
 

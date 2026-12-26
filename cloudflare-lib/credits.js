@@ -20,7 +20,7 @@
 //   its credits, "orgusage:<ownerId>:<YYYY-MM>" ({ ai, aiCode, galaxy5, space5 }).
 // Stored in the PUBLISHED_HTML KV namespace (already bound to this Pages project)
 // under their own key prefixes.
-import { base44 } from "./published.js";
+import { base44, ownDatabase } from "./published.js";
 import { teamFor, seatsOf } from "./teams.js";
 import { offerFor, OFFER_TAG } from "./offers.js";
 import { CREDIT_PACKS } from "./creditPacks.js";
@@ -112,8 +112,20 @@ export async function boughtPlanOf(request, userId) {
   }
 }
 
-// An admin looking at someone else: my-team only answers for the caller, so read the
-// (admin-readable) Team rows directly.
+// A team owner's own plan right now, for the people on their team when the owner hasn't opened the app for a day
+// (teams.js): what they were given, or what they bought. null when it can't be checked.
+async function ownerPlanNow(kv, ownerId) {
+  const db = ownDatabase();
+  if (!db) return null;
+  const { results } = await db.prepare("SELECT data FROM rows WHERE entity = 'Base44Purchase' AND json_extract(data, '$.appUserId') = ?").bind(ownerId).all();
+  const grant = await getJSON(kv, `grant:${ownerId}`, null);
+  let best = grant && grant.plan && !(grant.planExpiresAt && new Date(grant.planExpiresAt) < new Date()) ? grant.plan : "free";
+  for (const row of results || []) {
+    const p = JSON.parse(row.data);
+    if (p.status === "paid" && RANK[p.productId] > (RANK[best] || 0)) best = p.productId;
+  }
+  return best;
+}
 
 // Server-owned bonus balance: seeded from the admin snapshot, plus each promo redemption and
 // each paid credit pack (creditPacks.js) once.
@@ -206,7 +218,7 @@ export async function entitlement(kv, request, user, { other = false } = {}) {
     basePlanOf(kv, request, user, grant, details, purchases),
     syncBonus(kv, request, user, grant, purchases),
   ]);
-  const team = await teamFor(kv, user, base);
+  const team = await teamFor(kv, user, base, (id) => ownerPlanNow(kv, id));
   let plan = base;
   if (team && RANK[team.plan] > RANK[plan]) {
     plan = team.plan;

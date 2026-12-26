@@ -3,8 +3,8 @@
 //   cloudflare-lib/planTotals.js mayUseTier; owner 2026-12-23). No page may say the Free plan has more than Nebulux AI.
 // - The AI chooser has no "Buy credits" label (per-AI credits are gone; every AI shares one usage pool).
 // - While payments are off, the Help assistant never tells anyone to buy something.
-// - The plan cards promise higher usage limits than Free, so payments can't be turned on before Pro's and Team's
-//   limits are set above Free's (cloudflare-lib/creditSession.js POOL_LIMITS).
+// - The plan cards show the usage limits the server counts with, never more. Payments can't be turned on before Pro's
+//   and Team's limits are set above Free's (cloudflare-lib/creditSession.js POOL_LIMITS).
 // Run: node scripts/test-plan-claims.mjs
 import { readFileSync } from "node:fs";
 const assert = (c, m) => {
@@ -63,7 +63,6 @@ assert(/On the Free plan you can use Nebulux AI\. The stronger AIs, Galaxy, Spac
     assert(!at.length, "not on any page: " + why + " " + at.join(", "));
   }
   assert(/<strong>Remixing:<\/strong> anyone signed in can remix a public game\./.test(read("src/pages/Legal.jsx")) && /people can remix their own copy of it/.test(read("src/pages/chat/GamesDesigner.jsx")), "the Terms and the publish box say other people can remix a public game");
-  assert(/<Btn onClick=\{onInvite\}><Plus className="w-4 h-4" \/> Add someone<\/Btn>/.test(read("src/components/designer/SiteDashboard.jsx")) && !/>Editor</.test(read("src/components/designer/SiteDashboard.jsx")), "a person added to a project isn't called an editor: they can't open it yet");
 }
 
 // The chooser: no buying, and an AI is only off when the shared limit is used up.
@@ -86,19 +85,23 @@ const { TRIAL_ON } = await import(new URL("../cloudflare-lib/offers.js", import.
 assert(!TRIAL_ON || /New accounts get a free week of Pro, with no credit card, then go back to Free\. One per person\./.test(HELP_RULES), "Help assistant: knows about the free week of Pro");
 void setPaymentsForTests;
 
-// The plan cards promise higher limits than Free (Pro) and than Pro (Team). Until the owner sets those limits,
-// every plan gets Free's, so payments must stay off.
-const { POOL_LIMITS } = await import(new URL("../cloudflare-lib/creditSession.js", import.meta.url).href);
-const limitsAreFree = (s) => / once plans open/.test(s);
-const plans = read("src/lib/publicPlans.js");
-const promisesMore = /higherLimits\("Free"\)/.test(plans) && /higherLimits\("Pro"\)/.test(plans);
-assert(promisesMore, "the Pro and Team cards get their usage-limit line from higherLimits()");
+// The plan cards, the shop, the pricing page and the Terms all say what the server gives (2026-12-25: the cards said
+// "Higher usage limits" while the Terms said they're the same on every plan). Until the owner sets the paid plans'
+// limits, every plan has Free's, so payments must stay off.
+const { POOL_LIMITS, limitsFor } = await import(new URL("../cloudflare-lib/creditSession.js", import.meta.url).href);
 {
-  // Until then no page says someone on Pro has more right now: "once plans open" (the free week of Pro has Free's limits).
   const L = await import(new URL("../src/lib/publicPlans.js", import.meta.url).href);
-  assert(PAYMENTS_ON || limitsAreFree(L.higherLimits("Free")), "the cards say the higher limits come once plans open: " + L.higherLimits("Free"));
-  const now = files("src").filter((f) => f !== "src/lib/publicPlans.js" && /"[^"]*higher usage limits[^"]*"/i.test(read(f)));
-  assert(PAYMENTS_ON || !now.length, "no other page promises higher limits now " + now.join(", "));
+  const num = (x) => x.toLocaleString("en-US");
+  for (const id of ["free", "pro", "team"]) {
+    const l = limitsFor(id), line = L.usageLine(id), same = id !== "free" && l.session === POOL_LIMITS.free.session && l.week === POOL_LIMITS.free.week;
+    assert(line.includes(`${num(l.session)} tokens every 5 hours and ${num(l.week)} a week`) && /the same as Free for now/.test(line) === same, `${id}'s card shows its real limits: ${line}`);
+    assert(L.PUBLIC_PLANS.find((p) => p.id === id).features.includes(line), `the public card for ${id} uses that line`);
+  }
+  for (const f of ["src/pages/Billing.jsx", "src/components/Subscriptions.jsx"]) assert(/usageLine\("pro"\)/.test(read(f)) && /usageLine\("team"\)/.test(read(f)), f + " uses it too");
+  const legal = read("src/pages/Legal.jsx");
+  assert(L.ALL_PLANS_SAME === /Right now the limits are the same on every plan\./.test(legal) && (!L.ALL_PLANS_SAME || legal.includes("100,000 tokens")), "the Terms say the limits are the same on every plan exactly while they are");
+  const more = files("src").concat("cloudflare-lib/helpguide.js", "cloudflare-lib/pagemeta.js", "cloudflare-lib/guides.js").filter((f) => /(higher|highest|more|bigger) (usage )?limits/i.test(read(f).replace(/^\s*(\/\/|\*).*$/gm, "").replace(/ALL_PLANS_SAME \? "[^"]*" : "[^"]*"/g, "")));
+  assert(!L.ALL_PLANS_SAME || !more.length, "no page promises higher limits while there are none " + more.join(", "));
   // Each person on a team has their own limits (openPool is asked with the person's own ID).
   const shared = files("src").filter((f) => /shares? its usage limits|Shared by everyone on it|Shared usage limit/i.test(read(f)));
   assert(!shared.length && /openPool\(env\.DB, user\.id,/.test(read("functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/chatCompletion.js")), "no page says a team shares one limit: everyone has their own " + shared.join(", "));
@@ -108,4 +111,4 @@ assert(promisesMore, "the Pro and Team cards get their usage-limit line from hig
 }
 const above = (a, b) => !!a && !!b && a.session > b.session && a.week > b.week;
 const limitsSet = above(POOL_LIMITS.pro, POOL_LIMITS.free) && above(POOL_LIMITS.team, POOL_LIMITS.pro);
-assert(!PAYMENTS_ON || !promisesMore || limitsSet, "payments stay off until Pro's and Team's usage limits are set above Free's, as the plan cards promise (now: " + Object.keys(POOL_LIMITS).join(", ") + ")");
+assert(!PAYMENTS_ON || limitsSet, "payments stay off until Pro's and Team's usage limits are set above Free's (now: " + Object.keys(POOL_LIMITS).join(", ") + ")");

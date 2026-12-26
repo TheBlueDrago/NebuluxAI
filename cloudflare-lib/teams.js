@@ -7,8 +7,9 @@
 //   teamof:<email>  -> ownerId (which team a member belongs to)
 //
 // A team exists for anyone whose own plan is Team, Secret or Enterprise (or an admin). Members get
-// the team plan while the owner still has it: ownerPlan is refreshed whenever the owner
-// uses the app, and a record not refreshed for OWNER_STALE_DAYS stops granting access.
+// the team plan while the owner still has it: ownerPlan is refreshed whenever the owner uses the app, and looked up
+// (at most once a day) when a member uses it and the owner hasn't: a paid team keeps working while its owner is away,
+// and ends when their plan does. Only when it can't be looked up for OWNER_STALE_DAYS does it stop granting access.
 export const TEAM_PLANS = ["team", "secret", "enterprise", "admin"];
 export const TEAM_CAP = { team: 2, secret: 4, admin: 4 };
 
@@ -78,7 +79,8 @@ function teamActive(team) {
 
 // For credits: which shared pool (if any) this user draws Nebulux Code from, and the
 // plan a membership gives. basePlan is the user's own plan (admin, grant or payment).
-export async function teamFor(kv, user, basePlan) {
+// lookUp(ownerId) -> the owner's own plan right now, or null when it can't be checked (credits.js ownerPlanNow).
+export async function teamFor(kv, user, basePlan, lookUp) {
   if (["team", "secret", "enterprise"].includes(basePlan)) {
     await refreshOwnerPlan(kv, user, basePlan);
     return { plan: basePlan, teamId: user.id };
@@ -88,7 +90,16 @@ export async function teamFor(kv, user, basePlan) {
   const ownerId = await kv.get(`teamof:${email}`);
   if (!ownerId || ownerId === user.id) return null;
   const team = await readTeam(kv, ownerId);
-  if (!team || !team.memberEmails.includes(email) || !teamActive(team)) return null;
+  if (!team || !team.memberEmails.includes(email)) return null;
+  if (lookUp && Date.now() - new Date(team.ownerPlanAt || 0).getTime() > 24 * 3600 * 1000) {
+    const now = await lookUp(ownerId).catch(() => null);
+    if (now) {
+      team.ownerPlan = now;
+      team.ownerPlanAt = new Date().toISOString();
+      await saveTeam(kv, team).catch(() => {});
+    }
+  }
+  if (!teamActive(team)) return null;
   return { plan: memberPlan(team.ownerPlan), teamId: ownerId };
 }
 
@@ -168,7 +179,7 @@ export async function removeMembers(kv, owner, emails) {
 }
 
 // A member leaves right away; an owner is marked as leaving (their plan ends with the
-// subscription, which they cancel on Wix).
+// subscription, which they cancel on Stripe's page: billing-portal.js).
 export async function leave(kv, user) {
   const own = await readTeam(kv, user.id);
   if (own) {
@@ -177,7 +188,7 @@ export async function leave(kv, user) {
     return {
       ok: true,
       role: "owner",
-      message: "Your team stays active until your plan ends. Cancel the Wix subscription too to stop future charges.",
+      message: "Your team stays active until your plan ends. To stop it from renewing, cancel it in Settings → Billing → Subscription and team.",
     };
   }
   const email = cleanEmail(user.email);

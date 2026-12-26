@@ -938,7 +938,7 @@ export const GUIDES = [
         heading: "Your privacy",
         list: [
           "Nebulux AI never sells what it reads from Zoom, and other people can't see it.",
-          "What it reads goes with your question to the AI to write the answer, and stays only in that chat until you delete it.",
+          "What it reads goes with your question to Cloudflare's AI to write the answer, and stays only in that chat until you delete it. That AI doesn't keep it or learn from it.",
           "Questions? Use the contact page. The Privacy Policy has the details.",
         ],
       },

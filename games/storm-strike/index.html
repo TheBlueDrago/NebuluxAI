@@ -6,7 +6,7 @@
 <title>Storm Strike - Nebulux AI</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#7ec8ff;font-family:"Segoe UI",Arial Black,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#1b0f4a;font-family:"Segoe UI",Arial Black,Arial,sans-serif;user-select:none;-webkit-user-select:none}
 canvas{display:block;touch-action:none}
 #wallet{position:fixed;top:14px;left:16px;z-index:6;display:flex;gap:10px;font-weight:900;color:#fff;flex-wrap:wrap}
 #wallet span{background:rgba(0,0,0,.45);padding:7px 14px;border-radius:20px;font-size:16px}
@@ -103,10 +103,12 @@ body.home .hud,body.home #touch{display:none!important}
 body.lobby #storm{display:none!important}
 #lobbyhud{left:0;right:0;bottom:84px;width:max-content;max-width:calc(100vw - 24px);margin:0 auto;box-sizing:border-box;background:rgba(0,0,0,.5);padding:6px 14px;border-radius:12px;font-weight:900;font-size:13px;text-align:center}
 #lobbybar button{white-space:nowrap}
-/* No keyboard, no key hints; and on a phone held sideways the inventory would cover the joystick (SKINS has the same things). */
+body.lobby #msg{top:62%;text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 12px rgba(0,0,0,.55)}
+/* No keyboard, no key hints; and on a phone the inventory would cover the joystick or the board (SKINS has the same things). */
 @media (pointer:coarse){.kbd{display:none}#lobbyhud{font-size:11px;padding:5px 10px}#lobbybar button{font-size:14px;padding:12px 16px}}
 @media (pointer:coarse){#inv{max-height:calc(100vh - 444px)!important}}
-@media (pointer:coarse) and (max-height:620px){#inv{display:none!important}}
+@media (pointer:coarse) and (max-height:620px),(pointer:coarse) and (max-width:600px){#inv{display:none!important}}
+@media (pointer:coarse) and (max-height:500px){#msg{font-size:26px!important}}
 @media (max-width:600px){#msg{font-size:25px!important;width:calc(100vw - 24px);white-space:normal}}
 /* Scrollbars in the game's own colors */
 :root{color-scheme:dark}
@@ -145,6 +147,16 @@ body.lobby #storm{display:none!important}
  #lobbymodes{padding:12px!important}#lobbymodes .mb{padding:8px 14px;margin:4px;font-size:14px}#lobbymodes h2{font-size:24px!important}#lobbymodes div{margin-top:4px!important;margin-bottom:4px!important}#lmPlay{padding:10px 48px!important}#lobbymodes p{margin:4px auto 6px!important}
  #results{padding-top:7vh!important}#resTitle{font-size:40px!important}#resText{margin:8px auto 14px!important}
 }
+/* The cover while the island is being built (2026-12-25). Before, that was a plain blue page with an empty green map, and it stayed like that if 3D couldn't start. */
+#loading{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;background:radial-gradient(circle at 50% 30%,#4a22a8,#1b0f4a 70%)}
+#loading.off{display:none}
+#loading h1{font-size:min(54px,12vw);font-style:italic;font-weight:900;line-height:1.15;padding:0 .1em;background:linear-gradient(#fff36b,#ff9a1f);-webkit-background-clip:text;background-clip:text;color:transparent}
+#loading p{font-size:16px;font-weight:700;max-width:440px;margin:12px auto 20px;line-height:1.5}
+#ldBar{width:min(280px,70vw);height:10px;margin:0 auto;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+#ldBar i{display:block;width:40%;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffe14a,#ff9a1f);will-change:transform;animation:ldgo 1.2s ease-in-out infinite alternate}
+@keyframes ldgo{to{transform:translateX(150%)}}
+#ldAgain{display:none;font:900 18px "Segoe UI",Arial;padding:12px 34px;border:0;border-radius:12px;background:linear-gradient(#ffe14a,#ffb000);color:#3a2300;box-shadow:0 5px 0 #b86d00;cursor:pointer}
+#loading.bad #ldBar{display:none}#loading.bad #ldAgain{display:inline-block}
 /* A shorter end screen on narrow phones */
 @media (max-width:600px){#resTitle{font-size:44px!important}}
 
@@ -158,7 +170,17 @@ body.lobby #storm{display:none!important}
 </style>
 </head>
 <body>
-<div id="mini" class="hud"><canvas id="mc" width="170" height="170" style="width:100%;height:100%;border-radius:9px"></canvas></div>
+<div id="loading"><div><h1>STORM STRIKE</h1><p id="ldText">Getting the island ready...</p><div id="ldBar"><i></i></div><button id="ldAgain" onclick="location.reload()">TRY AGAIN</button></div></div>
+<script>
+// If the game can't start, the cover says why instead of staying on an empty screen.
+(()=>{const box=document.getElementById("loading"),text=document.getElementById("ldText");
+window.ssCover=(t,bad)=>{text.textContent=t;box.className=bad?"bad":""};
+window.ssFail=why=>{if(box.className)return;ssCover(why==="net"?"The 3D part of the game didn't download. Check your internet connection, then try again.":why==="gl"?"This browser can't show 3D graphics right now. Turn on graphics acceleration in its settings, or open the game in another browser.":"The game couldn't start. Please try again.",true)};
+const can3D=()=>{try{const c=document.createElement("canvas");return !!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){return false}};
+addEventListener("error",e=>{if(e.message&&!box.className)ssFail(!window.THREE?"net":can3D()?"":"gl")});
+setTimeout(()=>{if(!box.className)text.textContent="Still building the island. This can take a minute on a slower device."},9000)})();
+</script>
+<div id="mini" class="hud"><canvas id="mc" width="340" height="340" style="width:100%;height:100%;border-radius:9px"></canvas></div>
 <div id="storm" class="hud">STORM SHRINKING IN 60s</div>
 <div id="chatbox" style="display:none;position:fixed;right:16px;top:70px;z-index:7;width:300px;color:#fff;font:800 13px 'Segoe UI',Arial">
 <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:10px 10px 0 0"><span id="chathead" style="cursor:pointer">CHAT <span style="opacity:.6;font-size:11px">(<span class="kbd">Enter or </span>tap to type)</span></span><button id="chatmute" style="font:800 11px Arial;border:0;border-radius:6px;padding:2px 6px;cursor:pointer;background:#fff;color:#222">Mute</button></div>
@@ -217,9 +239,10 @@ body.lobby #storm{display:none!important}
 <div class="tb" id="tHeal" style="left:30px;bottom:320px;width:60px;height:60px;background:rgba(82,224,90,.4)">HEAL</div>
 <div class="tb" id="tReload" style="right:40px;bottom:350px;width:60px;height:60px">RELOAD</div>
 <div class="tb" id="tLoot" style="left:30px;bottom:250px;width:60px;height:60px">OPEN</div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="ssFail('net')"></script>
 <script>
-(()=>{
+// (started a moment later, so the cover is on the screen before the building begins)
+setTimeout(()=>{
 const $=id=>document.getElementById(id);
 const R=(a,b)=>a+Math.random()*(b-a);
 // The island (was 520 across): sea all round it, so you can swim.
@@ -239,7 +262,7 @@ const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,unif
 const sky=new THREE.Mesh(new THREE.SphereGeometry(850,32,16),skyMat);scene.add(sky);
 // Cartoon clouds
 const cloudMat=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x8899aa,emissiveIntensity:.35});
-for(let i=0;i<26;i++){const g=new THREE.Group();for(let j=0;j<5;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(R(8,15),10,8),cloudMat);s.position.set(j*10-20,R(-3,3),R(-6,6));g.add(s)}g.position.set(R(-450,450),R(110,170),R(-450,450));scene.add(g)}
+for(let i=0;i<26;i++){const g=new THREE.Group();for(let j=0;j<5;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(R(8,15),10,8),cloudMat);s.position.set(j*10-20,R(-3,3),R(-6,6));g.add(s)}g.position.set(R(-450,450),R(185,245),R(-450,450));scene.add(g)}
 
 scene.add(new THREE.HemisphereLight(0xcfe9ff,0x5a8a3a,.75));
 const sun=new THREE.DirectionalLight(0xfff2d0,1.0);
@@ -365,7 +388,7 @@ const ARENA={x:-(HALF-125),z:HALF-125,half:80};
 const inArena=(x,z)=>Math.abs(x-ARENA.x)<ARENA.half+10&&Math.abs(z-ARENA.z)<ARENA.half+10;
 function applyIsland(mi){const T=ISLAND_MAPS[mi%ISLAND_MAPS.length];const c=tg.attributes.color;
  for(let i=0;i<c.count;i++){let r=baseCols[i*3],g=baseCols[i*3+1],b=baseCols[i*3+2];if(T.tint){const l=(r+g+b)/3;r=l*.6*T.tint[0]*1.6;g=l*.6*T.tint[1]*1.6;b=l*.6*T.tint[2]*1.6}c.setXYZ(i,r,g,b)}c.needsUpdate=true;
- skyMat.uniforms.lo.value.setRGB(...T.lo);skyMat.uniforms.hi.value.setRGB(...T.hi);scene.fog.color.setHex(T.fog);sun.intensity=T.sun}
+ skyMat.uniforms.lo.value.setRGB(...T.lo);skyMat.uniforms.hi.value.setRGB(...T.hi);scene.fog.color.setHex(T.fog);sun.intensity=T.sun;drawMapBase(T.sun<.7?.6:1)}
 function themeForArena(mi){const M=ARENA_MAPS[mi%ARENA_MAPS.length];applyIsland(M.night?2:0)}
 // Maps (voted on before every match, like veck.io). Arena maps for 1v1, 2v2 and Gunfight; island
 // themes for the battle royale. A map's layout is made from its own seed, so everyone online sees the same one.
@@ -424,14 +447,15 @@ let topBoard=null,KIOSK=null;
  const W=HUB.half*2+2;for(const[dx,dz,w,d]of[[0,-HUB.half-.6,W,1.2],[0,HUB.half+.6,W,1.2],[-HUB.half-.6,0,1.2,W],[HUB.half+.6,0,1.2,W]])addBox(w,1.6,d,HUB.x+dx,HUB.y,HUB.z+dz,0xffffff);
  // Leaderboard
  const c=document.createElement("canvas");c.width=1024;c.height=600;const tex=new THREE.CanvasTexture(c);
- const bd=new THREE.Mesh(new THREE.PlaneGeometry(26,15.2),new THREE.MeshBasicMaterial({map:tex}));bd.position.set(HUB.x,HUB.y+11,HUB.z-HUB.half+2);scene.add(bd);
- addBox(1,4,1,HUB.x-11,HUB.y,HUB.z-HUB.half+2,0x555555);addBox(1,4,1,HUB.x+11,HUB.y,HUB.z-HUB.half+2,0x555555);
+ const bd=new THREE.Mesh(new THREE.PlaneGeometry(26,15.2),new THREE.MeshBasicMaterial({map:tex}));const bz=HUB.z+HUB.half-2;bd.position.set(HUB.x,HUB.y+11,bz);bd.rotation.y=Math.PI;scene.add(bd);
+ const bk=new THREE.Mesh(new THREE.PlaneGeometry(26,15.2),mat(0x1b0f4a));bk.position.set(HUB.x,HUB.y+11,bz+.1);scene.add(bk);
+ addBox(1,4,1,HUB.x-11,HUB.y,bz,0x555555);addBox(1,4,1,HUB.x+11,HUB.y,bz,0x555555);
  topBoard={c,tex};drawTop();
  // Shop stand
- KIOSK={x:HUB.x+HUB.half-8,z:HUB.z+4};
+ KIOSK={x:HUB.x-HUB.half+7,z:HUB.z+15};
  addBox(8,3,4,KIOSK.x,HUB.y,KIOSK.z,0xff9a1f);addBox(9,.6,5,KIOSK.x,HUB.y+6,KIOSK.z,0xe64a3c);
  for(const dx of[-4,4])addBox(.5,3,.5,KIOSK.x+dx,HUB.y+3,KIOSK.z,0x8b6b4a);
- label("SHOP",KIOSK.x,HUB.y+9,KIOSK.z);label("LOBBY",HUB.x,HUB.y+22,HUB.z-HUB.half+2)})();
+ label("SHOP",KIOSK.x,HUB.y+9,KIOSK.z);label("LOBBY",HUB.x,HUB.y+22,bz)})();
 // The lobby board takes turns: trophies, ranked, wins (every 6 seconds).
 var TOPS={top:[],topR:[],topW:[]},topPage=0;
 function setTops(m){if(Array.isArray(m))TOPS.top=m;else for(const k of["top","topR","topW"])if(Array.isArray(m[k]))TOPS[k]=m[k];drawTop()}
@@ -727,7 +751,7 @@ addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===renderer.domElement;$("lockhint").style.display=started&&!locked&&!touch&&!lockFailed?"block":"none";document.body.classList.toggle("playing",locked);if(!locked){mouseDown=false;P.zoom=false}});
 $("lockhint").addEventListener("mousedown",e=>{e.stopPropagation();lockMouse()});
 let lockFailed=false;document.addEventListener("pointerlockerror",()=>{lockFailed=true;$("lockhint").style.display="none"});
-addEventListener("mousemove",e=>{if(!started||touch||!P.alive||(!locked&&!lockFailed))return;const s=P.zoom?.0012:.0024;P.yaw-=e.movementX*s;P.pitch=Math.max(-1.2,Math.min(.9,P.pitch-e.movementY*s))});
+addEventListener("mousemove",e=>{if(!started||touch||!P.alive||(!locked&&!lockFailed))return;const s=P.zoom?.0012:.0024;if(e.movementY)P.looked=true;P.yaw-=e.movementX*s;P.pitch=Math.max(-1.2,Math.min(.9,P.pitch-e.movementY*s))});
 addEventListener("wheel",e=>{if(!started)return;P.sel=(P.sel+(e.deltaY>0?1:-1)+P.inv.length)%P.inv.length;hud()});
 addEventListener("resize",()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
 // Touch controls
@@ -735,7 +759,7 @@ const touch=matchMedia("(pointer:coarse)").matches;const stickV={x:0,y:0};
 if(touch){const st=$("stick"),kn=$("knob");let sid=null,lid=null,lx=0,ly=0;
  st.addEventListener("touchstart",e=>{sid=e.changedTouches[0].identifier;e.preventDefault()});
  addEventListener("touchmove",e=>{for(const t of e.changedTouches){if(t.identifier===sid){const r=st.getBoundingClientRect();let dx=t.clientX-r.left-60,dy=t.clientY-r.top-60;const d=Math.hypot(dx,dy);if(d>45){dx*=45/d;dy*=45/d}kn.style.left=35+dx+"px";kn.style.top=35+dy+"px";stickV.x=dx/45;stickV.y=dy/45}
- else if(t.identifier===lid){P.yaw-=(t.clientX-lx)*.006;P.pitch=Math.max(-1.2,Math.min(.9,P.pitch-(t.clientY-ly)*.006));lx=t.clientX;ly=t.clientY}}},{passive:false});
+ else if(t.identifier===lid){P.looked=true;P.yaw-=(t.clientX-lx)*.006;P.pitch=Math.max(-1.2,Math.min(.9,P.pitch-(t.clientY-ly)*.006));lx=t.clientX;ly=t.clientY}}},{passive:false});
  addEventListener("touchend",e=>{for(const t of e.changedTouches){if(t.identifier===sid){sid=null;stickV.x=stickV.y=0;kn.style.left=kn.style.top="35px"}if(t.identifier===lid)lid=null}});
  renderer.domElement.addEventListener("touchstart",e=>{const t=e.changedTouches[0];if(t.clientX>innerWidth*.35){lid=t.identifier;lx=t.clientX;ly=t.clientY}});
  const b=(id,dn,up)=>{$(id).addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();dn()});if(up)$(id).addEventListener("touchend",e=>{e.preventDefault();up()})};
@@ -1064,14 +1088,28 @@ function hud(){const s=P.inv[P.sel],w=weapon();
  if(LOBBY)return;if(duel())drawBoard();else if(READY&&started&&P.alive&&teamsLeft===0)end(true)}
 let flashT=0;function flash(t,d){const m=$("msg");m.textContent=t;m.style.opacity=1;flashT=d}
 function feed(t){const f=$("feed");const d=document.createElement("div");d.textContent=t;f.prepend(d);setTimeout(()=>d.remove(),5000);while(f.children.length>6)f.lastChild.remove()}
-const mc=$("mc").getContext("2d");
-function minimap(){const s=170/WORLD;mc.fillStyle="#4c9a45";mc.fillRect(0,0,170,170);
- mc.fillStyle="#d8c9a3";for(const p of POIS)if(p[0]){mc.beginPath();mc.arc((p[1]+HALF)*s,(p[2]+HALF)*s,9,0,7);mc.fill()}
+const mc=$("mc").getContext("2d");mc.scale(2,2);
+// The map: the real island from above (sea, beaches, lakes, towns and cities), drawn once for each island theme.
+// (it was a plain green square with a few sand dots)
+const mapImg=document.createElement("canvas");mapImg.width=mapImg.height=221*2;
+function drawMapBase(light){const k=mapImg.getContext("2d"),im=k.createImageData(221,221),c=tg.attributes.color,sea=water.material.color;
+ for(let i=0;i<c.count;i++){const y=pos.getY(i);let q;
+  if(y<WATER){const d=Math.max(.6,1-(WATER-y)*.025)*light;q=[sea.r*d,sea.g*d,sea.b*d]}
+  else if(y<WATER+3)q=[.93*light,.85*light,.62*light];
+  else{const l=1+y*.014;q=[c.getX(i)*l,c.getY(i)*l,c.getZ(i)*l]}
+  im.data.set([q[0]*255,q[1]*255,q[2]*255,255],i*4)}
+ const t=document.createElement("canvas");t.width=t.height=221;t.getContext("2d").putImageData(im,0,0);k.imageSmoothingEnabled=true;k.drawImage(t,0,0,442,442);
+ const m=442/WORLD,box=(x,z,w,d,col)=>{k.fillStyle=col;k.fillRect((x-w/2+HALF)*m,(z-d/2+HALF)*m,w*m,d*m)};
+ for(const p of CITIES){box(p[1],p[2],220,220,"#5d636e");for(let a=-88;a<=88;a+=44)for(let b=-88;b<=88;b+=44)box(p[1]+a,p[2]+b,28,28,(a+b)%3?"#c3ccd8":"#94a5b8")}
+ for(const p of POIS)if(p[0])[[0,0],[-34,-22],[30,-26],[-26,30],[34,24]].forEach(([a,b],j)=>box(p[1]+a,p[2]+b,22,22,"#"+roofCols[j].toString(16).padStart(6,"0")));
+ box(HUB.x,HUB.z,64,64,"#f3e3bd");box(ARENA.x,ARENA.z,160,160,"#8a8f99")}
+drawMapBase(1);
+function minimap(){const s=170/WORLD;mc.drawImage(mapImg,0,0,170,170);
  mc.strokeStyle="#fff";mc.lineWidth=2;mc.beginPath();mc.arc((storm.tcx+HALF)*s,(storm.tcz+HALF)*s,storm.target*s,0,7);mc.stroke();
  mc.strokeStyle="#b04dff";mc.lineWidth=3;mc.beginPath();mc.arc((storm.cx+HALF)*s,(storm.cz+HALF)*s,storm.r*s,0,7);mc.stroke();
  mc.fillStyle="#7df9ff";for(const r of remoteList())mc.fillRect((r.mesh.position.x+HALF)*s-3,(r.mesh.position.z+HALF)*s-3,6,6);
  mc.fillStyle="#ff4545";for(const b of bots)if(b.alive&&b.mesh.position.distanceTo(P.pos)<70){mc.fillRect((b.mesh.position.x+HALF)*s-2,(b.mesh.position.z+HALF)*s-2,4,4)}
- const x=(P.pos.x+HALF)*s,z=(P.pos.z+HALF)*s;mc.save();mc.translate(x,z);mc.rotate(-P.yaw+Math.PI);mc.fillStyle="#ffe14a";mc.beginPath();mc.moveTo(0,6);mc.lineTo(-4,-4);mc.lineTo(4,-4);mc.fill();mc.restore()}
+ const x=(P.pos.x+HALF)*s,z=(P.pos.z+HALF)*s;mc.save();mc.translate(x,z);mc.rotate(-P.yaw+Math.PI);mc.fillStyle="#ffe14a";mc.beginPath();mc.moveTo(0,8);mc.lineTo(-5,-5);mc.lineTo(0,-2);mc.lineTo(5,-5);mc.closePath();mc.strokeStyle="#000";mc.lineWidth=2.5;mc.stroke();mc.fill();mc.restore()}
 
 // Sound (tiny synth)
 let actx;function sfx(f,vol){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.type="square";o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.3,actx.currentTime+.12);
@@ -1159,7 +1197,7 @@ function startOnline(){const btn=$("play");if(waitingWs){try{waitingWs.close()}c
 // Lobby: walk around the plaza with everyone else in it (no fighting there).
 let LOBBY=false;
 function enterLobby(){$("results").style.display="none";applyIsland(0);setTimeout(()=>{const el=$("lobbyrank");if(el)el.textContent=rankText()},0);$("menu").style.display="none";$("vote").style.display="none";VOTE=null;resetGame();LOBBY=true;started=true;$("shop").style.display="none";document.body.classList.remove("home");$("menu").style.display="none";$("lobbyhud").style.display="block";document.body.classList.add("lobby");$("lobbybar").style.display="flex";$("bpBtn").style.display="block";$("chatbox").style.display="block";drawInv();$("inv").style.display="block";lockMouse();
- P.pos.set(HUB.x+R(-6,6),HUB.y+.1,HUB.z+R(4,10));P.vel.set(0,0,0);P.yaw=0;dropping=false;
+ const side=innerWidth<innerHeight?2:6;P.pos.set(HUB.x+R(-side,side),HUB.y+.1,HUB.z-R(9,14));P.vel.set(0,0,0);P.yaw=Math.PI;P.pitch=innerWidth<innerHeight?0:-.1;camera.fov=70;dropping=false;
  Object.assign(storm,{r:5000,target:5000,cx:0,cz:0,tcx:0,tcz:0,timer:1e9,shrinking:false,dmg:0});
  flash("WELCOME TO THE LOBBY!",1.6);hud();
  let ws;try{ws=new WebSocket(MP_URL)}catch(e){flash("COULDN'T REACH OTHER PLAYERS",2);return}
@@ -1249,7 +1287,7 @@ function playOn(players,mapI){READY=false;P.matchStart=performance.now();if(touc
   else{duelLoadout();flash(`${duel().toUpperCase()}! FIRST TO ${winKills()} · TODAY'S FREE GUN: ${WEAPONS[dailyFree()].name}`,2.6)}
  }else{
  // sky drop: start high in the sky above a random spot, glide down
- const a=R(0,6.28);P.pos.set(Math.cos(a)*HALF*.45,130,Math.sin(a)*HALF*.45);P.vel.set(0,0,0);dropping=true;flash(touch?"SKYDIVING! STEER WITH THE JOYSTICK":"SKYDIVING! STEER WITH WASD",2.5);
+ const a=R(0,6.28);P.pos.set(Math.cos(a)*HALF*.45,130,Math.sin(a)*HALF*.45);P.vel.set(0,0,0);P.yaw=Math.atan2(P.pos.x,P.pos.z);P.looked=false;dropping=true;flash(touch?"SKYDIVING! STEER WITH THE JOYSTICK":"SKYDIVING! STEER WITH WASD",2.5);
  for(const pl of players)addRemote(pl);}
  spawnBots();READY=true;hud()}
 function end(win,by){if(!started)return;started=READY=false;$("board").style.display="none";$("respawn").style.display="none";P.mesh.visible=true;setTimeout(netClose,400);
@@ -1323,7 +1361,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   P.mesh.userData.ra.rotation.x=-1.35-P.pitch*.8;P.mesh.userData.la.rotation.x=-1.2-P.pitch*.8;
   if(dropping){P.mesh.rotation.x=-.9;P.mesh.userData.la.rotation.x=P.mesh.userData.ra.rotation.x=-2.8}else if(P.slideT>0){P.mesh.rotation.x=.75;P.mesh.position.y-=.6;P.mesh.userData.ll.rotation.x=P.mesh.userData.rl.rotation.x=-1.2}else P.mesh.rotation.x=0;
   // shooting
-  if(keys.ArrowLeft)P.yaw+=2.6*dt;if(keys.ArrowRight)P.yaw-=2.6*dt;if(keys.ArrowUp)P.pitch=Math.min(.9,P.pitch+1.6*dt);if(keys.ArrowDown)P.pitch=Math.max(-1.2,P.pitch-1.6*dt);
+  if(keys.ArrowLeft)P.yaw+=2.6*dt;if(keys.ArrowRight)P.yaw-=2.6*dt;if(keys.ArrowUp||keys.ArrowDown)P.looked=true;if(dropping&&!P.looked)P.pitch=-.1-.34*Math.min(1,Math.max(0,(P.pos.y-heightAt(P.pos.x,P.pos.z))/130));if(keys.ArrowUp)P.pitch=Math.min(.9,P.pitch+1.6*dt);if(keys.ArrowDown)P.pitch=Math.max(-1.2,P.pitch-1.6*dt);
   P.cd-=dt;if(mouseDown&&!dropping)shoot();
   if(P.reloading>0){P.reloading-=dt;if(P.reloading<=0){const s=P.inv[P.sel],need=magOf(P.inv[P.sel].k)-s.ammo,take=Math.min(need,P.reserve);s.ammo+=take;P.reserve-=take;hud()}}
   P.kick=(P.kick||0)*Math.exp(-14*dt);
@@ -1370,7 +1408,13 @@ for(const c of CITIES)city(...c);buildStatic();
 applyCos();hud();loop();
 // Players start in the lobby (L leaves it for the menu).
 enterLobby();
-})();
+// The cover goes once the lobby has really been drawn.
+let coverUp=true;const uncover=()=>{if(coverUp){coverUp=false;$("loading").className="off"}};
+requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(uncover)));setTimeout(uncover,4000);
+// The browser can take the graphics away for a moment (low memory, a sleeping laptop); three.js puts them back.
+renderer.domElement.addEventListener("webglcontextlost",()=>ssCover("The graphics stopped. Bringing them back... If nothing happens, try again.",true));
+renderer.domElement.addEventListener("webglcontextrestored",()=>{$("loading").className="off"});
+},40);
 </script>
 </body>
 </html>

@@ -1,21 +1,38 @@
 import React, { useEffect, useRef, useState } from "react";
 import { answer, onDialog } from "@/lib/dialogs";
-import { Check, Copy, ExternalLink, Link2, Mail, MessageSquare, Code2, Share2, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Link2, Loader2, Mail, MessageSquare, Code2, Share2, X } from "lucide-react";
 
-// The share card: the chat it shares, its link with a big Copy button, and ways to send it.
+// The share card. First it says what the link does and asks; no link exists until "Create link" is pressed. Then the
+// link with a big Copy button, and ways to send it.
 function ShareCard({ d, onClose }) {
-  const [copied, setCopied] = useState(!!d.copied);
-  const copy = async () => {
+  const [url, setUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [copied, setCopied] = useState(false);
+  const copy = async (what = url) => {
     try {
-      await navigator.clipboard.writeText(d.url);
+      await navigator.clipboard.writeText(what);
       setCopied(true);
     } catch {
       /* clipboard blocked: the link can still be selected by hand */
     }
   };
+  const make = async () => {
+    setBusy(true);
+    setErr("");
+    try {
+      const made = await d.create();
+      setUrl(made);
+      copy(made);
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
   const title = (d.title || "Untitled chat").slice(0, 80);
   const text = encodeURIComponent(`Check out this chat on Nebulux AI: ${title}`);
-  const link = encodeURIComponent(d.url);
+  const link = encodeURIComponent(url);
   const Icon = d.kind === "code" ? Code2 : MessageSquare;
   const ways = [
     { name: "WhatsApp", href: `https://wa.me/?text=${text}%20${link}`, bg: "#25D366", label: "W" },
@@ -33,8 +50,8 @@ function ShareCard({ d, onClose }) {
         <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 grid place-items-center shadow-lg shadow-indigo-900/40">
           <Share2 className="w-5 h-5 text-[#fff]" />
         </div>
-        <h2 id="bh-share-title" className="mt-3 text-lg font-semibold text-slate-50">{copied ? "Link copied!" : "Share this chat"}</h2>
-        <p className="text-sm text-slate-400">Anyone with the link can see a copy of this chat as it is now.</p>
+        <h2 id="bh-share-title" className="mt-3 text-lg font-semibold text-slate-50">{!url ? "Share this chat?" : copied ? "Link copied!" : "Your link is ready"}</h2>
+        <p className="text-sm text-slate-400">{url ? "" : "This makes a link to a copy of the chat as it is now. "}{d.who}</p>
       </div>
       <div className="relative px-6 pb-6">
         <div className="flex items-center gap-3 rounded-2xl bg-slate-800/70 border border-slate-700/70 p-3">
@@ -44,10 +61,23 @@ function ShareCard({ d, onClose }) {
             <div className="text-xs text-slate-400">{d.kind === "code" ? "Nebulux Code chat" : "Chat"}{d.count ? ` · ${d.count} message${d.count === 1 ? "" : "s"}` : ""}</div>
           </div>
         </div>
+        {!url && (
+          <>
+            <p className="mt-4 text-[13px] text-slate-400">Check it for private things first, like full names, addresses or passwords. You can stop sharing any time in Settings, Privacy.</p>
+            {err && <p role="alert" className="mt-3 text-[13px] text-red-400">{err}</p>}
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-slate-800">Cancel</button>
+              <button type="button" onClick={make} disabled={busy || !d.count} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-[#fff] bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50">
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />} Create link
+              </button>
+            </div>
+          </>
+        )}
+        {url && (<>
         <div className="mt-4 flex items-center gap-2 rounded-2xl bg-slate-950 border border-slate-700 p-1.5 pl-3">
           <Link2 className="w-4 h-4 shrink-0 text-slate-500" />
-          <input readOnly value={d.url} onFocus={(e) => e.target.select()} aria-label="Share link" className="min-w-0 flex-1 bg-transparent text-sm text-slate-200 outline-none" />
-          <button type="button" onClick={copy} className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-[#fff] transition-colors ${copied ? "bg-emerald-600" : "bg-indigo-600 hover:bg-indigo-500"}`}>
+          <input readOnly value={url} onFocus={(e) => e.target.select()} aria-label="Share link" className="min-w-0 flex-1 bg-transparent text-sm text-slate-200 outline-none" />
+          <button type="button" onClick={() => copy()} className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-[#fff] transition-colors ${copied ? "bg-emerald-600" : "bg-indigo-600 hover:bg-indigo-500"}`}>
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             {copied ? "Copied" : "Copy"}
           </button>
@@ -62,18 +92,19 @@ function ShareCard({ d, onClose }) {
             </a>
           ))}
           {typeof navigator !== "undefined" && navigator.share ? (
-            <button type="button" onClick={() => navigator.share({ title, url: d.url }).catch(() => {})} className="group flex flex-col items-center gap-1.5 text-[11px] text-slate-400 hover:text-slate-100">
+            <button type="button" onClick={() => navigator.share({ title, url }).catch(() => {})} className="group flex flex-col items-center gap-1.5 text-[11px] text-slate-400 hover:text-slate-100">
               <span className="w-11 h-11 rounded-full grid place-items-center bg-slate-700 text-[#fff] transition-transform group-hover:scale-105"><Share2 className="w-4 h-4" /></span>
               More
             </button>
           ) : (
-            <a href={d.url} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-1.5 text-[11px] text-slate-400 hover:text-slate-100">
+            <a href={url} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-1.5 text-[11px] text-slate-400 hover:text-slate-100">
               <span className="w-11 h-11 rounded-full grid place-items-center bg-slate-700 text-[#fff] transition-transform group-hover:scale-105"><ExternalLink className="w-4 h-4" /></span>
               Open
             </a>
           )}
         </div>
-        {d.note && <p className="mt-5 text-xs text-slate-500 leading-relaxed">{d.note}</p>}
+        <p className="mt-5 text-xs text-slate-400 leading-relaxed">Messages you add later aren't in it. To stop sharing, open Settings, Privacy.</p>
+        </>)}
       </div>
     </div>
   );
@@ -114,7 +145,7 @@ export default function DialogHost() {
   if (d.type === "share")
     return (
       <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && cancel()}>
-        <ShareCard key={d.url} d={d} onClose={cancel} />
+        <ShareCard d={d} onClose={cancel} />
       </div>
     );
 

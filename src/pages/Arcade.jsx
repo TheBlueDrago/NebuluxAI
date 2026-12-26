@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { Gamepad2, Play, Search, Loader2, Sparkles, Circle, Target, Ghost, Swords, Puzzle, CarFront, Volleyball, Map as MapIcon, Crown } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
@@ -8,10 +8,13 @@ import PublicLayout from "@/components/PublicLayout";
 import { GAME_THUMBS } from "@/lib/gameThumbs";
 import { featuredGame } from "@/lib/examples";
 import { watchLiveGames, liveKey } from "@/lib/liveGames";
+import { arcade, arcadeAddress, leftArcadeAt, findGames } from "@/lib/arcade";
+import { useArcadeSearch } from "@/hooks/useArcadeSearch";
 
 const GENRES = ["io", "shooting", "horror", "action", "arcade", "puzzle", "racing", "sports", "adventure", "strategy"];
 const GENRE_LABEL = { io: ".io" };
 const label = (g) => GENRE_LABEL[g] || g.charAt(0).toUpperCase() + g.slice(1);
+const KINDS = Object.fromEntries(GENRES.map((g) => [g, label(g)]));
 // A picture for each kind of game on its card.
 const ICON = { io: Circle, shooting: Target, horror: Ghost, action: Swords, arcade: Gamepad2, puzzle: Puzzle, racing: CarFront, sports: Volleyball, adventure: MapIcon, strategy: Crown };
 const THUMB = {
@@ -32,9 +35,22 @@ const THUMB = {
 // (each opens /play/<name>). Shared game links and search engines bring players here.
 export default function Arcade() {
   const { isAuthenticated } = useAuth();
-  const [games, setGames] = useState(null);
-  const [genre, setGenre] = useState("all");
-  const [q, setQ] = useState("");
+  const [games, setGames] = useState(arcade.games);
+  // The kind of game and the search are in the address (lib/arcade.js), so coming back from a game shows them again.
+  const { cat, q, setQ, write } = useArcadeSearch("/arcade", GENRES);
+  const genre = cat === "home" ? "all" : cat;
+  const setGenre = (id) => write(id === "all" ? "home" : id, q);
+  const opened = () => {
+    write(cat, q);
+    leftArcadeAt(arcadeAddress(cat, q, "/arcade"), window.scrollY);
+  };
+  // Back from a game (its Leave button, or the browser's Back): where you were on the page.
+  const { state } = useLocation();
+  const back = useNavigationType() === "POP" || !!state?.back;
+  useLayoutEffect(() => {
+    if (back && arcade.scroll && arcade.at.startsWith("/arcade")) window.scrollTo(0, arcade.scroll);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // how many real players are in each game right now, from the game server
   const [live, setLive] = useState({});
   useEffect(() => watchLiveGames(setLive), []);
@@ -43,21 +59,22 @@ export default function Arcade() {
   useEffect(() => {
     const builtIns = builtInGameEntities();
     Promise.all([
-      base44.entities.PublishedGame.list("-plays", 500).catch(() => []),
+      base44.entities.PublishedGame.list("-plays", 500).catch(() => null),
       base44.functions.invoke("game-plays").then((r) => r.data || {}).catch(() => ({})),
     ]).then(([list, counts]) => {
       const real = (list || []).filter((g) => !g.hidden && !(counts.takenDown || []).includes(g.name)).map((g) => ({ ...g, plays: counts.totals ? counts.totals[g.name] || 0 : (g.plays || 0) + ((counts.plays || {})[g.name] || 0) }));
       const names = new Set(real.map((g) => g.name));
-      setGames([...builtIns.filter((g) => !names.has(g.name)), ...real].sort((a, b) => (b.plays || 0) - (a.plays || 0)));
+      const all = [...builtIns.filter((g) => !names.has(g.name)), ...real].sort((a, b) => (b.plays || 0) - (a.plays || 0));
+      if (list) arcade.games = all; // not when the list couldn't be loaded
+      setGames(list ? all : arcade.games || all);
     });
   }, []);
 
   const shown = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    // games with real players in them right now come first, so a newcomer can join them
-    return (games || []).filter(
-      (g) => (genre === "all" || g.genre === genre) && (!s || `${g.title || ""} ${g.name}`.toLowerCase().includes(s))
-    ).map((g, i) => [g, i]).sort((x, y) => liveOf(y[0]) - liveOf(x[0]) || x[1] - y[1]).map((x) => x[0]);
+    const found = findGames(games || [], q, KINDS); // the closest match first; null when nothing is typed
+    // Typing searches every game, whichever kind is picked. Games with real players in them right now come first,
+    // so a newcomer can join them.
+    return (found || (games || []).filter((g) => genre === "all" || g.genre === genre)).map((g, i) => [g, i]).sort((x, y) => liveOf(y[0]) - liveOf(x[0]) || x[1] - y[1]).map((x) => x[0]);
   }, [games, genre, q, live]);
   // Today's featured game (lib/examples.js): one of the games with a picture, a new one each day.
   const featured = useMemo(() => {
@@ -80,7 +97,7 @@ export default function Arcade() {
       {/* The box keeps its height while the list loads, so the page doesn't jump. */}
       <div className="mb-6 min-h-[7.5rem]" data-featured>
         {featured && (
-          <Link to={`/play/${featured.name}`} className="group flex items-center gap-4 rounded-2xl border border-fuchsia-500/40 bg-gradient-to-r from-fuchsia-500/15 to-indigo-500/15 p-3 sm:p-4 hover:border-fuchsia-400/70 transition-colors">
+          <Link to={`/play/${featured.name}`} onClick={opened} className="group flex items-center gap-4 rounded-2xl border border-fuchsia-500/40 bg-gradient-to-r from-fuchsia-500/15 to-indigo-500/15 p-3 sm:p-4 hover:border-fuchsia-400/70 transition-colors">
             <img src={`/game-thumbs/${featured.name}.jpg`} alt="" width="160" height="120" className="w-28 sm:w-40 aspect-[4/3] rounded-xl object-cover shrink-0" />
             <span className="flex-1 min-w-0">
               <span className="block text-[11px] font-bold uppercase tracking-wider text-fuchsia-300">Today's featured game</span>
@@ -132,6 +149,7 @@ export default function Arcade() {
             <Link
               key={g.id || g.name}
               to={`/play/${g.name}`}
+              onClick={opened}
               className="group rounded-2xl bg-slate-900/60 border border-slate-700/50 p-3 hover:border-fuchsia-500/50 hover:-translate-y-1 hover:shadow-[0_20px_40px_-20px_rgba(217,70,239,.6)] transition-all"
             >
               <div className={`relative aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-br ${THUMB[g.genre] || "from-indigo-500 to-fuchsia-500"} flex items-center justify-center`}>
@@ -156,7 +174,7 @@ export default function Arcade() {
       {!games && (
         <div className="flex justify-center py-10 text-slate-500"><Loader2 className="w-6 h-6 animate-spin" /></div>
       )}
-      {games && shown.length === 0 && <p className="text-center text-slate-500 text-sm py-10">No games match that yet.</p>}
+      {games && shown.length === 0 && <p className="text-center text-slate-400 text-sm py-10">{q.trim() ? `No games found for "${q.trim()}".` : "No games here yet."}</p>}
     </PublicLayout>
   );
 }

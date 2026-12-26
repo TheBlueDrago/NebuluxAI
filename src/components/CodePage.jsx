@@ -32,7 +32,7 @@ import useStickToBottom from "@/hooks/useStickToBottom";
 import { useAutoGrow } from "@/hooks/useAutoGrow";
 import { isNetworkError, OFFLINE_NOTE } from "@/lib/netError";
 import { secretKeyIn } from "@/lib/privateInfo";
-import { historyBlock } from "@/lib/chatHistory";
+import { historyBlock, historyFromApps, withoutApps } from "@/lib/chatHistory";
 import { followUps } from "@/lib/followUps";
 import { readAboutMe, aboutMeBlock } from "@/lib/aboutMe";
 import AboutMeButton from "@/components/chat/AboutMeButton";
@@ -425,7 +425,19 @@ export default function CodePage({ userInitial }) {
 
   // ---- asking ----
   const runPrompt = async (text, before = messages.length, whichAi = ai) => {
-    let context = aboutMeBlock(readAboutMe(userId)) + historyBlock(messages.slice(0, before)) + q.steerBlock();
+    const past = messages.slice(0, before);
+    // The AI gets a browser to use only when the message could need one (or it was just using one).
+    const lastAi = [...past].reverse().find((m) => m.role === "ai");
+    const wasBrowsing = !!lastAi?.did?.length;
+    let hands = null;
+    if (where !== "off" && (wasBrowsing || mightBrowse(text))) {
+      // "Try it out": the page it made runs in the Nebulux Browser, so that's where it's tried
+      const ownOpen = !!browserRef.current?.current?.()?.own && /\b(test|try|check|play|click|press|use it|work)\b/i.test(text);
+      hands = where === "chrome" && !ownOpen ? (chrome?.off ? null : chromeHands) : panelHands;
+    }
+    // What came from a connected app never goes along while the AI uses a browser (lib/chatHistory.js).
+    const fromApps = !hands && historyFromApps(past);
+    let context = aboutMeBlock(readAboutMe(userId)) + historyBlock(hands ? withoutApps(past) : past) + q.steerBlock();
     if (attached.length) context += `Files from the GitHub repo ${repo}:\n\n` + attached.map((f) => `${f.path}:\n\`\`\`\n${f.text}\n\`\`\``).join("\n\n") + "\n\n";
     if (before === 0) recordSession(userId);
     setMessages((m) => [...m, { role: "user", content: text }]);
@@ -438,15 +450,6 @@ export default function CodePage({ userInitial }) {
     if (!runRef.current.active) runRef.current = { active: true, start: Date.now(), tokens: 0 };
     const t0 = runRef.current.start;
     const stopped = () => reqIdRef.current !== myId;
-    // The AI gets a browser to use only when the message could need one (or it was just using one).
-    const lastAi = [...messages.slice(0, before)].reverse().find((m) => m.role === "ai");
-    const wasBrowsing = !!lastAi?.did?.length;
-    let hands = null;
-    if (where !== "off" && (wasBrowsing || mightBrowse(text))) {
-      // "Try it out": the page it made runs in the Nebulux Browser, so that's where it's tried
-      const ownOpen = !!browserRef.current?.current?.()?.own && /\b(test|try|check|play|click|press|use it|work)\b/i.test(text);
-      hands = where === "chrome" && !ownOpen ? (chrome?.off ? null : chromeHands) : panelHands;
-    }
     setWork(null);
     // Only when the person (or the AI, for a preview) has the browser open: use what's on it.
     // It never opens by itself for a question (owner, 2026-10-12).
@@ -465,7 +468,7 @@ export default function CodePage({ userInitial }) {
       const abort = new AbortController();
       abortRef.current = abort;
       const repoNote = ghToken && repos.length ? `\nThe person's GitHub repositories: ${repos.slice(0, 100).map((r) => r.full_name).join(", ")}. This chat is working on: ${repo || "none"}. If they ask to switch, open or work on a different one of these repositories, don't pretend you switched: reply with one short sentence and ONE block exactly like this (the app asks them to confirm, then loads it):\n\`\`\`switch-repo\n{"repo": "owner/name"}\n\`\`\`\n` : "";
-      const req = { prompt: `${modeNote}\n${ASK_NOTE}${repoNote}\n\n${context}${text}`, question: text, model: MODELS[whichAi] || MODELS.code, effort: eff };
+      const req = { prompt: `${modeNote}\n${ASK_NOTE}${repoNote}\n\n${context}${text}`, question: text, model: MODELS[whichAi] || MODELS.code, effort: eff, ...(fromApps ? { fromApps: true } : {}) };
       let res;
       if (hands) {
         // With the browser: the AI answers, or ends with a few steps to do. They're done, it sees the page, and goes on.
@@ -532,7 +535,9 @@ export default function CodePage({ userInitial }) {
       recordMessage(userId, whichAi, text.length + content.length);
       notifyDone(content);
       if (Number.isFinite(res.used)) runRef.current.tokens = (runRef.current.tokens || 0) + res.used;
-      const used = { ms: Date.now() - t0, ...(Number.isFinite(res.used) ? { tokens: runRef.current.tokens } : {}) };
+      // the connected apps it read (a cloud session sends them inside its credits: functions/v1/cloud-chat.js)
+      const read = res.read?.length ? res.read : res.credits?.read || [];
+      const used = { ms: Date.now() - t0, ...(Number.isFinite(res.used) ? { tokens: runRef.current.tokens } : {}), ...(read.length ? { read } : {}), ...(fromApps ? { apps: true } : {}) };
       setMessages((m) => [...m, { role: "ai", content: res.cut ? `${content.trimEnd()}…\n\n${cutNote(res)}` : content, used, ...did, ...(res.more ? { more: true } : {}) }]);
       // Built a page: run it in the Nebulux Browser right away.
       const page = htmlOf(content);
@@ -798,7 +803,7 @@ export default function CodePage({ userInitial }) {
                         <CopyButton getText={() => m.content} label="Copy reply" className="p-1 rounded-md text-[var(--cl-faint)] hover:text-[var(--cl-text)]" />
                         {m.used && (
                           <span className="text-[11.5px] text-[var(--cl-faint)] px-1" title="What this answer used">
-                            {m.used.tokens != null ? `Used ${tokenText(m.used.tokens)} tokens · ` : m.used.credits != null ? `Used ${m.used.credits} credit${m.used.credits === 1 ? "" : "s"} · ` : ""}took {elapsedText(m.used.ms)}
+                            {m.used.read?.length ? `Read ${m.used.read.join(" and ")} · ` : ""}{m.used.tokens != null ? `Used ${tokenText(m.used.tokens)} tokens · ` : m.used.credits != null ? `Used ${m.used.credits} credit${m.used.credits === 1 ? "" : "s"} · ` : ""}took {elapsedText(m.used.ms)}
                           </span>
                         )}
                         <ReportReply question={messages[i - 1]?.role === "user" ? messages[i - 1].content : ""} reply={m.content} />

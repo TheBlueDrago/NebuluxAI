@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Bot, LogIn, LayoutDashboard, Users, Database, Globe, Plug, ShieldCheck, KeyRound, History, Settings, ExternalLink, Check, Rocket, Inbox, Trash2, RotateCcw, EyeOff, Eye, Plus, AlertTriangle } from "lucide-react";
+import { Bot, LogIn, LayoutDashboard, Database, Globe, Plug, ShieldCheck, KeyRound, History, Settings, ExternalLink, Check, Rocket, Inbox, Trash2, RotateCcw, EyeOff, Eye, AlertTriangle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { askConfirm, showNotice } from "@/lib/dialogs";
 import { siteUrl } from "@/lib/blackholeDomain";
@@ -18,11 +18,9 @@ import ShareLink from "@/components/designer/ShareLink";
 import QrDialog, { QrButton } from "@/components/designer/QrDialog";
 
 // The site's dashboard in the Website Designer, laid out like Base44's app dashboard: a menu of
-// sections on the left (Overview, People, Data, Domains, Integrations, Security, Code,
-// Versions, Settings) and the section on the right. Everything here is real and works.
+// sections on the left and the section on the right. Everything here is real and works.
 const SECTIONS = [
   ["overview", "Overview", LayoutDashboard],
-  ["people", "People", Users],
   ["signin", "Sign in", LogIn],
   ["ai", "AI", Bot],
   ["data", "Data", Database],
@@ -60,7 +58,7 @@ const Btn = ({ children, onClick, primary, danger, disabled }) => (
   </button>
 );
 
-export default function SiteDashboard({ siteName, publishedAt, onRename, html, plan, onUpgrade, user, members, cap, canAdd, onInvite, onPublish, builds, onRestore, onEdit }) {
+export default function SiteDashboard({ siteName, publishedAt, onRename, html, plan, onUpgrade, user, onPublish, builds, onRestore, onEdit }) {
   const [tab, setTab] = useState("overview");
   // The published website with this name: undefined while looking (or when that failed), null when there's none.
   const [found, setFound] = useState(undefined);
@@ -151,28 +149,6 @@ export default function SiteDashboard({ siteName, publishedAt, onRename, html, p
           <Card title="Edit visually" sub="Drag blocks, change text, colors and pictures."><Btn onClick={onEdit} disabled={!html}>Open the editor</Btn></Card>
           <Card title="Versions" sub={`${builds.length} saved version${builds.length === 1 ? "" : "s"}.`}><Btn onClick={() => setTab("versions")}>See versions</Btn></Card>
         </div>
-      </>
-    ),
-    people: (
-      <>
-        <H sub={`The people on this project (${members.length + 1}/${cap}). Anyone you add isn't emailed, and can't open it from their account yet.`}>People</H>
-        <Card>
-          <div className="divide-y divide-slate-800">
-            <div className="flex items-center gap-3 py-2.5">
-              <span className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 flex items-center justify-center text-xs font-bold text-white">{(user?.full_name || user?.email || "Y")[0].toUpperCase()}</span>
-              <span className="flex-1 text-[14px] text-slate-200">{user?.email || "You"}</span>
-              <span className="text-[12px] text-slate-400">Owner</span>
-            </div>
-            {members.map((m) => (
-              <div key={m} className="flex items-center gap-3 py-2.5">
-                <span className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-200">{m[0].toUpperCase()}</span>
-                <span className="flex-1 text-[14px] text-slate-200">{m}</span>
-                <span className="text-[12px] text-slate-400">Added</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-3">{canAdd ? <Btn onClick={onInvite}><Plus className="w-4 h-4" /> Add someone</Btn> : <p className="text-[12.5px] text-slate-400">Your plan's limit is reached. <button onClick={onUpgrade} className="underline text-slate-200">Upgrade</button> for more people.</p>}</div>
-        </Card>
       </>
     ),
     signin: site ? <SiteSignIns site={siteName} /> : needsSite("Sign in", "People who signed in to your published site with Google, and your own sign-in screen."),

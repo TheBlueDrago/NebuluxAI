@@ -510,6 +510,9 @@ export function appsAskedAbout(text, connected) {
   const t = String(text || "");
   return connected.filter((k) => ASK[k] && ASK[k].test(t)).slice(0, 2);
 }
+// In Nebulux Code with a browser: "open gmail.com and click the first email" is for the browser, "what's new in my Gmail?" is for the app.
+const ON_A_PAGE = /\bhttps?:|\bwww\.|\b[a-z0-9-]{2,}\.(com|org|net|io|dev|ai|app)\b|\b(web ?sites?|web ?pages?|browser|chrome|tab|url|link|click|scroll|press|button|type in|log ?in|sign ?in|sign ?up|open|go to|visit|navigate|on (this|the) page)\b/i;
+export const forTheBrowser = (text) => ON_A_PAGE.test(String(text || ""));
 // Apps a question is about that they haven't connected (so the AI can say where to connect them).
 export function appsNotConnected(text, connected) {
   const t = String(text || "");

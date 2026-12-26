@@ -3,6 +3,7 @@ import { Sparkles, Clock, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAppShell } from "@/components/AppShellContext";
 import { TRIAL_WORDS } from "../../../cloudflare-lib/offers.js";
+import { PLANS_OPEN } from "@/lib/salesOpen";
 
 const HOUR = 3600000;
 const seen = (key) => {
@@ -52,12 +53,12 @@ export default function PlanNotice() {
     note = lastDay
       ? {
           icon: Clock,
-          text: `Your free week of Pro ends in ${left(planEndsAt)}. After that you're back on the Free plan, unless you choose to buy Pro.`,
+          text: `Your free week of Pro ends in ${left(planEndsAt)}. After that you're back on the Free plan${PLANS_OPEN ? ", unless you choose to buy Pro" : ""}.`,
           action: "See plans",
         }
       : {
           icon: Sparkles,
-          text: `${TRIAL_WORDS} No card needed. It lasts ${left(planEndsAt)}, then you're back on the Free plan unless you choose to buy Pro.`,
+          text: `${TRIAL_WORDS} No card needed. You have ${left(planEndsAt)} left, then you're back on the Free plan${PLANS_OPEN ? ", unless you choose to buy Pro" : ""}.`,
         };
   } else if (offer.discountAvailable) {
     note = {

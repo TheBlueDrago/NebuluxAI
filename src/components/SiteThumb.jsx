@@ -12,14 +12,14 @@ export default function SiteThumb({ name, html }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const update = () => setScale(el.clientWidth / SRC_W);
+    const update = () => setScale(Math.max(el.clientWidth / SRC_W, el.clientHeight / SRC_H)); // it fills the box, whatever its shape
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
   return (
-    <div ref={ref} className="absolute inset-0 pointer-events-none">
+    <div ref={ref} className="absolute inset-0 overflow-hidden pointer-events-none">
       {scale > 0 && (
         <iframe
           {...(html != null ? { srcDoc: html } : { src: `/published/site/${encodeURIComponent(name)}` })}

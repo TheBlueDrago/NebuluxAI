@@ -94,7 +94,7 @@ body{background:var(--bg);color:var(--ink)}
 );
 
 const landing = base(
-  "Flowly — Focus, finally",
+  "Your App — Focus, finally",
   `:root{--bg:#0b1020;--ink:#e6e9f5;--muted:#8b93b3;--a:#6366f1;--b:#22d3ee}
 body{background:var(--bg);color:var(--ink)}
 header{display:flex;justify-content:space-between;align-items:center;padding:20px 6vw}
@@ -114,14 +114,14 @@ header{display:flex;justify-content:space-between;align-items:center;padding:20p
 .plan ul{list-style:none;margin:16px 0 22px;color:var(--muted);text-align:left}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:30px}`,
   `<header><div class="logo">Flow<i>ly</i></div><a class="cta" href="#pricing">Get started</a></header>
-<section class="hero"><span class="pill">New · Smart focus sessions</span><h1>Do your best work, without the noise.</h1><p>Flowly blocks distractions, plans your deep-work blocks and shows how your focus improves week by week.</p><a class="cta" href="#pricing">Start free for 14 days</a></section>
+<section class="hero"><span class="pill">New · Smart focus sessions</span><h1>Do your best work, without the noise.</h1><p>Your App blocks distractions, plans your deep-work blocks and shows how your focus improves week by week.</p><a class="cta" href="#pricing">Start free for 14 days</a></section>
 <section class="features">
 <div class="f"><div class="ic"></div><h3>Focus sessions</h3><p>One click silences notifications and distracting sites for as long as you need.</p></div>
-<div class="f"><div class="ic"></div><h3>Smart planning</h3><p>Flowly finds the hours you focus best and books them before meetings do.</p></div>
+<div class="f"><div class="ic"></div><h3>Smart planning</h3><p>Your App finds the hours you focus best and books them before meetings do.</p></div>
 <div class="f"><div class="ic"></div><h3>Weekly insights</h3><p>See where your time went and what helped, in a two-minute report.</p></div>
 </section>
 <section class="pricing" id="pricing"><h2>Simple pricing</h2><div class="plan"><div class="n">$6<small>/month</small></div><ul><li>✓ Unlimited focus sessions</li><li>✓ Calendar sync</li><li>✓ Weekly insights</li></ul><a class="cta" href="#">Try it free</a></div></section>
-<footer>© Flowly</footer>`
+<footer>© Your App</footer>`
 );
 
 const links = base(

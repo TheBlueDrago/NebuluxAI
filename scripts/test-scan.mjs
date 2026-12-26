@@ -41,7 +41,7 @@ r = scanPage(page(`${S} src="https://${j("coin", "hive")}.invalid/m.js">${SE}`))
 assert(r.flag === "red", "a crypto miner is red");
 
 r = scanPage(page(j("<p>x", "xx po", "rn ns", "fw</p>")));
-assert(r.flag === "red" && r.reasons.some((x) => /kids/.test(x)), "adult content is red");
+assert(r.flag === "red" && r.reasons.some((x) => /^Adult content/.test(x)), "adult content is red");
 
 r = scanPage(
   page(

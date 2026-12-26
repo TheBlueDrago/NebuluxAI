@@ -10,6 +10,11 @@ import { ENTERPRISE_ON } from "@/lib/salesOpen";
 
 export const START_FREE = "/register?returnTo=" + encodeURIComponent("/chat");
 const LOGIN = "/login?returnTo=" + encodeURIComponent("/chat");
+// Where the big buttons go, and what they say: sign up, or (already signed in) the app.
+export function useStart() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? { to: "/chat", label: "Open Nebulux AI", home: "/home" } : { to: START_FREE, label: "Get started for free", home: "/" };
+}
 
 const LINKS = [
   { to: "/arcade", label: "Arcade" },
@@ -62,6 +67,7 @@ const FOOTER = [
 // always find "Get started for free".
 export default function PublicLayout({ title, children }) {
   const { isAuthenticated } = useAuth();
+  const { home } = useStart(); // "/" sends signed-in people to the chat, so for them the home page is /home
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
 
@@ -113,7 +119,7 @@ export default function PublicLayout({ title, children }) {
       </a>
       <header className="sticky top-0 z-30 bg-[#020617]/80 backdrop-blur-lg border-b border-white/5">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          <Link to="/" className="flex items-center gap-2 min-h-[44px] font-bold tracking-tight shrink-0">
+          <Link to={home} className="flex items-center gap-2 min-h-[44px] font-bold tracking-tight shrink-0">
             <span className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center">
               <BlackholeIcon className="w-full h-full" />
             </span>
@@ -171,7 +177,7 @@ export default function PublicLayout({ title, children }) {
               <ul className="mt-1">
                 {col.links.map(([to, label]) => (
                   <li key={to}>
-                    <Link to={to} className="inline-flex items-center min-h-[40px] text-slate-400 hover:text-white">{label}</Link>
+                    <Link to={to.startsWith("/#") ? home + to.slice(1) : to} className="inline-flex items-center min-h-[40px] text-slate-400 hover:text-white">{label}</Link>
                   </li>
                 ))}
               </ul>

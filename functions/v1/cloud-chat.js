@@ -15,10 +15,15 @@ export async function onRequestPost(context) {
   const user = await currentUser(request);
   if (!user) return json({ error: "Please sign in to use the AI." }, 401);
   if (!(await cloudTicketOk(env, ticket, user.id))) return json({ error: "This cloud session ran out of time. Please send your message again." }, 403);
-  return chatCompletion({
+  const res = await chatCompletion({
     env,
     params: context.params,
     request: new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify(body) }),
     waitUntil: (p) => context.waitUntil(p),
   });
+  // The worker keeps only some parts of an answer. Which connected apps it read travels inside `credits`, which it does
+  // keep: the page needs it so the chat's next messages stay with Cloudflare's AI (src/lib/chatHistory.js).
+  if (!res.ok || !/json/.test(res.headers.get("content-type") || "") || /ndjson/.test(res.headers.get("content-type") || "")) return res;
+  const d = await res.json().catch(() => null);
+  return json(d && d.read ? { ...d, credits: { ...d.credits, read: d.read } } : d || { error: "Something went wrong." }, res.status);
 }

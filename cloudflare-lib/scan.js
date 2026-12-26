@@ -1,5 +1,5 @@
 // Content check for Monitor → Published sites & games. Reads a page's HTML and flags it:
-//   red    — inappropriate for kids / adult content, copyright clone, phishing, crypto
+//   red    — not suitable for teenagers / adult content, copyright clone, phishing, crypto
 //            miner or wallet scam, or a malware score of 50% or more
 //   yellow — might be harmful: hidden/scrambled code, outside scripts, redirects, hacking
 //            or cheat talk, gambling/drugs, a brand name (possible copyright)
@@ -158,7 +158,7 @@ export function scanPage(html) {
   const adultHits = count(ADULT, text);
   if (adult >= 2 || adultHits >= 3) {
     red = true;
-    reasons.push("Adult content (not appropriate for kids)");
+    reasons.push("Adult content");
     block.push("adult content");
   } else if (adultHits) {
     yellow = true;
@@ -212,10 +212,10 @@ export function scanPage(html) {
 // "AI check": Gemini reads the page and judges it. Returns { flag, reasons } or throws.
 export async function reviewPage(apiKey, html, what) {
   const prompt = [
-    `You are a safety reviewer for a website builder used by kids. Review this ${what}'s HTML and decide a flag:`,
-    '- "red": inappropriate for kids (adult, very violent, hateful), a copy of a copyrighted site/game/brand, phishing or scams, or clearly malicious code (malware, miners, data stealing) — or more than 50% likely to be malware.',
+    `You are a safety reviewer for a website builder used by people 13 and older. Review this ${what}'s HTML and decide a flag:`,
+    '- "red": not suitable for teenagers (adult, very violent, hateful), a copy of a copyrighted site/game/brand, phishing or scams, or clearly malicious code (malware, miners, data stealing) — or more than 50% likely to be malware.',
     '- "yellow": might be harmful: suspicious or hidden code, hacking/cheat content, mature themes, possible copyright use, collecting personal info.',
-    '- "green": safe and appropriate for kids.',
+    '- "green": safe and suitable for teenagers.',
     'Reply with ONLY JSON: {"flag": "red"|"yellow"|"green", "reasons": ["short reason", ...]} (at most 4 reasons; empty for green).',
     "",
     "HTML:",

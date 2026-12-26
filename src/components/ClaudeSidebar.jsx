@@ -11,6 +11,7 @@ import { pinnedIds, togglePin, onPinsChange, withPinsFirst } from "@/lib/pinnedC
 import { useAiActivity } from "@/lib/aiActivity";
 import StatusMark from "@/components/chat/StatusMark";
 import BlackholeIcon from "@/components/BlackholeIcon";
+import WordCut from "@/components/WordCut";
 import { askConfirm } from "@/lib/dialogs";
 import { downloadChat } from "@/lib/downloadChat";
 
@@ -41,7 +42,7 @@ function NavRow({ icon: Icon, label, onClick, collapsed, active, accent }) {
 }
 
 export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onClose, path }) {
-  const { conv, currentUser, planShown, isAdmin, avatarInitial, openProfile, credits = {} } = shell;
+  const { conv, currentUser, planShown, isAdmin, avatarInitial, shownName, openProfile, credits = {} } = shell;
   const activity = useAiActivity();
   const [search, setSearch] = useState("");
   const [searching, setSearching] = useState(false);
@@ -94,7 +95,6 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
     fn();
     if (mobile) onClose?.();
   };
-  const name = String(currentUser?.full_name || currentUser?.email || "You").trim();
   const del = async (c) => {
     if (await askConfirm("Delete this chat?")) conv.deleteConversation(c.id);
   };
@@ -112,7 +112,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
           {shell.lightMode ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
         </button>
         {!(collapsed && !mobile) && (
-          <button onClick={go(shell.goHome)} className="flex-1 min-w-0 flex items-center gap-2 text-[var(--cl-text)] font-semibold text-[17px] tracking-tight" aria-label="Nebulux AI home">
+          <button onClick={go(() => shell.navigate("/home"))} className="flex-1 min-w-0 flex items-center gap-2 text-[var(--cl-text)] font-semibold text-[17px] tracking-tight" title="Home page" aria-label="Nebulux AI home page">
             <BlackholeIcon className="w-6 h-6" />
             Nebulux AI
           </button>
@@ -191,7 +191,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
                     <StatusMark status={activity[`chat:${c.id}`]?.status} />
                     {pins.includes(c.id) && <Pin className="w-3 h-3 mr-1 shrink-0 text-[var(--cl-accent)]" />}
                     {c.kind === "code" && <Code2 className="w-3.5 h-3.5 mr-1.5 shrink-0 text-[var(--cl-accent)]" aria-label="Code chat" />}
-                    <span className={`truncate flex-1 pr-1 group-hover:pr-28 ${actionsFor === c.id ? "pr-28" : "[@media(hover:none)]:pr-7"}`}>{c.title}</span>
+                    <WordCut text={String(c.title || "")} className={`flex-1 pr-1 group-hover:pr-28 ${actionsFor === c.id ? "pr-28" : "[@media(hover:none)]:pr-7"}`} />
                     {actionsFor !== c.id && (
                       <button onClick={(e) => (e.stopPropagation(), setActionsFor(c.id))} className="absolute right-1 hidden [@media(hover:none)]:block p-1 rounded text-[var(--cl-faint)]" aria-label="Chat actions">
                         <MoreHorizontal className="w-4 h-4" />
@@ -201,7 +201,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
                       <button onClick={(e) => (e.stopPropagation(), togglePin(c.id))} className="p-1 rounded hover:text-[var(--cl-accent)]" title={pins.includes(c.id) ? "Unpin" : "Pin"} aria-label="Pin chat">
                         {pins.includes(c.id) ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
                       </button>
-                      <button onClick={(e) => (e.stopPropagation(), shareChat({ kind: "chat", title: c.title, messages: c.messages }))} className="p-1 rounded hover:text-[var(--cl-text)]" title="Share" aria-label="Share chat">
+                      <button onClick={(e) => (e.stopPropagation(), shareChat({ kind: c.kind === "code" ? "code" : "chat", title: c.title, messages: c.messages }))} className="p-1 rounded hover:text-[var(--cl-text)]" title="Share" aria-label="Share chat">
                         <Share2 className="w-3.5 h-3.5" />
                       </button>
                       <button onClick={(e) => (e.stopPropagation(), downloadChat(c.title, c.messages))} className="p-1 rounded hover:text-[var(--cl-text)]" title="Download" aria-label="Download chat">
@@ -257,7 +257,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
             <div className="my-1 h-px bg-[var(--cl-border)]" />
             <button onClick={() => { setMenu(false); setMore(false); shell.goPlans(); if (mobile) onClose?.(); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 text-left text-[var(--cl-text)] hover:bg-[color-mix(in_srgb,var(--cl-hover)_70%,transparent)]">
               <ArrowUpCircle className="w-4 h-4 text-[var(--cl-muted)]" />
-              <span className="flex-1">Upgrade plan</span>
+              <span className="flex-1">Plans</span>
             </button>
             <button onClick={() => { setMenu(false); setMore(false); getApps(); if (mobile) onClose?.(); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 text-left text-[var(--cl-text)] hover:bg-[color-mix(in_srgb,var(--cl-hover)_70%,transparent)]">
               <LayoutGrid className="w-4 h-4 text-[var(--cl-muted)]" />
@@ -275,7 +275,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
               </button>
               {more && (
                 <div className={`${mobile || shortScreen ? "relative mx-3 mb-1" : "absolute left-full bottom-0 ml-1 w-48"} rounded-xl border border-[var(--cl-border)] bg-[var(--cl-card)] shadow-2xl py-1.5`}>
-                  {[["About Nebulux AI", "/about"], ["Guides", "/guides"], ["Terms of Service", "/terms"], ["Privacy Policy", "/privacy"], ["Safety", "/safety"]].map(([l, h]) => (
+                  {[["Home page", "/home"], ["About Nebulux AI", "/about"], ["Guides", "/guides"], ["Terms of Service", "/terms"], ["Privacy Policy", "/privacy"], ["Safety", "/safety"]].map(([l, h]) => (
                     <a key={h} href={h} target="_blank" rel="noopener" onClick={() => { setMenu(false); setMore(false); }} className="block px-3 py-1.5 text-[var(--cl-text)] hover:bg-[color-mix(in_srgb,var(--cl-hover)_70%,transparent)]">{l}</a>
                   ))}
                 </div>
@@ -316,7 +316,7 @@ export default function ClaudeSidebar({ shell, collapsed, onToggle, mobile, onCl
           {!(collapsed && !mobile) && (
             <>
               <span className="flex-1 min-w-0">
-                <span className="block text-[13.5px] text-[var(--cl-text)] truncate">{name}</span>
+                <span className="block text-[13.5px] text-[var(--cl-text)] truncate">{shownName || "\u00a0"}</span>
                 <span className="block text-[12px] text-[var(--cl-faint)] truncate">{planShown ? PLAN_NAMES[planShown] || "Free plan" : "\u00a0"}</span>
               </span>
               <ChevronUp className="w-4 h-4 text-[var(--cl-faint)]" />

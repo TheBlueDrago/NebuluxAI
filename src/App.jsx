@@ -115,6 +115,7 @@ const AuthenticatedApp = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/" element={<Home />} />
+      <Route path="/home" element={<Home stay />} />
       <Route path="/ThankYou" element={<ThankYou />} />
       <Route path="/plans" element={<Plans />} />
       <Route path="/site/:name" element={<SiteView />} />

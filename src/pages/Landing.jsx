@@ -4,7 +4,7 @@ import { ArrowRight, Sparkles, Smartphone, Globe, ShieldCheck, Gamepad2, Play, C
 import { base44 } from "@/api/base44Client";
 import SiteThumb from "@/components/SiteThumb";
 import { gameThumb } from "@/lib/gameThumbs";
-import PublicLayout, { START_FREE } from "@/components/PublicLayout";
+import PublicLayout, { START_FREE, useStart } from "@/components/PublicLayout";
 import PricingCards from "@/components/landing/PricingCards";
 import { USAGE_CREDITS_ON_SALE } from "@/lib/usageCredits";
 import { PLANS_OPEN, ENTERPRISE_ON } from "@/lib/salesOpen";
@@ -125,7 +125,7 @@ const FAQ = [
   ["Can I use it for school?", "Yes. It's built to help you understand, not just hand you answers: ask it to explain step by step or quiz you. Always follow your teacher's rules about AI.", ["/guides/ai-homework-help", "Using AI for homework the right way"]],
   ["Is Nebulux AI free?", "Yes. The Free plan gives you 100,000 tokens every 5 hours and 1,000,000 a week, shared by every AI, plus 3 websites and unlimited games." + (PLANS_OPEN ? " The paid plans are here too: Pro is $15 a month and Team is $20 a month, or 20% off if you pay yearly." : " Enjoy a free week of Pro membership until we get our plans set up: every new account gets one, with no credit card needed. Payments are turned off for now, so Pro and Team can't be bought yet and nothing can be charged.")],
   ["Do I need to know how to code?", "No. You describe what you want in your own words. If you do know code, you can download it as a ZIP or push it to GitHub on every plan, Free included, and work on it by hand."],
-  ["Does it work on my phone?", "Yes. Everything works on phones, tablets and computers, and you can install it like an app from your profile."],
+  ["Does it work on my phone?", "Yes. Everything works on phones, tablets and computers, and you can add it to your home screen like an app (Get apps, in your account menu)."],
   ["How do the limits work?", "Every AI shares one limit: 100,000 tokens every 5 hours and 1,000,000 a week. Your messages and the AI's answers count, so bigger jobs use more, and so do the stronger AIs. When it runs out, it fills up again by itself."],
   ["Who is it for, and is it safe?", "Nebulux AI is for people 13 and older. Every site and game is checked for adult content, scams, fake login forms and harmful code before it's published. No check catches everything, so anyone can report a page. Makers' emails are never shown.", ["/safety#parents", "For parents and teachers"]],
   ["Is paying safe?", PLANS_OPEN ? "Yes. You pay on our payment provider's secure checkout page, so we never see or store your card number, and prices are set on our server. See Trust & safety for more." : "Payments are turned off for now, so nothing can be bought and nothing can be charged. When they open, you'll pay on our payment provider's secure checkout page, so we'll never see or store your card number.", ["/safety", "Trust & safety"]],
@@ -204,6 +204,7 @@ function FeatureRow({ eyebrow, title, text, bullets, cta, Picture, flip }) {
 // What visitors see first: a long page explaining what Nebulux AI does, with pictures,
 // prices, answers and "Get started for free" all the way down.
 function PhoneCta() {
+  const start = useStart();
   const [show, setShow] = useState(false);
   useEffect(() => {
     const on = () => setShow(window.scrollY > window.innerHeight * 0.8);
@@ -213,15 +214,16 @@ function PhoneCta() {
   }, []);
   return (
     <Link
-      to={START_FREE}
+      to={start.to}
       className={`sm:hidden fixed left-4 right-4 bottom-4 z-40 rounded-2xl bg-white py-4 text-center font-bold text-slate-900 shadow-[0_14px_40px_-10px_rgba(190,140,255,.9)] transition-transform duration-300 ${show ? "translate-y-0" : "translate-y-[140%]"}`}
     >
-      Get started for free →
+      {start.label} →
     </Link>
   );
 }
 
 export default function Landing() {
+  const start = useStart(); // sign up, or (already signed in) open the app
   const [from] = useState(cameFrom);
   const [sites, setSites] = useState([]);
 
@@ -257,10 +259,10 @@ export default function Landing() {
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
             <Link
-              to={START_FREE}
+              to={start.to}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white text-lg font-semibold shadow-lg shadow-indigo-500/25 hover:opacity-90"
             >
-              {from ? "Make your own for free" : "Get started for free"} <ArrowRight className="w-5 h-5" />
+              {from ? "Make your own for free" : start.label} <ArrowRight className="w-5 h-5" />
             </Link>
             <a
               href="#how"
@@ -517,8 +519,8 @@ export default function Landing() {
         <Reveal className="text-center rounded-[2rem] bg-gradient-to-br from-indigo-600/30 via-fuchsia-600/20 to-transparent border border-indigo-400/20 px-6 py-14 sm:py-20">
           <h2 className="text-3xl sm:text-5xl font-bold text-white">Make your first thing today</h2>
           <p className="mt-4 text-slate-300 text-lg max-w-xl mx-auto">A website, a game or just a question. It's free to start and takes a minute to sign up.</p>
-          <Link to={START_FREE} className="mt-8 inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white text-slate-900 text-lg font-semibold hover:bg-slate-200">
-            Get started for free <ArrowRight className="w-5 h-5" />
+          <Link to={start.to} className="mt-8 inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white text-slate-900 text-lg font-semibold hover:bg-slate-200">
+            {start.label} <ArrowRight className="w-5 h-5" />
           </Link>
         </Reveal>
       </section>

@@ -216,7 +216,7 @@ export async function publish(context, kind, { name, html: rawHtml, extra, check
       await alertOwner(env, { key: `blocked:${kind}:${name}`, subject: `Blocked ${label.toLowerCase()}: unsafe content`, lines: [...who, `Why: ${scan.block.join(", ")}`] });
       return json(
         {
-          error: `This ${label.toLowerCase()} can't be published because it has ${scan.block.join(", ")}. Nebulux AI is used by kids, so pages must be safe for everyone — ask the AI to remove that part and try again.`,
+          error: `This ${label.toLowerCase()} can't be published because it has ${scan.block.join(", ")}. Nebulux AI is for people 13 and older, so pages must be safe for all of them — ask the AI to remove that part and try again.`,
         },
         422
       );

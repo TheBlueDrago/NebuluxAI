@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import PaymentsNotice from "@/components/PaymentsNotice";
-import { PUBLIC_PLANS, YEARLY_OFF, higherLimits } from "@/lib/publicPlans";
+import { PUBLIC_PLANS, YEARLY_OFF, usageLine } from "@/lib/publicPlans";
 import { motion } from "framer-motion";
 import { ArrowLeft, Loader2, ShieldCheck, Users, Gift, Lock, CalendarClock } from "lucide-react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
@@ -55,7 +55,7 @@ function Billing() {
       price: "$20 / month",
       gradient: "from-sky-500 to-indigo-500",
       glow: "bg-sky-600/15",
-      features: ["All 4 AIs: Nebulux AI, Galaxy, Space and Nebula", higherLimits("Pro"), "Add up to 2 people"],
+      features: ["All 4 AIs: Nebulux AI, Galaxy, Space and Nebula", usageLine("team"), "Add up to 2 people"],
       button: "Subscribe — $20/mo",
       icon: Users,
     },
@@ -65,7 +65,7 @@ function Billing() {
       price: "$15 / month",
       gradient: "from-emerald-500 to-teal-500",
       glow: "bg-emerald-600/15",
-      features: ["All 4 AIs: Nebulux AI, Galaxy, Space and Nebula", higherLimits("Free")],
+      features: ["All 4 AIs: Nebulux AI, Galaxy, Space and Nebula", usageLine("pro")],
       button: "Subscribe — $15/mo",
       icon: ShieldCheck,
     },

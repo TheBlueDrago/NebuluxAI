@@ -4,15 +4,16 @@ import { ChevronDown } from "lucide-react";
 import PublicLayout from "@/components/PublicLayout";
 import PricingCards from "@/components/landing/PricingCards";
 import { PLANS_OPEN } from "@/lib/salesOpen";
+import { FREE_USAGE, ALL_PLANS_SAME } from "@/lib/publicPlans";
 
 const QUESTIONS = [
-  ["Is there a free trial?", "Yes. Every new account gets a free week of Pro, with no credit card needed. When the week ends you're back on the Free plan, unless you choose to buy Pro. One free week per person."],
-  ["What are the usage limits?", "Every AI and chat shares two limits, counted in tokens (about 4 letters each): one that resets 5 hours after your first message, and a weekly one that resets every Thursday at 8:00 AM Central time. Upgrading resets both straight away. Free gives you 100,000 tokens every 5 hours and 1,000,000 a week. Your message, the reply and the AI's thinking count; your earlier chat history doesn't. Longer replies, more thinking and stronger AIs use more" + (PLANS_OPEN ? ", and paid plans get higher limits." : ". Paid plans with higher limits are coming soon.")],
+  ["Is there a free trial?", "Yes. Every new account gets a free week of Pro, with no credit card needed. When the week ends you're back on the Free plan" + (PLANS_OPEN ? ", unless you choose to buy Pro" : "") + ". One free week per person."],
+  ["What are the usage limits?", "Every AI and chat shares two limits, counted in tokens (about 4 letters each): one that resets 5 hours after your first message, and a weekly one that resets every Thursday at 8:00 AM Central time. Upgrading resets both straight away. Free gives you " + FREE_USAGE + "." + (ALL_PLANS_SAME ? " Right now the limits are the same on every plan." : " Paid plans get higher limits.") + " Your message, the reply and the AI's thinking count; your earlier chat history doesn't. Longer replies, more thinking and stronger AIs use more."],
   ["What are Galaxy, Space and Nebula?", "The stronger AIs: Galaxy for programming, and Space and Nebula for more detailed websites, games and writing. They come with Pro, Team and Enterprise, and with the free week of Pro. On the Free plan you can use Nebulux AI. They share the same usage limits as Nebulux AI but use more of them: Galaxy 1.5 times as much, Space twice and Nebula three times."],
   ["Can I pay yet?", "Not yet. Payments are turned off until they're set up, so nothing can be bought or charged. We will never ask you to pay by email, chat or a link outside our sites; if anyone does, it's a scam."],
   ["Is paying safe?", "Yes. Once payments open, you pay on our payment provider's secure checkout page, so we never see or store your card number, and prices are set on our server, not in your browser. Plans are monthly or yearly."],
   ["Can I cancel?", "Yes. Plans are monthly, or yearly with 20% off (yearly plans keep the same usage limits, just at a lower price). If you stop paying you go back to the Free plan when your month or year ends, and keep your account."],
-  ["How does the Team plan work?", "The person who buys it can add up to 2 more people by email. Everyone gets the plan's usage limits, and the whole team shares one bill."],
+  ["How does the Team plan work?", "The person who buys it can add up to 2 more people by email. Everyone has their own account and their own usage limits, and the whole team is on one bill."],
   ["Do you take a cut when I sell things?", "Yes, 5% of each sale made through Buy buttons on your site, to pay for checkout and hosting. Selling is coming soon: buy buttons are switched off for now, so nothing can be sold or charged yet."],
 ];
 

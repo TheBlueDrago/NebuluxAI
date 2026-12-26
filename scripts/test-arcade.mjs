@@ -1,6 +1,6 @@
 // The Arcade's search, its address, and the list of games with progress (owner 2026-12-25: typing on Home changed
 // nothing, the search stayed when switching sections, and coming back from a game forgot where you were).
-import { findGames, arcadeAddress, readArcadeAddress, arcade } from "../src/lib/arcade.js";
+import { findGames, arcadeAddress, readArcadeAddress, arcade, leftArcadeAt, backToArcade } from "../src/lib/arcade.js";
 import { onRequestPost as gameSave } from "../functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/game-save.js";
 
 let bad = 0;
@@ -40,7 +40,22 @@ for (const [c, q] of [["home", ""], ["puzzle", ""], ["home", "storm & co"], ["to
 }
 assert(readArcadeAddress("?c=nonsense", SECTIONS).cat === "home" && readArcadeAddress("?c=constructor", SECTIONS).cat === "home", "an unknown section is Home");
 assert(readArcadeAddress("?q=" + "a".repeat(500), SECTIONS).q.length === 80, "a very long search is cut");
-assert(arcade.at === "/chat/games" && arcade.games === null, "it starts empty, at Home");
+assert(arcade.at === "" && arcade.games === null, "it starts empty");
+{
+  // Leaving a game goes back to the search it was opened from, in the same Arcade (the public one, or the one in the app).
+  const kept = new Map(), store = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
+  assert(backToArcade("/arcade", store) === "/arcade" && backToArcade("/chat/games", store) === "/chat/games", "a game opened from a link: Leave goes to that Arcade's first page");
+  leftArcadeAt(arcadeAddress("home", "storm", "/arcade"), 640, store);
+  assert(backToArcade("/arcade", store) === "/arcade?q=storm" && arcade.scroll === 640, "opened from a search: Leave goes back to it, and to the same place on the page");
+  assert(backToArcade("/chat/games", store) === "/chat/games", "but not into the other Arcade");
+  arcade.at = "";
+  assert(backToArcade("/arcade", store) === "/arcade?q=storm", "also after the game's page was reloaded");
+  const blocked = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } };
+  leftArcadeAt("/chat/games?c=racing", 0, blocked);
+  assert(backToArcade("/chat/games", blocked) === "/chat/games?c=racing", "blocked storage: it's remembered until a reload");
+  assert(backToArcade("/chat/game", store) === "/chat/game", "only that Arcade's own address, not one that starts the same");
+  arcade.at = ""; arcade.scroll = 0;
+}
 
 // The list of games with progress: names only, without the empty ones.
 const store = new Map([["gamesave:u1:kart", '{"best":"9"}'], ["gamesave:u1:storm", "{}"], ["gamesave:u1:pong", '{"a":"1"}'], ["gamesave:u2:secret", '{"a":"1"}']]);

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { favoriteModel, ENOUGH_MESSAGES } from "@/lib/favoriteModel";
 
 // Your Nebulux Code activity on the new-chat screen (like Claude Code's): sessions, messages,
 // tokens, active days, peak hour, favorite model, and a calendar of active days. Counted in this
@@ -57,14 +58,14 @@ export default function CodeStats({ userId, names, kind }) {
     chars += c;
   }
   const peak = msgs.length ? perHour.indexOf(Math.max(...perHour)) : null;
-  const fav = Object.entries(perModel).sort((a, b) => b[1] - a[1])[0];
+  const fav = favoriteModel(msgs);
   const tiles = [
     ["Sessions", sessions.toLocaleString()],
     ["Messages", msgs.length.toLocaleString()],
     ["Total tokens", short(Math.round(chars / 4))],
     ["Active days", Object.keys(perDay).length],
     ["Peak hour", peak == null ? "—" : hourName(peak)],
-    ["Favorite model", fav ? names[fav[0]] || fav[0] : "—"],
+    ["Favorite model", fav ? names[fav] || fav : "—", fav ? "The AI you used on the most days" : `Shows after ${ENOUGH_MESSAGES} messages`],
   ];
 
   // The calendar: 26 weeks, a column per week, Sunday on top, today last.
@@ -95,8 +96,8 @@ export default function CodeStats({ userId, names, kind }) {
       {tab === "overview" ? (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-            {tiles.map(([l, v]) => (
-              <div key={l} className="rounded-lg bg-[color-mix(in_srgb,var(--cl-hover)_60%,transparent)] px-2.5 py-1.5">
+            {tiles.map(([l, v, tip]) => (
+              <div key={l} title={tip} className="rounded-lg bg-[color-mix(in_srgb,var(--cl-hover)_60%,transparent)] px-2.5 py-1.5">
                 <p className="text-[13px] text-[var(--cl-muted)]">{l}</p>
                 <p className="text-[15px] font-semibold text-[var(--cl-text)] truncate">{v}</p>
               </div>

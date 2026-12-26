@@ -3,7 +3,8 @@ import { showNotice } from "@/lib/dialogs";
 import { Download, Loader2, Lock } from "lucide-react";
 import { useExportAccess } from "@/lib/exportAccess";
 
-export default function DownloadZip({ html, name, plan, onUpgrade }) {
+// what: "website" or "game", for the button's tip and the file's name.
+export default function DownloadZip({ html, name, what = "website", plan, onUpgrade }) {
   const [downloading, setDownloading] = useState(false);
   const access = useExportAccess(plan);
   const canDownload = access.allowed;
@@ -20,7 +21,7 @@ export default function DownloadZip({ html, name, plan, onUpgrade }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${name || "website"}.zip`;
+      a.download = `${name || what}.zip`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -52,7 +53,7 @@ export default function DownloadZip({ html, name, plan, onUpgrade }) {
       type="button"
       onClick={handleDownload}
       disabled={!html || downloading}
-      title="Download website as ZIP"
+      title={`Download ${what} as ZIP`}
       className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/70 border border-slate-700/50 text-slate-200 text-sm font-medium hover:bg-slate-700/70 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
     >
       {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}

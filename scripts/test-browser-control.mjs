@@ -12,7 +12,8 @@ const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8").re
 assert(["pro", "team", "enterprise", "secret"].every(mayBrowse) && ![undefined, "", "free", "trialx"].some(mayBrowse), "Pro and above may let the AI use the browser, Free may not");
 const server = read("functions/api/apps/6a8b5eb7787b8a4d6a18f662/functions/chatCompletion.js");
 assert(/if \(browser && !mayBrowse\(ent\.plan\)\) return json\(/.test(server) && server.indexOf("mayBrowse(ent.plan)") < server.indexOf("openPool("), "the server checks the plan before anything else is done");
-assert(/const browser = !internal && !apiBill && body\.browser === true/.test(server) && /browser \? `\$\{BROWSER_RULES\}/.test(server), "the instructions are added on the server, only for that");
+assert(/const browser = !internal && !apiBill && body\.browser === true/.test(server) && /useBrowser \? `\$\{BROWSER_RULES\}/.test(server), "the instructions are added on the server, only for that");
+assert(/const useBrowser = browser && !apps\.read\.length;/.test(server), "an answer that read a connected app gets no browser, so no web page can trick the AI into passing its content on");
 const chat = read("src/components/ChatBox.jsx");
 assert(/<NebuluxBrowser ref=\{browserRef\} \/>/.test(chat) && !/browserAgent|control \/>/.test(chat), "a normal chat has the browser on every plan, and its AI can't use it");
 const list = read("src/components/AppShellContext.jsx").match(/CODE_PLANS = (\[[^\]]+\])/)[1];

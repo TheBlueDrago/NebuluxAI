@@ -49,6 +49,7 @@ import { useAutoGrow } from "@/hooks/useAutoGrow";
 import useDialogFocus from "@/hooks/useDialogFocus";
 import { isNetworkError, OFFLINE_NOTE } from "@/lib/netError";
 import { isErrNote } from "@/lib/errNote";
+import { builtLabel, STARTER_WORDS } from "@/lib/builtLabel";
 
 const STORE_KEY = GAME_DESIGNER_STORE_KEY;
 const TAKEN_KEY = "infinity-ai-taken-games";
@@ -175,9 +176,9 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
   // starts a new project from a copy of it.
   const remix = startFresh ? (location.state?.remix ? findBuiltInGame(location.state.remix) : location.state?.remixGame?.html ? location.state.remixGame : null) : null;
   const initial = remix
-    ? { gameName: `my-${remix.name}`, title: `${remix.title || remix.name} remix`, genre: remix.genre || "io", messages: [{ role: "ai", content: remix.html }], projectId: genId() }
+    ? { gameName: `my-${remix.name}`, title: `${remix.title || remix.name} remix`, genre: remix.genre || "io", messages: [{ role: "ai", content: remix.html, made: "remix" }], projectId: genId() }
     : startFresh
-    ? { gameName: "my-game", title: "", genre: "io", messages: [{ role: "ai", content: STARTER_GAME_HTML }], projectId: genId() }
+    ? { gameName: "my-game", title: "", genre: "io", messages: [{ role: "ai", content: STARTER_GAME_HTML, made: "starter" }], projectId: genId() }
     : loadState();
   const projectId = initial.projectId;
   const [gameName, setGameName] = useState(initial.gameName);
@@ -293,7 +294,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
           if (d.title) setTitle(d.title);
           if (d.genre) setGenre(d.genre);
           const um = (d.userTurns || []).map((t) => ({ role: "user", content: t }));
-          setMessages([...um, { role: "ai", content: d.html }]);
+          setMessages([...um, { role: "ai", content: d.html, made: "draft" }]);
         }
       } catch {}
       loadedRef.current = true;
@@ -662,7 +663,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
   const [qrUrl, setQrUrl] = useState("");
   const previewBoxRef = useRestartWhenShown(reload);
   const taken = nameTaken;
-  const ownerInitial = (user?.full_name || user?.email || "U").trim().charAt(0).toUpperCase();
+  const ownerInitial = shell?.avatarInitial || "";
 
   return (
     <div className="h-full flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-black overflow-hidden">
@@ -716,8 +717,9 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
-          {/* nothing can be bought while plans are "coming soon" */}
-          {PLANS_OPEN && (
+          {/* not while plans can't be bought, not for people who have Pro already (the free week too), and not
+              before the plan is known */}
+          {PLANS_OPEN && shell?.planShown && !hasProFeatures(shell.planShown) && (
             <button
               onClick={onUpgrade}
               className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-600 to-fuchsia-600 shadow-md shadow-fuchsia-500/25 text-[#fff] text-sm font-medium hover:opacity-90 transition-opacity"
@@ -725,7 +727,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
               <Crown className="w-4 h-4" /> Upgrade
             </button>
           )}
-          <DownloadZip html={previewHtml} name={gameName || "game"} plan={plan} onUpgrade={onUpgrade} />
+          <DownloadZip html={previewHtml} name={gameName || "game"} what="game" plan={plan} onUpgrade={onUpgrade} />
           <button
             onClick={() => setShowPublish(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-fuchsia-600 text-[#fff] text-sm font-medium hover:bg-fuchsia-500 transition-colors"
@@ -778,7 +780,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
                     {built ? (
                       <div className="space-y-2">
                         {m.note && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.note}</p>}
-                        <span className="block text-fuchsia-300 font-medium">✓ Game updated</span>
+                        {m.made === "starter" ? <p className="text-slate-300">{STARTER_WORDS}</p> : <span className="block text-fuchsia-300 font-medium">✓ {builtLabel(messages, i, "Game")}</span>}
                         {m === lastAi && i > 0 && !loading && !sendExhausted && (
                           // One tap to improve the game (each is a normal message, so it's charged like one).
                           <div className="flex flex-wrap gap-1.5 pt-1">
@@ -797,7 +799,7 @@ export default function GamesDesigner({ onToggleSidebar, onOpenProfile, onUpgrad
                         )}
                         {isHtmlMsg(m) && m !== lastAi && !loading && (
                           <button
-                            onClick={() => pushMsg({ role: "ai", content: m.content, note: "Restored an earlier version." })}
+                            onClick={() => pushMsg({ role: "ai", content: m.content, note: "Restored an earlier version.", made: "restore" })}
                             className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white"
                             title="Make this version the current game again"
                           >

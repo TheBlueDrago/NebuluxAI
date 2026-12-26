@@ -5,7 +5,7 @@ import { startCheckout } from "@/lib/startCheckout";
 import { paymentError } from "@/lib/paymentError";
 import { PLANS_OPEN, ENTERPRISE_ON } from "@/lib/salesOpen";
 
-// "Upgrade plan" (account menu, and every Upgrade button): the four plans in a popup.
+// "Plans" (account menu, and every Upgrade button): the four plans in a popup.
 // No promo codes here: those only go on the Billing page. Pro and Team go straight to Stripe's
 // checkout (lib/startCheckout.js); Enterprise goes to its application page.
 const CODE_NAMES = { free: "Free", pro: "Pro", team: "Team", enterprise: "Enterprise" };

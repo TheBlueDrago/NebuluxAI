@@ -14,7 +14,7 @@ const open = /export const SALES_OPEN = true/.test(read("lib/salesOpen.js"));
 const cards = read("components/landing/PricingCards.jsx"), pricing = read("pages/Pricing.jsx"), landing = read("pages/Landing.jsx");
 assert(/import \{ PLANS_OPEN(, ENTERPRISE_ON)? \} from "@\/lib\/salesOpen"/.test(cards) && /!PLANS_OPEN && \(p\.id === "pro" \|\| p\.id === "team"\)[\s\S]{0,300}Coming soon/.test(cards), "the Pro and Team cards say Coming soon while sales are closed");
 assert(/PLANS_OPEN\s*\?\s*"Start free\. Pro is[^"]*"\s*:\s*"Start free\. Paid plans are coming soon/.test(pricing), "the pricing page's first line says paid plans are coming soon while sales are closed");
-assert(/PLANS_OPEN \? ", and paid plans get higher limits\." : "\. Paid plans with higher limits are coming soon\."/.test(pricing), "the usage limits answer says paid plans are coming soon while sales are closed");
+assert(/ALL_PLANS_SAME \? " Right now the limits are the same on every plan\." : " Paid plans get higher limits\."/.test(pricing), "the usage limits answer says they're the same on every plan while they are");
 assert(/USAGE_CREDITS_ON_SALE \? "Hit your 5-hour limit\?[^"]*" : "Usage credits[^"]*coming soon too\."/.test(landing), "the home page says usage credits are coming soon too while sales are closed");
 // No credit packs or referrals any more (owner, 2026-11-03): usage credits instead.
 const all2 = cards + pricing + landing + read("pages/Billing.jsx") + read("components/Subscriptions.jsx");

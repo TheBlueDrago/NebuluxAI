@@ -27,6 +27,9 @@ export async function onRequestPost(context) {
   if (prompt.length > MAX_PROMPT) return fail("That request is too long.", 413);
   const maxChars = Math.min(60000, Math.max(200, Number(body.maxChars) || 8000));
   const effort = EFFORTS.includes(body.effort) ? body.effort : "low";
+  // Orbit's server doesn't send what it read from someone's connected apps here (it asks Cloudflare's AI itself). If a
+  // message with it ever comes through, Cloudflare's AI answers here too, never Google's.
+  const cloudflareOnly = body.fromApps === true || /(?:^|\n)(?:Them: )?From (?:your apps|my [A-Z][\w .]{1,24}): /.test(prompt);
 
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter(), enc = new TextEncoder();
@@ -36,7 +39,7 @@ export async function onRequestPost(context) {
   context.waitUntil(
     (async () => {
       try {
-        const r = await orbitGenerate(env, prompt, maxChars, { effort, onDelta: (t) => write({ d: t }), shouldStop: () => gone });
+        const r = await orbitGenerate(env, prompt, maxChars, { effort, cloudflareOnly, onDelta: (t) => write({ d: t }), shouldStop: () => gone });
         await write({ done: true, model: r.model || "", tokens: r.tokens || null, ...(r.cut ? { cut_off: true } : {}), ...(r.stopped ? { stopped: true } : {}) });
       } catch {
         await write({ error: { type: "overloaded", message: "The AI is busy right now." } });

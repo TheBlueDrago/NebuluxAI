@@ -8,7 +8,7 @@ export function genProjectId() {
 export function resetDesignerProject(siteName = "my-site") {
   localStorage.setItem(
     DESIGNER_STORE_KEY,
-    JSON.stringify({ siteName, messages: [], members: [], projectId: genProjectId() })
+    JSON.stringify({ siteName, messages: [], projectId: genProjectId() })
   );
 }
 
@@ -20,7 +20,6 @@ export function loadDesignerHtmlIntoProject(siteName, html, made) {
     JSON.stringify({
       siteName,
       messages: html ? [{ role: "ai", content: html, ...(made ? { made } : {}) }] : [],
-      members: [],
       projectId: genProjectId(),
     })
   );

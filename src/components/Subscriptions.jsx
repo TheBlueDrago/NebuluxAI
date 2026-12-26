@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useState } from "react";
 import PaymentsNotice from "@/components/PaymentsNotice";
 import { SALES_OPEN, PLANS_OPEN, COMING_SOON, ENTERPRISE_ON } from "@/lib/salesOpen";
-import { higherLimits } from "@/lib/publicPlans";
+import { usageLine } from "@/lib/publicPlans";
 import { YEARLY_OFF, yearlyTotal, yearlyPerMonth } from "../../cloudflare-lib/planPrices.js";
 import { startCheckout } from "@/lib/startCheckout";
 import { paymentError } from "@/lib/paymentError";
@@ -17,7 +17,7 @@ import { TRIAL_ON } from "../../cloudflare-lib/offers.js";
 import { openBuyUsage, USAGE_CREDITS_ON_SALE } from "@/lib/usageCredits";
 
 function FreeCard({ onFree, current }) {
-  const features = ["100,000 tokens every 5 hours", "1,000,000 tokens a week, shared by every AI", "3 websites and unlimited games", "ZIP, two-way GitHub sync and custom domains"];
+  const features = [usageLine("free"), "3 websites and unlimited games", "ZIP, two-way GitHub sync and custom domains"];
   return (
     <div className="bg-slate-900/80 backdrop-blur-xl border-2 border-indigo-500/60 rounded-3xl p-6 shadow-2xl shadow-indigo-500/10 flex flex-col">
       <div className="flex items-center justify-between">
@@ -73,7 +73,7 @@ const Sub = ({ amount, yearly, pct }) => <p className="mt-1 text-right text-xs t
 const Go = ({ busy }) => (busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Continue <ArrowRight className="w-4 h-4" /></>);
 
 function Plan2Card({ onPro, yearly, busy, pct }) {
-  const features = ["All 4 AIs: Nebulux AI, Galaxy, Space and Nebula", higherLimits("Free"), "Two-way GitHub sync allowed", "Download a ZIP of your website or game in the designers"];
+  const features = ["All 4 AIs: Nebulux AI, Galaxy, Space and Nebula", usageLine("pro"), "Two-way GitHub sync allowed", "Download a ZIP of your website or game in the designers"];
   return (
     <div className="bg-slate-900/80 backdrop-blur-xl border-2 border-emerald-500/60 rounded-3xl p-6 shadow-2xl shadow-emerald-500/10 flex flex-col">
       <div className="flex items-center justify-between">
@@ -111,7 +111,7 @@ function Plan2Card({ onPro, yearly, busy, pct }) {
 function TeamCard({ onTeam, yearly, busy, pct }) {
   const features = [
     "All 4 AIs: Nebulux AI, Galaxy, Space and Nebula",
-    higherLimits("Pro"),
+    usageLine("team"),
     "Add up to 2 people (3 with you)",
     "Two-way GitHub sync allowed",
     "Download a ZIP of your website or game in the designers",

@@ -45,7 +45,7 @@ const FIND = {
   general: "theme light dark appearance font motion animation language reply notifications",
   account: "username name email delete account password",
   security: "password two-step sign-in verification code sign out log out devices shared computer download my data export safety",
-  privacy: "shared chats sharing links published websites games privacy policy terms of service",
+  privacy: "shared chats sharing links published websites games privacy policy terms of service monitor admin team can see rights",
   billing: "plan upgrade subscription team seats members invoices cancel payment purchases",
   usage: "limits tokens 5-hour weekly api key credits",
   capabilities: "web search intro animation suggested follow-ups",
@@ -191,11 +191,12 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
         <H first>Privacy</H>
         <p className="text-[14px] text-[var(--cl-muted)]">
           Nebulux never sells your data, and we don't use your chats to train AI models. To write answers, what you type goes to Google Gemini (or Cloudflare's AI when Gemini is busy). On the plan we use, Google may use it to
-          improve its products, so don't put passwords or other secrets in a chat.
+          improve its products, so don't put passwords or other secrets in a chat. What's in the apps you connect goes only to Cloudflare's AI, which doesn't learn from it.
         </p>
         <SharedChats />
         <Row title="Published websites" sub="Take sites down or delete them."><Btn onClick={() => openProfile("sites", tab)}>Manage <ChevronRight className="inline w-3.5 h-3.5" /></Btn></Row>
         <Row title="Published games" sub="Take games down or delete them."><Btn onClick={() => openProfile("games", tab)}>Manage <ChevronRight className="inline w-3.5 h-3.5" /></Btn></Row>
+        <Row title="Monitor, our admin page" sub="Our team can see your account, your plan, how much you use the AI, and the websites and games you publish. Never your chats or messages."><Btn onClick={() => window.open("/privacy#team", "_blank", "noopener")}>What it shows <ArrowUpRight className="inline w-3.5 h-3.5" /></Btn></Row>
         <Row title="Privacy Policy"><Btn onClick={() => window.open("/privacy", "_blank", "noopener")}>Read <ArrowUpRight className="inline w-3.5 h-3.5" /></Btn></Row>
         <Row title="Terms of Service"><Btn onClick={() => window.open("/terms", "_blank", "noopener")}>Read <ArrowUpRight className="inline w-3.5 h-3.5" /></Btn></Row>
       </>
@@ -331,12 +332,12 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
   return createPortal(
     <div className="fixed inset-0 z-[80] bg-black/60 flex items-center justify-center p-0 sm:p-6" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label="Settings" onClick={(e) => e.stopPropagation()} className="w-full max-w-6xl h-full sm:h-[min(860px,calc(100dvh-3rem))] sm:rounded-2xl bg-[var(--cl-bg)] border border-[var(--cl-border)] shadow-2xl flex flex-col sm:flex-row overflow-hidden">
-        <nav ref={tabRow} className="max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:w-60 shrink-0 border-b sm:border-b-0 sm:border-r border-[var(--cl-border)] p-2 pr-12 sm:p-3 flex flex-row sm:flex-col overflow-x-auto sm:overflow-x-visible sm:overflow-y-auto">
+        <nav ref={tabRow} className="max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:w-60 shrink-0 border-b sm:border-b-0 sm:border-r border-[var(--cl-border)] p-2 pr-12 sm:p-3 flex flex-row sm:flex-col overflow-x-auto sm:overflow-x-hidden sm:overflow-y-auto">
           <div className="hidden sm:flex items-center gap-2 rounded-lg border border-[var(--cl-border)] bg-[var(--cl-card)] px-3 py-2 mb-3">
-            <Search className="w-4 h-4 text-[var(--cl-muted)]" />
-            <input aria-label="Search settings" type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && found.length && setTab(found[0][1][0][0])} placeholder="Search" className="flex-1 bg-transparent outline-none text-[14.5px] text-[var(--cl-text)] placeholder:text-[var(--cl-faint)]" />
+            <Search className="w-4 h-4 shrink-0 text-[var(--cl-muted)]" />
+            <input aria-label="Search settings" type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && found.length && setTab(found[0][1][0][0])} placeholder="Search" className="flex-1 min-w-0 bg-transparent outline-none text-[14.5px] text-[var(--cl-text)] placeholder:text-[var(--cl-faint)]" />
           </div>
-          {!found.length && <p className="hidden px-2.5 py-1.5 text-[14px] text-[var(--cl-muted)] sm:block">Nothing found.</p>}
+          {!found.length && <p className="hidden px-2.5 py-1.5 text-[14px] text-[var(--cl-muted)] sm:block">No results</p>}
           {found.map(([group, shown]) => {
             return (
               <div key={group} className="flex sm:block shrink-0 sm:mb-3">
@@ -355,7 +356,15 @@ export default function ClaudeSettings({ open, initialTab = "general", onClose }
           <button onClick={onClose} aria-label="Close settings" className="absolute top-3 right-3 p-1.5 rounded-lg text-[var(--cl-muted)] hover:bg-[var(--cl-hover)] hover:text-[var(--cl-text)]">
             <X className="w-5 h-5" />
           </button>
-          <div className="max-w-3xl">{body}</div>
+          <div className="max-w-3xl">
+            {found.length ? body : (
+              <div role="status">
+                <H first>No results for "{q.trim()}"</H>
+                <p className="text-[14px] text-[var(--cl-muted)] mb-4">No setting matches that. Try another word, like "password", "theme" or "delete".</p>
+                <Btn onClick={() => setQ("")}>Clear the search</Btn>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>,

@@ -5,13 +5,14 @@
 // KV (PUBLISHED_HTML): announce:<id>:<userId> = 1 once sent, so running it again never repeats.
 // The US CAN-SPAM law: each one ends with a link that stops them in one click, no sign-in
 // (functions/unsubscribe.js, cloudflare-lib/optout.js), with the List-Unsubscribe headers mail apps show
-// as their own Unsubscribe button, and with Nebulux LLC's postal address (POSTAL_ADDRESS, a Cloudflare
-// variable: nothing is sent without it). People who unsubscribed are skipped.
+// as their own Unsubscribe button, and with Nebulux LLC's postal address (POSTAL_ADDRESS in
+// src/lib/company.js, or a Cloudflare variable of that name: nothing is sent without it). People who unsubscribed are skipped.
 import { json, base44 } from "../../../../../cloudflare-lib/published.js";
 import { currentUser } from "../../../../../cloudflare-lib/credits.js";
 import { blockedBy, unverified } from "../../../../../cloudflare-lib/bans.js";
 import { sendEmail } from "../../../../../cloudflare-lib/mail.js";
 import { optoutUrl, optedOut } from "../../../../../cloudflare-lib/optout.js";
+import { POSTAL_ADDRESS } from "../../../../../src/lib/company.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -54,8 +55,8 @@ export async function onRequestPost(context) {
 
     if (body.action === "send") {
       if (!env.RESEND_API_KEY) return json({ error: "Email isn't set up (RESEND_API_KEY)." }, 503);
-      const postal = String(env.POSTAL_ADDRESS || "").trim();
-      if (!postal) return json({ error: "Add Nebulux LLC's postal address first (POSTAL_ADDRESS, a variable on Cloudflare): the US CAN-SPAM law requires it in emails like this." }, 503);
+      const postal = String(env.POSTAL_ADDRESS || POSTAL_ADDRESS || "").trim();
+      if (!postal) return json({ error: "Add Nebulux LLC's postal address first (POSTAL_ADDRESS in src/lib/company.js): the US CAN-SPAM law requires it in emails like this." }, 503);
       if (!env.DB) return json({ error: "The database isn't connected, so the unsubscribe links can't be made." }, 503);
       const origin = new URL(request.url).origin;
       const subject = String(body.subject || "").slice(0, 150);

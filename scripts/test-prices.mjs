@@ -48,15 +48,14 @@ for (const id of ["pro", "team"]) {
   const t = PLAN_TOTALS[id];
   const desc = (checkout.match(new RegExp(`${id}: \\{[\\s\\S]*?description: "([^"]+)"`)) || [])[1] || "";
   assert(desc.includes(`${t.ai} Nebulux AI`) && desc.includes(`${t.aiCode} Code`) && desc.includes(`${t.galaxy5} Galaxy`) && desc.includes(`${t.space5} Space`), `checkout's ${id} description matches its monthly credits`);
-  // Every AI shares the usage limits now (owner, 2026-11-03); the paid plans' limits are for the owner to
-  // set, so their cards say "higher usage limits" instead of per-AI credits.
+  // Every AI shares the usage limits now (owner, 2026-11-03), so the cards show those instead of per-AI credits.
   const pub = PUBLIC_PLANS.find((x) => x.id === id).features.join(" | ");
-  assert(/Higher usage limits than (Free|Pro)( once plans open)?, shared by every AI/.test(pub) && !/Nebulux AI credits|Nebula credits/.test(pub), `public pricing describes ${id}'s usage limits, not per-AI credits`);
+  assert(/[\d,]+ tokens every 5 hours and [\d,]+ a week/.test(pub) && !/Nebulux AI credits|Nebula credits/.test(pub), `public pricing describes ${id}'s usage limits, not per-AI credits`);
 }
 const pro = card("Plan2Card");
 const team = card("TeamCard");
-assert(/higherLimits\("Free"\)/.test(pro) && !/Nebulux AI credits/.test(pro), "the Shop's Pro card describes its usage limits");
-assert(/higherLimits\("Pro"\)/.test(team) && !/Nebulux AI credits/.test(team), "the Shop's Team card describes its usage limits");
+assert(/usageLine\("pro"\)/.test(pro) && !/Nebulux AI credits/.test(pro), "the Shop's Pro card describes its usage limits");
+assert(/usageLine\("team"\)/.test(team) && !/Nebulux AI credits/.test(team), "the Shop's Team card describes its usage limits");
 const { POOL_LIMITS } = await load("cloudflare-lib/creditSession.js");
 const n = (x) => x.toLocaleString("en-US");
 assert(PUBLIC_PLANS.find((x) => x.id === "free").features.some((f) => f.startsWith(`${n(POOL_LIMITS.free.session)} tokens every 5 hours and ${n(POOL_LIMITS.free.week)} a week`)), "public pricing lists Free's usage limits as the server enforces them");

@@ -1,10 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { Loader2, RotateCcw } from "lucide-react";
 import { withPreviewShim, PREVIEW_SANDBOX } from "@/lib/previewShim";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { askConfirm } from "@/lib/dialogs";
 import { chosenName } from "../../cloudflare-lib/username.js";
+
+// Over a game until it has loaded: 3D games take a few seconds to build their world, and an empty screen looks broken.
+function LoadingCover({ title }) {
+  return (
+    <div role="status" className="absolute inset-0 grid place-items-center bg-slate-950 text-center px-6 pointer-events-none">
+      <div>
+        <Loader2 className="w-7 h-7 mx-auto animate-spin text-indigo-400" aria-hidden="true" />
+        <p className="mt-3 text-sm text-slate-300">Loading {title || "the game"}...</p>
+      </div>
+    </div>
+  );
+}
 
 // A game or website shown in a sandboxed frame, with a fix for the "black screen" problem: the
 // preview shim (lib/previewShim.js) reports if the page crashed or still shows nothing a few
@@ -53,6 +65,13 @@ export default function PreviewFrame({ html, title, className = "w-full h-full",
   const ref = useRef(null);
   const [round, setRound] = useState(0);
   const [stuck, setStuck] = useState(false);
+  // The loading cover (published games only): until the game's page has loaded, or 15 seconds when something in it never does.
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    setLoaded(false);
+    const t = setTimeout(() => setLoaded(true), 15000);
+    return () => clearTimeout(t);
+  }, [html, round]);
   const retried = useRef(false);
   const brokenRef = useRef(onBroken);
   brokenRef.current = onBroken;
@@ -180,11 +199,12 @@ export default function PreviewFrame({ html, title, className = "w-full h-full",
   };
 
   // Both are needed before the game starts (a change later would reload it).
-  if (saving && (!save || avatar === undefined)) return <div className="w-full h-full bg-black" />;
+  if (saving && (!save || avatar === undefined)) return <div className="relative w-full h-full bg-black"><LoadingCover title={title} /></div>;
 
   return (
     <div className="relative w-full h-full">
-      <iframe key={round} ref={ref} srcDoc={withPreviewShim(html, saving || player !== undefined ? { ...(saving ? { save } : {}), player, avatar: avatar || null, admin: user?.role === "admin" } : undefined)} title={title} sandbox={PREVIEW_SANDBOX} className={className} {...rest} />
+      <iframe key={round} ref={ref} srcDoc={withPreviewShim(html, saving || player !== undefined ? { ...(saving ? { save } : {}), player, avatar: avatar || null, admin: user?.role === "admin" } : undefined)} title={title} sandbox={PREVIEW_SANDBOX} className={className} onLoad={() => setLoaded(true)} {...rest} />
+      {saveName && !loaded && <LoadingCover title={title} />}
       {stuck && (
         <div className="absolute inset-x-0 bottom-4 flex justify-center pointer-events-none">
           <div className="pointer-events-auto flex items-center gap-3 rounded-xl bg-slate-900/95 border border-white/10 px-4 py-2.5 shadow-2xl text-sm text-slate-200">

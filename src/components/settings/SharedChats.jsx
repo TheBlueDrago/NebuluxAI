@@ -39,7 +39,7 @@ export default function SharedChats() {
     <div className="border-b border-[color-mix(in_srgb,var(--cl-border)_70%,transparent)] py-4">
       <p className="text-[15px] text-[var(--cl-text)]">Shared chats</p>
       <p className="mt-0.5 text-[13.5px] text-[var(--cl-muted)]">
-        {error || (list === null ? "Loading…" : list.length ? "Anyone signed in who has the link can read these copies." : "You aren't sharing any chats.")}
+        {error || (list === null ? "Loading…" : list.length ? "Anyone who has the link and is signed in to Nebulux AI can read these copies. Nebulux Code ones need Pro or higher too." : "You aren't sharing any chats.")}
       </p>
       {list && list.length > 0 && (
         <ul className="mt-3 divide-y divide-[var(--cl-border)] rounded-xl border border-[var(--cl-border)]">

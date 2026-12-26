@@ -255,7 +255,7 @@ for (const [words, what] of [
   ["Entering a false birthday breaks these terms, and the account will be removed", "Terms: a false birthday breaks the terms"],
   ["12 months", "the 12 months are written down"],
   ["support@nebuluxai.com", "the support address is in the Terms and Privacy Policy"],
-  ["it's deleted when your account is deleted", "Privacy: the birthday is deleted with the account"],
+  ["It's deleted when your account is deleted. If it's under 13, the account is deleted right away", "Privacy: the birthday is deleted with the account"],
 ]) assert(legal.includes(words), what);
 
 console.log(failed ? `\n${failed} failed` : "\nall under-13 and account-deletion checks passed");

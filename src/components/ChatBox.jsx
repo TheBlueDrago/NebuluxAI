@@ -16,7 +16,7 @@ import ReadAloud, { speakText, unlockSpeech } from "@/components/chat/ReadAloud"
 import WhatsAppSend from "@/components/chat/WhatsAppSend";
 import { waLinked, waIntent, sendToWhatsApp, whatsappError, appsOn, connectCall } from "@/lib/connectors";
 import { appIntent } from "@/lib/appIntent";
-import { historyBlock } from "@/lib/chatHistory";
+import { historyBlock, historyFromApps } from "@/lib/chatHistory";
 import { readAboutMe, aboutMeBlock } from "@/lib/aboutMe";
 import AboutMeButton from "@/components/chat/AboutMeButton";
 import StudyModeButton from "@/components/chat/StudyModeButton";
@@ -187,7 +187,7 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
     waAfterRef.current = false;
     const actAfter = appAfterRef.current;
     appAfterRef.current = null;
-    const history = (ai === "ai" ? studyBlock(studyModeOn()) : "") + aboutMeBlock(readAboutMe(shell?.currentUser?.id)) + historyBlock(messages.slice(0, before)) + q.steerBlock();
+    const history = studyBlock(studyModeOn()) + aboutMeBlock(readAboutMe(shell?.currentUser?.id)) + historyBlock(messages.slice(0, before)) + q.steerBlock();
     let convId = conversation?.id || convIdRef.current;
     const isFirst = !convId || messages.length === 0;
     if (!convId) convId = createConversation();
@@ -240,7 +240,8 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
       abortRef.current = abort;
       clearOut(`chat:${convId}`);
       const t0 = Date.now();
-      const res = await streamChat({ prompt: fullPrompt, question: text, model: MODELS[ai] || "automatic", effort: eff, ...(images.length ? { images } : {}) }, (soFar) => {
+      const fromApps = historyFromApps(messages.slice(0, before)); // this answer can repeat what an app said: lib/chatHistory.js
+      const res = await streamChat({ prompt: fullPrompt, question: text, model: MODELS[ai] || "automatic", effort: eff, ...(images.length ? { images } : {}), ...(fromApps ? { fromApps: true } : {}) }, (soFar) => {
         if (reqIdRef.current === myId) setLive(soFar);
       }, { signal: abort.signal, activity: { key: `chat:${convId}`, where: "chat", label: conversation?.title || chatTitle(text), question: text, ai: AI_NAMES[ai] } });
       if (reqIdRef.current !== myId) return;
@@ -253,7 +254,7 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
       notifyDone(content);
       recordMessage(shell?.currentUser?.id, ai, text.length + content.length, "chat");
       // what this answer used and how long it took, shown under it
-      const used = { ms: Date.now() - t0, ...(Number.isFinite(res.used) ? { tokens: res.used } : {}), ...(res.read && res.read.length ? { read: res.read } : {}) };
+      const used = { ms: Date.now() - t0, ...(Number.isFinite(res.used) ? { tokens: res.used } : {}), ...(res.read && res.read.length ? { read: res.read } : {}), ...(fromApps ? { apps: true } : {}) };
       addMessage(convId, { role: "ai", content: res.cut ? `${content.trimEnd()}…\n\n${cutNote(res)}` : content, used, ...(res.more ? { more: true } : {}) });
       if (sendAfter && content.trim() && !res.cut) {
         sendToWhatsApp(content)
@@ -782,7 +783,7 @@ export default function ChatBox({ conversation, createConversation, addMessage, 
             >
               <Globe className="w-3.5 h-3.5" /> Browser
             </button>
-            {selectedAi === "ai" && <StudyModeButton />}
+            <StudyModeButton />
           </div>
           </div>
           <input

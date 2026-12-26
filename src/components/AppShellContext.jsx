@@ -124,7 +124,10 @@ export function AppShellProvider({ children }) {
   useEffect(() => {
     if (credits.planKnown) rememberPlan(currentUser?.id, credits.plan);
   }, [credits.planKnown, credits.plan, currentUser?.id]);
-  const avatarInitial = (currentUser?.full_name || currentUser?.email || "U").trim().charAt(0).toUpperCase();
+  // The name to show: the signed-in account's from the first moment, so the round picture never starts as another
+  // letter while the page loads ("" until it's known).
+  const shownName = String(currentUser?.full_name || currentUser?.email || signedInAs?.full_name || signedInAs?.email || "").trim();
+  const avatarInitial = shownName.charAt(0).toUpperCase();
 
   const goHome = useCallback(() => { navigate("/chat"); setSidebarOpen(false); }, [navigate]);
   // Nebulux Code is for Pro and up, admins included: anyone else gets an upgrade popup instead.
@@ -143,7 +146,7 @@ export function AppShellProvider({ children }) {
   const goDesigner = useCallback(() => { navigate("/chat/designer"); setSidebarOpen(false); }, [navigate]);
   const goGames = useCallback(() => { navigate("/chat/games"); setSidebarOpen(false); }, [navigate]);
   const goGameDesigner = useCallback(() => { navigate("/chat/game-designer", { state: { fresh: Date.now() } }); setSidebarOpen(false); }, [navigate]);
-  // "Upgrade plan": the four plans in a popup (components/PlansDialog.jsx).
+  // "Plans" in the account menu, and every Upgrade button: the four plans in a popup (components/PlansDialog.jsx).
   const [plansOpen, setPlansOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const openHelp = useCallback(() => { setHelpOpen(true); setSidebarOpen(false); }, []);
@@ -183,7 +186,7 @@ export function AppShellProvider({ children }) {
 
   const value = {
     currentUser, conv, credits, lightMode, toggleLight,
-    isAdmin, isBanned, isBlocked, isUnverified, blockedUntil, effPlan, planShown, avatarInitial,
+    isAdmin, isBanned, isBlocked, isUnverified, blockedUntil, effPlan, planShown, avatarInitial, shownName,
     sidebarOpen, setSidebarOpen, codeAllowed, setUpgradeOpen,
     navigate, openHelp, goHome, goCode, goDesigner, goGames, goGameDesigner, goPlans, goMonitor, goPromos, newChat, goBilling, openProfile, closeProfile, goBack,
   };

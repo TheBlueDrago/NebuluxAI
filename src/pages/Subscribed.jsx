@@ -7,6 +7,7 @@ import { safeReturnTo } from "@/lib/authReturnTo";
 import { shouldOfferTour } from "@/lib/welcomeTour";
 import { PUBLIC_PLANS } from "@/lib/publicPlans";
 import { MONTHLY, yearlyTotal, yearlyPerMonth, API_NAMES } from "../../cloudflare-lib/planPrices.js";
+import { ALL_PLANS_SAME } from "@/lib/publicPlans";
 
 // After subscribing to Pro or Team. This page doesn't give the plan: Stripe's signed webhook does
 // (cloudflare-lib/stripe.js). After a moment people go back to the page they were on, or, if they
@@ -125,7 +126,7 @@ export default function Subscribed({ plan, usage, api, model }) {
     return () => clearTimeout(t);
   }, [left, stay, isLoadingAuth, next]);
 
-  const lead = status === "processing" ? `Your bank is confirming the payment, which usually takes a few days. ${plan ? `Your ${name} plan starts` : api ? "Your API funds are added" : "Your usage credits are added"} as soon as it clears.` : api ? "Your API funds are ready. Every request made with your keys is paid from this balance." : !plan ? "Your usage credits are ready. They'll keep you going when you hit your 5-hour limit." : plan === "team" ? "Your Team plan is ready. Build with up to 2 friends or coworkers." : "Your Pro plan is ready. Higher limits and all 4 AI models are yours.";
+  const lead = status === "processing" ? `Your bank is confirming the payment, which usually takes a few days. ${plan ? `Your ${name} plan starts` : api ? "Your API funds are added" : "Your usage credits are added"} as soon as it clears.` : api ? "Your API funds are ready. Every request made with your keys is paid from this balance." : !plan ? "Your usage credits are ready. They'll keep you going when you hit your 5-hour limit." : plan === "team" ? "Your Team plan is ready. Build with up to 2 friends or coworkers." : `Your Pro plan is ready. All 4 AIs${ALL_PLANS_SAME ? "" : " and higher limits"} are yours.`;
   return (
     <div className="nxs">
       <style>{CSS}</style>

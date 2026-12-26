@@ -15,7 +15,8 @@ import Sidebar from "@/components/Sidebar";
 import ThemeToggle from "@/components/ThemeToggle";
 import { onGamesChanged } from "@/lib/gameEvents";
 import { builtInGameEntities } from "@/lib/builtInGames";
-import { arcade, arcadeAddress, readArcadeAddress, findGames } from "@/lib/arcade";
+import { arcade, arcadeAddress, leftArcadeAt, findGames } from "@/lib/arcade";
+import { useArcadeSearch } from "@/hooks/useArcadeSearch";
 
 const GENRES = [
   { id: "io", label: ".io", icon: Zap },
@@ -157,31 +158,8 @@ export default function GamesFront() {
   const [loading, setLoading] = useState(!arcade.games);
   // The section and the search are in the address (lib/arcade.js), so coming back from a game shows them again.
   const location = useLocation();
-  const { cat, q: askedQ } = readArcadeAddress(location.search, SECTIONS);
-  const [q, setQ] = useState(askedQ);
+  const { cat, q, setQ, write } = useArcadeSearch("/chat/games", SECTIONS);
   const mainRef = useRef(null);
-  const written = useRef(location.search); // the address this page wrote itself
-  const catRef = useRef(cat);
-  catRef.current = cat;
-  const write = (c, s) => {
-    const to = arcadeAddress(c, s);
-    const search = to.slice("/chat/games".length);
-    if (search === window.location.search) return;
-    written.current = search;
-    navigate(to, { replace: true });
-  };
-  // Typing goes into the address a moment later, not on every letter (browsers limit that).
-  useEffect(() => {
-    const t = setTimeout(() => write(catRef.current, q), 400);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q]);
-  // The Back button or the menu changed the address: show what it says.
-  useEffect(() => {
-    if (location.search === written.current) return;
-    written.current = location.search;
-    setQ(readArcadeAddress(location.search, SECTIONS).q);
-  }, [location.search]);
   // A section shows all of its games: a search typed before is over.
   const openSection = (id) => {
     setQ("");
@@ -191,7 +169,7 @@ export default function GamesFront() {
   // Back from a game (its Leave button, or the browser's Back): where you were on the page.
   const back = useNavigationType() === "POP" || !!location.state?.back;
   useLayoutEffect(() => {
-    if (back && arcade.scroll && mainRef.current) mainRef.current.scrollTop = arcade.scroll;
+    if (back && arcade.scroll && arcade.at.startsWith("/chat/games") && mainRef.current) mainRef.current.scrollTop = arcade.scroll;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -287,8 +265,7 @@ export default function GamesFront() {
   const showTop = cat === "home";
   const play = (name) => {
     write(cat, q);
-    arcade.at = arcadeAddress(cat, q);
-    arcade.scroll = mainRef.current?.scrollTop || 0;
+    leftArcadeAt(arcadeAddress(cat, q), mainRef.current?.scrollTop || 0);
     navigate(`/chat/game/${name}`);
   };
   // Enter: the only match opens; with more, the first one is picked, so Enter again opens it.

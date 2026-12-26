@@ -12,6 +12,7 @@ import ShareLink from "@/components/designer/ShareLink";
 import GameBoards from "@/components/GameBoards";
 import Reviews from "@/components/Reviews";
 import { watchLiveGames, liveKey } from "@/lib/liveGames";
+import { backToArcade } from "@/lib/arcade";
 
 // Public page for a shared game: anyone can play without an account, then make their own.
 export default function Play() {
@@ -63,7 +64,8 @@ export default function Play() {
   return (
     <div className="h-[100dvh] flex flex-col bg-slate-950 text-slate-100">
       <header className="h-12 shrink-0 flex items-center gap-2 px-3 border-b border-white/10">
-        <GameMenu name={name} leaveTo="/" onRespawn={() => setResetKey((k) => k + 1)} />
+        {/* Leave goes back to the Arcade, with the section or search the game was opened from */}
+        <GameMenu name={name} leaveTo={backToArcade("/arcade")} onRespawn={() => setResetKey((k) => k + 1)} />
         <div className="flex-1 min-w-0 flex items-center gap-2">
           <h1 className="text-base font-semibold truncate">{game?.title || name}</h1>
           {game?.genre && <span className="hidden sm:inline text-xs text-slate-400 capitalize shrink-0">· {game.genre}</span>}
