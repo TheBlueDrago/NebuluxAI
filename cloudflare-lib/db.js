@@ -161,7 +161,12 @@ const asUser = (user) => (isSystem(user) ? { id: "system", role: "admin" } : use
 // What people wrote to the AI is private, from admins too (owner 2026-12-21): the old AiActivity rows keep their
 // counts and times for Monitor, but only the person who wrote one sees its words.
 const PRIVATE_FIELDS = { AiActivity: ["prompt", "response", "text", "message"] };
+// A website or game its owner unpublished: everyone else only sees that its name is taken, not its title or description.
+const PAGES = ["PublishedSite", "PublishedGame"], NAME_ONLY = ["id", "name", "hidden", "created_by_id", "created_date", "updated_date"];
 function hidePrivate(entity, rec, u) {
+  if (PAGES.includes(entity) && rec && rec.hidden && !(u && (isSystem(u) || u.role === "admin" || rec.created_by_id === u.id))) {
+    return Object.fromEntries(NAME_ONLY.filter((k) => k in rec).map((k) => [k, rec[k]]));
+  }
   const F = PRIVATE_FIELDS[entity];
   if (!F || !rec || (u && rec.userId === u.id && !isSystem(u))) return rec;
   const out = { ...rec };
@@ -172,11 +177,12 @@ function hidePrivate(entity, rec, u) {
 export async function query(db, entity, user, { q, sort, limit, skip } = {}) {
   known(entity);
   const u = asUser(user);
-  let list = (await all(db, entity)).filter((rec) => allowed(RULES[entity].read, rec, u) && matches(rec, q));
+  // What's private is taken out before the question is looked at, so nobody can find it out by asking about it either.
+  let list = (await all(db, entity)).filter((rec) => allowed(RULES[entity].read, rec, u)).map((rec) => hidePrivate(entity, rec, user)).filter((rec) => matches(rec, q));
   list = sortBy(list, sort || "-created_date");
   const s = Math.max(0, Number(skip) || 0);
   const n = Math.min(5000, Number(limit) || 5000);
-  return list.slice(s, s + n).map((rec) => hidePrivate(entity, rec, user));
+  return list.slice(s, s + n);
 }
 
 export async function readOne(db, entity, user, id) {

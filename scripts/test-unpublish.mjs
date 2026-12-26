@@ -98,6 +98,17 @@ for (const who of ["ann", "boss"]) assert(real((await post(siteHtml, T[who], { n
 assert((await gallery()) === "open", "it's out of the gallery while it's offline");
 assert(real(await direct("site", "open"), "open") && real(await direct("game", "runner"), "runner"), "their other pages stay online");
 
+// The public list of pages: others see that the name is taken, and nothing else about an unpublished page
+set("g1", { name: "jumper", title: "My secret game", description: "Only for me", ownerName: "Ann", hidden: true });
+const ask = async (who, q, path = "") => (await handleEntities(db, who && { id: who.id, role: who.role, email: who.email }, "GET", "entities/PublishedGame" + path, q ? "?q=" + encodeURIComponent(JSON.stringify(q)) : "")).body;
+for (const [who, what] of [[null, "someone signed out"], [bob, "someone else"]]) {
+  const [rec] = await ask(who, { name: "jumper" });
+  assert(rec && rec.name === "jumper" && rec.hidden === true && rec.created_by_id === ann.id && !/secret|Only for me|"Ann"/.test(JSON.stringify([rec, await ask(who, null, "/g1"), await ask(who)])), `${what} sees only that the name is taken`);
+  assert((await ask(who, { title: "My secret game" })).length === 0 && (await ask(who, { title: "My secret game" }, "/count")).count === 0, "and can't find out more by asking about it");
+}
+for (const who of [ann, boss]) assert((await ask(who, { title: "My secret game" }))[0].description === "Only for me", `${who === ann ? "its owner" : "an admin"} sees all of it`);
+assert((await ask(bob, { name: "runner" }))[0].title === "runner", "a published page's record stays as it was");
+
 // A copycat record with the same name
 row("PublishedSite", "s9", bob.id, { name: "open", hidden: true }, "2026-12-20T00:00:00.000Z");
 assert(real(await direct("site", "open"), "open") && real((await post(siteHtml, null, { name: "open", serve: true })).html, "open") && (await gallery()) === "open", "someone else's hidden record with the same name doesn't take a website offline");
